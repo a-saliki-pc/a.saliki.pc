@@ -153,6 +153,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .formule-eq { text-align: left; width: 100%; }
 }
 </style>
+<link rel="stylesheet" href="../assets/darrssy-poles.css">
 </head>
 <body>
 
@@ -173,13 +174,14 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="calculateur-limites.html" data-i18n="nav.limites">Limites</a></li>
     <li><a href="maths-formules.html" class="actif" data-i18n="nav.formules">Formules</a></li>
     <li><a href="maths-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="../svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
   <div class="nav-right">
     <div class="lang-switcher">
       <button class="lang-btn actif" data-lang="fr">FR</button>
       <button class="lang-btn" data-lang="ar">AR</button>
     </div>
-    <a href="../index.html" class="btn-back"><i class="fas fa-home"></i> <span data-i18n="nav.home">Site</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
   </div>
 </nav>
@@ -365,7 +367,7 @@ let currentLang = localStorage.getItem('darrssy-lang') || 'fr';
 
 const trad = {
   fr: {
-    'nav.menu': 'Menu Maths', 'nav.home': 'Site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM',
+    'nav.menu': 'Menu Maths', 'nav.home': 'Site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.svt': 'SVT',
     'title': 'Fiches de formules', 'desc': 'Votre aide-mémoire pour toutes les formules essentielles du lycée.',
     'tab.derivees': 'Dérivées', 'tab.primitives': 'Primitives', 'tab.trigo': 'Trigonométrie', 'tab.logexp': 'Log & Exp',
     'der.fonctionsBase': 'Fonctions de base', 'der.expLog': 'Exponentielle & Logarithme', 'der.trigo': 'Fonctions trigonométriques', 'der.operations': 'Opérations sur les dérivées',
@@ -374,7 +376,7 @@ const trad = {
     'logexp.propLog': 'Propriétés des logarithmes', 'logexp.propExp': 'Propriétés des exponentielles', 'logexp.liens': 'Liens Log / Exp'
   },
   ar: {
-    'nav.menu': 'قائمة الرياضيات', 'nav.home': 'الموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار',
+    'nav.menu': 'قائمة الرياضيات', 'nav.home': 'الموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.svt': 'علوم الحياة والأرض',
     'title': 'بطاقات الصيغ', 'desc': 'مساعد ذاكرتك لجميع الصيغ الأساسية في الثانوية.',
     'tab.derivees': 'الاشتقاق', 'tab.primitives': 'التكامل', 'tab.trigo': 'حساب المثلثات', 'tab.logexp': 'اللوغاريتم والأس',
     'der.fonctionsBase': 'الدوال الأساسية', 'der.expLog': 'الدالة الأسية واللوغاريتمية', 'der.trigo': 'الدوال المثلثية', 'der.operations': 'عمليات على الاشتقاق',
