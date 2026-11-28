@@ -1,0 +1,386 @@
+/* ============================================================
+   DARRSSY Main Pole — Shared Header Poles & Rich Page Theme
+   ============================================================ */
+
+/* Richer warm parchment backdrop with subtle ambient glows (cures pale flat look) */
+body {
+  background:
+    radial-gradient(circle at 12% 32%, rgba(232, 163, 61, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 65%, rgba(42, 157, 143, 0.11) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.1) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.1) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.03) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.03) 0.5px, transparent 0.5px),
+    #f4efe2;
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+}
+
+/* Header & Pole Navigation Links (Maths & SVT) */
+nav {
+  box-shadow: 0 4px 18px rgba(22, 33, 62, 0.08);
+}
+.nav-links {
+  gap: 16px;
+}
+.nav-links a {
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+.nav-pole {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 50px;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  transition: var(--transition);
+}
+.nav-pole::after {
+  display: none !important;
+}
+.nav-pole--math {
+  background: rgba(232, 163, 61, 0.18);
+  border: 1.5px solid var(--accent);
+  color: #8c5508 !important;
+}
+.nav-pole--math:hover {
+  background: var(--accent);
+  color: var(--ink) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(232, 163, 61, 0.35);
+}
+.nav-pole--svt {
+  background: rgba(42, 157, 143, 0.16);
+  border: 1.5px solid var(--primary-light);
+  color: #16655c !important;
+}
+.nav-pole--svt:hover {
+  background: var(--primary-light);
+  color: var(--white) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(42, 157, 143, 0.35);
+}
+.nav-pole .ext-icon {
+  font-size: 0.62rem;
+  opacity: 0.7;
+}
+
+@media (max-width: 1100px) {
+  .nav-links {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    flex-direction: column;
+    padding: 25px;
+    gap: 16px;
+    border-bottom: 2px solid var(--ink);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-150%);
+    transition: transform 0.35s ease;
+    max-height: calc(100vh - 68px);
+    overflow-y: auto;
+  }
+  .nav-links.active {
+    transform: translateY(0);
+  }
+  .menu-toggle {
+    display: block !important;
+  }
+  .nav-links .lang-switcher {
+    width: 100%;
+    justify-content: center;
+  }
+  .nav-pole {
+    padding: 8px 16px;
+  }
+}
+
+/* Per-page Hero Atmosphere & Decorative Instruments */
+.hero-page {
+  padding: 124px 5% 74px;
+}
+.hero-instrument {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-instrument--right {
+  top: 12%;
+  right: 2%;
+  width: 185px;
+  height: 185px;
+  stroke: rgba(232, 163, 61, 0.24);
+  stroke-width: 1.2;
+}
+.hero-instrument--left {
+  bottom: -36px;
+  left: -24px;
+  width: 210px;
+  height: 210px;
+  stroke: rgba(116, 198, 187, 0.16);
+  stroke-width: 1.4;
+}
+@media (max-width: 768px) {
+  .hero-instrument {
+    display: none;
+  }
+}
+
+.page-exercices .hero-page {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(232, 163, 61, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(42, 157, 143, 0.24) 0%, transparent 42%),
+    linear-gradient(135deg, #0b1325 0%, #16213e 52%, #193542 100%);
+}
+.page-examens .hero-page {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(192, 72, 63, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 15% 85%, rgba(232, 163, 61, 0.22) 0%, transparent 42%),
+    linear-gradient(135deg, #101223 0%, #1c223f 54%, #2d1f35 100%);
+}
+.page-simulations .hero-page {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(124, 111, 186, 0.34) 0%, transparent 46%),
+    radial-gradient(circle at 15% 85%, rgba(42, 157, 143, 0.26) 0%, transparent 42%),
+    linear-gradient(135deg, #0b1021 0%, #16213e 52%, #1d2948 100%);
+}
+.page-qcm .hero-page {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(42, 157, 143, 0.34) 0%, transparent 46%),
+    radial-gradient(circle at 15% 85%, rgba(232, 163, 61, 0.22) 0%, transparent 42%),
+    linear-gradient(135deg, #09131f 0%, #16213e 52%, #123338 100%);
+}
+.page-ressources .hero-page {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(232, 163, 61, 0.30) 0%, transparent 46%),
+    radial-gradient(circle at 15% 85%, rgba(124, 111, 186, 0.22) 0%, transparent 42%),
+    linear-gradient(135deg, #0d1424 0%, #16213e 52%, #232842 100%);
+}
+
+/* Hero Studio Card Chips */
+.hero-studio-card {
+  border-color: rgba(232, 163, 61, 0.45);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 28px rgba(42, 157, 143, 0.14);
+}
+.studio-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.studio-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #e4eef5;
+  background: rgba(42, 157, 143, 0.18);
+  border: 1px solid rgba(116, 198, 187, 0.38);
+  padding: 4px 9px;
+  border-radius: 20px;
+}
+
+/* Search, Filters & Stat Bars — stronger contrast & depth */
+.search-wrap input {
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.14);
+}
+.filtres-panel {
+  background: #ffffff;
+  border-top: 4px solid var(--primary-light);
+  box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.11);
+}
+.filtre-select {
+  background: #f9f6ee;
+  border-color: #cfc6ad;
+}
+.stats-bar .stat-box {
+  background: #ffffff;
+  border-top: 4px solid var(--ink);
+  box-shadow: 5px 5px 0 rgba(22, 33, 62, 0.1);
+}
+.stats-bar .stat-box:nth-child(2) {
+  border-top-color: var(--primary-light);
+}
+.stats-bar .stat-box:nth-child(3) {
+  border-top-color: var(--accent);
+}
+.stats-bar .stat-box:nth-child(2) .num {
+  color: var(--primary-light);
+}
+.stats-bar .stat-box:nth-child(3) .num {
+  color: var(--accent-dark);
+}
+.resultats-bar {
+  background: #ffffff;
+  border-left: 5px solid var(--accent);
+  box-shadow: 5px 5px 0 rgba(22, 33, 62, 0.09);
+}
+[dir="rtl"] .resultats-bar {
+  border-left: 2px solid var(--ink);
+  border-right: 5px solid var(--accent);
+}
+
+/* Section Titles & Count Pills */
+.lecon-titre {
+  border-bottom: 2.5px solid var(--ink);
+}
+.lecon-titre i {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.98rem;
+  flex-shrink: 0;
+  box-shadow: 2px 2px 0 var(--primary-light);
+}
+.lecon-titre .nb {
+  background: rgba(232, 163, 61, 0.18);
+  border: 1.5px solid var(--accent);
+  color: var(--ink);
+}
+
+/* Cards — richer shadows, colored top accents, crisp icons */
+.cours-card,
+.ex-card,
+.sim-card,
+.fiche-card,
+.formule-cat,
+.constante-card {
+  background: #ffffff;
+  box-shadow: 5px 5px 0 rgba(22, 33, 62, 0.1);
+}
+.cours-card:hover,
+.ex-card:hover,
+.sim-card:hover,
+.fiche-card:hover,
+.formule-cat:hover {
+  box-shadow: 9px 9px 0 rgba(22, 33, 62, 0.15);
+  border-color: var(--primary-light);
+}
+.ex-card {
+  border-top: 4px solid var(--primary-light);
+}
+.ex-tag.niveau {
+  background: rgba(232, 163, 61, 0.18);
+  border-color: var(--accent-dark);
+  color: #6b4104;
+}
+.sim-card {
+  border-top: 4px solid var(--violet);
+}
+.sim-icon,
+.fiche-icon {
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.sim-card:hover .sim-lancer,
+.fiche-card:hover .btn-fiche {
+  background: var(--primary-light);
+  border-color: var(--primary-light);
+  color: var(--white);
+}
+
+/* Filter Pills & Tabs */
+.filtre-btn,
+.fiche-filter-btn,
+.calc-tab,
+.conv-type-btn {
+  background: #ffffff;
+  box-shadow: 2px 2px 0 rgba(22, 33, 62, 0.08);
+}
+.filtre-btn.actif,
+.fiche-filter-btn.actif,
+.calc-tab.actif,
+.conv-type-btn.actif {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.tabs-bar {
+  background: #ffffff;
+  border-top: 4px solid var(--accent);
+  box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.12);
+}
+.tab-btn.actif {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: 3px 3px 0 var(--primary-light);
+}
+
+/* QCM Rich Contrast */
+.progress-wrap {
+  background: #ffffff;
+  border-left: 5px solid var(--primary-light);
+  box-shadow: 5px 5px 0 rgba(22, 33, 62, 0.1);
+}
+[dir="rtl"] .progress-wrap {
+  border-left: 2px solid var(--ink);
+  border-right: 5px solid var(--primary-light);
+}
+.score-badge {
+  background: linear-gradient(120deg, var(--ink) 0%, #24365f 100%);
+  border: 1.5px solid var(--accent);
+}
+.question-wrap {
+  background: #ffffff;
+  border-top: 5px solid var(--accent);
+  box-shadow: 8px 8px 0 rgba(22, 33, 62, 0.11);
+}
+.question-tag {
+  background: rgba(232, 163, 61, 0.16);
+  border-color: var(--accent-dark);
+}
+.reponse-btn {
+  background: #f9f6ee;
+  border-color: #d3cab0;
+}
+.reponse-btn:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--primary-light);
+  box-shadow: 4px 4px 0 rgba(42, 157, 143, 0.18);
+}
+.reponse-lettre {
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(22, 33, 62, 0.12);
+}
+
+/* Ressources Panels & Periodic Table */
+.fiche-card {
+  border-top: 4px solid var(--accent);
+}
+.formule-cat {
+  border-top: 4px solid var(--primary-light);
+}
+.formule-cat h3 i {
+  color: var(--accent-dark);
+}
+.calc-panel,
+.conv-panel {
+  background: #ffffff;
+  border-top: 4px solid var(--primary-light);
+  box-shadow: 7px 7px 0 rgba(22, 33, 62, 0.11);
+}
+.element-card.fam-alcalin {
+  background: rgba(192, 72, 63, 0.08);
+}
+.element-card.fam-alcalino {
+  background: rgba(232, 163, 61, 0.11);
+}
+.element-card.fam-halogene {
+  background: rgba(42, 157, 143, 0.10);
+}
+.element-card.fam-gaz {
+  background: rgba(124, 111, 186, 0.10);
+}
