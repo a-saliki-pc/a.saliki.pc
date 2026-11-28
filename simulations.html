@@ -210,8 +210,9 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .logo-img-wrap { width: 40px; height: 40px; }
 }
 </style>
+<link rel="stylesheet" href="assets/darrssy-theme.css">
 </head>
-<body>
+<body class="page-simulations">
 
 <nav>
   <a href="index.html" class="logo">
@@ -227,8 +228,10 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="exercices.html" data-i18n="nav.exercices">Exercices</a></li>
     <li><a href="examens.html" data-i18n="nav.examens">Examens</a></li>
     <li><a href="simulations.html" class="actif" data-i18n="nav.simulations">Simulations</a></li>
-    <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li> <!-- LIEN QCM AJOUTÉ -->
+    <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li>
     <li><a href="ressources.html" data-i18n="nav.ressources">Ressources</a></li>
+    <li><a href="math/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li>
       <div class="lang-switcher">
         <button class="lang-btn actif" data-lang="fr">FR</button>
@@ -240,6 +243,16 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
 </nav>
 
 <section class="hero-page">
+  <svg class="hero-instrument hero-instrument--left" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M10 60 Q28 20 46 60 T82 60 T118 60"/>
+    <line x1="10" y1="60" x2="118" y2="60" stroke-dasharray="3 3"/>
+  </svg>
+  <svg class="hero-instrument hero-instrument--right" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="60" cy="60" rx="50" ry="20"/>
+    <ellipse cx="60" cy="60" rx="50" ry="20" transform="rotate(60 60 60)"/>
+    <ellipse cx="60" cy="60" rx="50" ry="20" transform="rotate(120 60 60)"/>
+    <circle cx="60" cy="60" r="4" fill="rgba(232,163,61,0.28)"/>
+  </svg>
   <div class="hero-page-content">
     <div>
       <div class="hero-kicker"><i class="fas fa-vial"></i> <span>Studio & Labos Interactifs</span></div>
@@ -258,6 +271,11 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
         <div class="studio-stat"><strong>6</strong><span>Domaines PC</span></div>
         <div class="studio-stat"><strong>Live</strong><span>Canvas & PhET</span></div>
         <div class="studio-stat"><strong>100%</strong><span>Interactif</span></div>
+      </div>
+      <div class="studio-chips">
+        <span class="studio-chip">⚡ Dipôle RC</span>
+        <span class="studio-chip">🌊 Ondes</span>
+        <span class="studio-chip">🚀 Mécanique</span>
       </div>
     </div>
   </div>
@@ -357,6 +375,7 @@ const trad = {
   fr: {
     'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
     'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.ressources': 'Ressources',
+    'nav.maths': 'Maths', 'nav.svt': 'SVT',
     'nav.admin': 'Administration', 'nav.connexion': 'Connexion', 'nav.qcm': 'QCM', // AJOUT
     'sims.titre1': 'Simulations', 'sims.titre2': 'interactives',
     'sims.desc': 'Explorez les phénomènes physiques et chimiques en modifiant les paramètres. Visualisez les effets en temps réel.',
@@ -378,6 +397,7 @@ const trad = {
   ar: {
     'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
     'nav.examens': 'الامتحانات', 'nav.simulations': 'المحاكاة', 'nav.ressources': 'الموارد',
+    'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض',
     'nav.admin': 'الإدارة', 'nav.connexion': 'تسجيل الدخول', 'nav.qcm': 'اختبار', // AJOUT
     'sims.titre1': 'المحاكاة', 'sims.titre2': 'التفاعلية',
     'sims.desc': 'استكشف الظواهر الفيزيائية والكيميائية عن طريق تعديل المعاملات.',
