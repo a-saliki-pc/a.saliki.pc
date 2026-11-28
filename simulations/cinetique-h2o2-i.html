@@ -1,571 +1,1769 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🧪 Influence de la Concentration - H₂O₂ + I⁻ (Mode Clair)</title>
+<title>Cinétique Chimique — H₂O₂ + I⁻ (2ème Bac) | DARRSSY</title>
+<meta name="description" content="Simulation interactive de cinétique chimique pour la 2ème Baccalauréat marocain : suivi temporel de la réaction lente H₂O₂ + 2I⁻ + 2H⁺ → I₂ + 2H₂O, facteurs cinétiques, tangente mobile v(t), temps de demi-réaction t₁/₂ et équations KaTeX FR/AR.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-        font-family: 'Segoe UI', Tahoma, sans-serif;
-        background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 50%, #cbd5e1 100%);
-        color: #1e293b;
-        min-height: 100vh;
-        padding: 20px;
-    }
-    .container { max-width: 1600px; margin: 0 auto; }
-    
-    .header {
-        text-align: center;
-        padding: 20px;
-        background: white;
-        border-radius: 20px;
-        margin-bottom: 20px;
-        border: 2px solid #3b82f6;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-    .header h1 {
-        font-size: 2.3em;
-        background: linear-gradient(90deg, #dc143c, #ff8c00, #ffd700);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 10px;
-    }
-    .equation-box {
-        background: rgba(59, 130, 246, 0.1);
-        border: 2px solid #3b82f6;
-        border-radius: 12px;
-        padding: 12px;
-        text-align: center;
-        font-size: 1.2em;
-        font-family: 'Courier New', monospace;
-        color: #1e40af;
-        font-weight: bold;
-    }
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-    .main-grid { display: grid; grid-template-columns: 1fr 350px; gap: 20px; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
 
-    .stage {
-        background: white;
-        border-radius: 20px;
-        padding: 20px;
-        border: 2px solid #3b82f6;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-    canvas {
-        width: 100%;
-        height: 500px;
-        background: linear-gradient(to bottom, #ffffff 0%, #f8fafc 100%);
-        border-radius: 15px;
-        display: block;
-        border: 1px solid #e2e8f0;
-    }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 12% 22%, rgba(42, 157, 143, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 78%, rgba(232, 163, 61, 0.13) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
 
-    .panel {
-        background: white;
-        border-radius: 20px;
-        padding: 20px;
-        border: 2px solid #3b82f6;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        max-height: 560px;
-        overflow-y: auto;
-    }
-    .panel h2 {
-        color: #1e40af;
-        margin-bottom: 12px;
-        font-size: 1.2em;
-        border-bottom: 2px solid #3b82f6;
-        padding-bottom: 8px;
-    }
-    .panel h3 {
-        color: #dc2626;
-        margin: 15px 0 8px 0;
-        font-size: 1em;
-    }
+/* TOP DARK HEADER BAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #1c3148 100%);
+  color: #fffdf7;
+  border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
 
-    .beaker-control {
-        background: #f8fafc;
-        border-radius: 10px;
-        padding: 12px;
-        margin-bottom: 12px;
-        border-left: 4px solid;
-    }
-    .beaker-control.b1 { border-color: #ffd700; }
-    .beaker-control.b2 { border-color: #ff8c00; }
-    .beaker-control.b3 { border-color: #dc143c; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(82, 209, 192, 0.16);
+  border: 2px solid var(--mint);
+  color: var(--mint);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.22rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p {
+  font-size: 0.78rem; color: #f0c27b;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600;
+}
 
-    .control-group { margin-bottom: 8px; }
-    .control-group label { display: block; font-size: 0.85em; margin-bottom: 3px; color: #475569; font-weight: bold; }
-    .control-group input[type="range"] {
-        width: 100%; height: 6px; border-radius: 3px;
-        background: #e2e8f0; outline: none; -webkit-appearance: none;
-    }
-    .control-group input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
-        background: #3b82f6; cursor: pointer; box-shadow: 0 0 5px rgba(59,130,246,0.5);
-    }
-    .val-display {
-        display: inline-block; background: rgba(59, 130, 246, 0.1);
-        padding: 2px 8px; border-radius: 8px; font-size: 0.8em; color: #1e40af; margin-top: 2px;
-        font-weight: bold;
-    }
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .btn {
-        width: 100%;
-        padding: 12px;
-        border: none;
-        border-radius: 10px;
-        font-weight: bold;
-        cursor: pointer;
-        color: white;
-        font-size: 1em;
-        margin-bottom: 8px;
-        transition: all 0.3s;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
-    .btn-start { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-reset { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.stage-switcher {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.stage-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px;
+  font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.stage-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.stage-btn.active {
+  background: var(--teal); color: #fffdf7;
+  box-shadow: 0 2px 8px rgba(42, 157, 143, 0.45);
+}
 
-    .timer-display {
-        text-align: center;
-        font-size: 2.2em;
-        font-weight: bold;
-        color: #1e40af;
-        font-family: 'Courier New', monospace;
-        margin: 15px 0;
-        background: #f0f9ff;
-        padding: 10px;
-        border-radius: 10px;
-        border: 2px solid #3b82f6;
-    }
+.lang-toggle {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px; padding: 3px; gap: 3px;
+}
+.lang-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 12px; border-radius: 5px;
+  font-size: 0.8rem; font-weight: 800; cursor: pointer;
+  transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink-dark); }
 
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .stat-box { background: #f8fafc; padding: 8px; border-radius: 8px; text-align: center; }
-    .stat-box .label { font-size: 0.75em; color: #64748b; }
-    .stat-box .value { font-size: 0.95em; font-weight: bold; color: #1e40af; }
-    .stat-box.b1 { border-top: 3px solid #ffd700; }
-    .stat-box.b2 { border-top: 3px solid #ff8c00; }
-    .stat-box.b3 { border-top: 3px solid #dc143c; }
+.back-link {
+  text-decoration: none; color: #e2e8f0;
+  font-size: 0.8rem; font-weight: 700; padding: 7px 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: var(--transition);
+}
+.back-link:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
-    .graph-container {
-        background: #f8fafc;
-        border-radius: 10px;
-        padding: 10px;
-        margin-top: 15px;
-        border: 1px solid #e2e8f0;
-    }
-    .graph-container canvas {
-        height: 120px;
-        background: white;
-        border-radius: 8px;
-    }
+/* MAIN 3-COLUMN GRID */
+.sim-workspace {
+  width: 100%; max-width: 1520px; margin: 0 auto; padding: 20px;
+  display: grid;
+  grid-template-columns: 335px minmax(460px, 1fr) 390px;
+  gap: 18px; align-items: start;
+}
 
-    .conclusion-box {
-        background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(5,150,105,0.1));
-        border: 2px solid #10b981;
-        border-radius: 12px;
-        padding: 12px;
-        margin-top: 15px;
-        font-size: 0.85em;
-        color: #065f46;
-    }
-    .conclusion-box strong { color: #047857; }
+.panel-card {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-top: 4px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  transition: var(--transition);
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
 
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.85em; }
-    .legend-item { display: flex; align-items: center; gap: 5px; color: #475569; }
-    .legend-color { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #94a3b8; }
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+  border-bottom: 1.5px dashed var(--border);
+}
+.panel-title h2 {
+  font-size: 1.04rem; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title h2 i { color: var(--teal); font-size: 0.95rem; }
+.panel-badge {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.7rem; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; background: var(--cream);
+  border: 1.5px solid var(--border); color: var(--ink);
+}
+.panel-badge.qual-good { background: rgba(42, 157, 143, 0.18); border-color: var(--teal); color: #145b53; }
+.panel-badge.qual-crit { background: rgba(232, 163, 61, 0.22); border-color: var(--accent-dark); color: #7c4c07; }
+.panel-badge.qual-over { background: rgba(192, 72, 63, 0.16); border-color: var(--danger); color: #8c261f; }
 
-    @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+/* LEFT PANEL CONTROLS */
+.case-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 7px; margin-bottom: 12px;
+}
+.case-btn {
+  border: 1.5px solid var(--border); background: var(--cream); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 8px 5px; cursor: pointer;
+  font-size: 0.75rem; font-weight: 700; text-align: center;
+  transition: var(--transition);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.case-btn small { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--gray); }
+.case-btn:hover { border-color: var(--ink); background: #fff; }
+.case-btn.active {
+  background: var(--ink); color: #fffdf7; border-color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(42, 157, 143, 0.45);
+}
+.case-btn.active small { color: var(--mint); }
+
+.info-banner {
+  background: rgba(42, 157, 143, 0.1);
+  border: 1.5px solid rgba(42, 157, 143, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px; font-size: 0.76rem; font-weight: 600;
+  color: var(--ink); margin-bottom: 14px;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+}
+
+.section-sep {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--teal);
+  margin: 12px 0 8px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
+
+.slider-group { margin-bottom: 11px; }
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; gap: 8px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.1);
+  border: 1px solid rgba(42, 157, 143, 0.35);
+  padding: 2px 7px; border-radius: 5px;
+  direction: ltr; unicode-bidi: isolate;
+}
+
+input[type="range"].slider-input {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 7px; background: var(--light);
+  border: 1px solid var(--border); border-radius: 99px;
+  outline: none; cursor: pointer;
+}
+input[type="range"].slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--ink); border: 2.5px solid var(--mint); cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].slider-input::-webkit-slider-thumb:hover { transform: scale(1.14); }
+input[type="range"].slider-input::-moz-range-thumb {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: var(--ink); border: 2.5px solid var(--mint); cursor: pointer;
+}
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 11px; margin: 12px 0;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  color: var(--gray); margin-top: 4px; direction: ltr;
+}
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 9px 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--teal); color: #fffdf7; box-shadow: 3px 3px 0 var(--ink); }
+.ctrl-btn.primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.ctrl-btn.secondary { background: var(--cream); color: var(--ink); }
+.ctrl-btn.secondary:hover { background: #fff; }
+
+/* CENTER PANEL CANVASES */
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  display: inline-flex; align-items: center; gap: 5px;
+  cursor: pointer; transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(11, 18, 36, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh;
+  background: #0d1626; border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28);
+  color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08); color: #fffdf7;
+  padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body {
+  padding: 14px; background: #0b1422;
+  display: flex; align-items: center; justify-content: center; overflow: auto;
+}
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px;
+  font-size: 0.76rem; font-weight: 600; color: var(--gray);
+}
+.legend-items { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed var(--accent); height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 5px 11px;
+  font-size: 0.78rem; font-weight: 700; color: var(--ink);
+  cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+/* RIGHT PANEL TELEMETRY & EQUATIONS */
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 10px 11px;
+}
+.tele-box.span-2 {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px;
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 0.78rem; color: var(--ink); direction: ltr;
+}
+
+.cond-bar {
+  margin-top: 12px; background: var(--cream);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.cond-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px;
+}
+.cond-status {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 12px;
+}
+.cond-status.ok { background: rgba(42, 157, 143, 0.16); color: #145b53; }
+.cond-status.warn { background: rgba(232, 163, 61, 0.22); color: #7c4c07; }
+.cond-status.bad { background: rgba(192, 72, 63, 0.16); color: #8c261f; }
+.cond-scale {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--ink);
+  direction: ltr; text-align: center; background: #fff;
+  border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px;
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 1.5px solid var(--border); background: var(--cream); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 8px 4px;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.76rem; font-weight: 800; cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); background: #fff; }
+.eq-tab.active {
+  background: var(--ink); color: var(--mint); border-color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(42, 157, 143, 0.5);
+}
+
+.eq-card {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+}
+.eq-block { padding: 8px 0; border-bottom: 1px dashed var(--border); }
+.eq-block:last-child { border-bottom: none; padding-bottom: 0; }
+.eq-sub {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--teal); margin-bottom: 6px;
+}
+.katex-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 6px;
+  padding: 9px 10px; overflow-x: auto; text-align: center; direction: ltr;
+  min-height: 44px; display: flex; align-items: center; justify-content: center;
+}
+
+@media (max-width: 1260px) {
+  .sim-workspace { grid-template-columns: 315px 1fr; }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 900px) {
+  .sim-workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
 </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h1>🧪 Influence de la Concentration sur la Vitesse</h1>
-        <div class="equation-box">
-            H₂O₂(aq) + 2I⁻(aq) + 2H⁺(aq) → 2H₂O(l) + I₂(aq)
-        </div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-flask"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Cinétique Chimique : H₂O₂ + 2I⁻ + 2H⁺</h1>
+      <p data-i18n="header.sub">2ème Baccalauréat (PC · SM · SVT) · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="stage-switcher" role="group">
+      <button type="button" class="stage-btn active" data-stage="suivi">
+        <i class="fas fa-chart-line"></i>
+        <span data-i18n="stage.suivi">Suivi temporel</span>
+      </button>
+      <button type="button" class="stage-btn" data-stage="tangent">
+        <i class="fas fa-ruler-combined"></i>
+        <span data-i18n="stage.tangent">Tangente v(t)</span>
+      </button>
+      <button type="button" class="stage-btn" data-stage="compare">
+        <i class="fas fa-temperature-high"></i>
+        <span data-i18n="stage.compare">Réf. 25 °C</span>
+      </button>
     </div>
 
-    <div class="main-grid">
-        <div class="stage">
-            <canvas id="simCanvas"></canvas>
-            <div class="legend">
-                <div class="legend-item"><div class="legend-color" style="background:#ffd700"></div>Bécher 1 : [I⁻] faible</div>
-                <div class="legend-item"><div class="legend-color" style="background:#ff8c00"></div>Bécher 2 : [I⁻] moyenne</div>
-                <div class="legend-item"><div class="legend-color" style="background:#dc143c"></div>Bécher 3 : [I⁻] élevée</div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <h2>⚙️ Contrôles des 3 Béchers</h2>
-            
-            <div class="beaker-control b1">
-                <h3 style="color:#b8860b; margin:0 0 8px 0;">🥇 Bécher 1</h3>
-                <div class="control-group">
-                    <label>[H₂O₂] (mol/L)</label>
-                    <input type="range" id="h2o2_1" min="0.001" max="0.05" value="0.01" step="0.001">
-                    <div class="val-display" id="h2o2_1Val">0.010 mol/L</div>
-                </div>
-                <div class="control-group">
-                    <label>[I⁻] (mol/L)</label>
-                    <input type="range" id="i_1" min="0.01" max="1" value="0.1" step="0.01">
-                    <div class="val-display" id="i_1Val">0.10 mol/L</div>
-                </div>
-            </div>
-
-            <div class="beaker-control b2">
-                <h3 style="color:#d97706; margin:0 0 8px 0;">🥈 Bécher 2</h3>
-                <div class="control-group">
-                    <label>[H₂O₂] (mol/L)</label>
-                    <input type="range" id="h2o2_2" min="0.001" max="0.05" value="0.01" step="0.001">
-                    <div class="val-display" id="h2o2_2Val">0.010 mol/L</div>
-                </div>
-                <div class="control-group">
-                    <label>[I⁻] (mol/L)</label>
-                    <input type="range" id="i_2" min="0.01" max="1" value="0.4" step="0.01">
-                    <div class="val-display" id="i_2Val">0.40 mol/L</div>
-                </div>
-            </div>
-
-            <div class="beaker-control b3">
-                <h3 style="color:#dc143c; margin:0 0 8px 0;">🥉 Bécher 3</h3>
-                <div class="control-group">
-                    <label>[H₂O₂] (mol/L)</label>
-                    <input type="range" id="h2o2_3" min="0.001" max="0.05" value="0.01" step="0.001">
-                    <div class="val-display" id="h2o2_3Val">0.010 mol/L</div>
-                </div>
-                <div class="control-group">
-                    <label>[I⁻] (mol/L)</label>
-                    <input type="range" id="i_3" min="0.01" max="1" value="0.8" step="0.01">
-                    <div class="val-display" id="i_3Val">0.80 mol/L</div>
-                </div>
-            </div>
-
-            <div class="timer-display" id="timer">00.0 s</div>
-
-            <button class="btn btn-start" onclick="startAll()">▶️ Lancer les 3 expériences</button>
-            <button class="btn btn-reset" onclick="resetAll()">🔄 Recommencer</button>
-
-            <h2>📊 Vitesses de réaction</h2>
-            <div class="stats-grid">
-                <div class="stat-box b1"><div class="label">Bécher 1</div><div class="value" id="speed1">-</div></div>
-                <div class="stat-box b2"><div class="label">Bécher 2</div><div class="value" id="speed2">-</div></div>
-                <div class="stat-box b3"><div class="label">Bécher 3</div><div class="value" id="speed3">-</div></div>
-            </div>
-
-            <div class="graph-container">
-                <h3 style="margin:0 0 5px 0; color:#1e40af; font-size:0.9em;">📈 [I₂] formé en fonction du temps</h3>
-                <canvas id="graphCanvas"></canvas>
-            </div>
-
-            <div class="conclusion-box">
-                <strong>💡 Conclusion :</strong><br>
-                Plus la concentration en I⁻ est élevée, plus la réaction est <strong>rapide</strong> et plus la couleur de I₂ apparaît <strong>intensément</strong>.
-            </div>
-        </div>
+    <div class="lang-toggle" role="group">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">عربي</button>
     </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="sim-workspace">
+  <!-- LEFT PANEL -->
+  <section class="panel-card accent-gold">
+    <div class="panel-title">
+      <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Facteurs Cinétiques</span></h2>
+      <span class="panel-badge" data-i18n="left.badge">Réaction lente</span>
+    </div>
+
+    <div class="field-label">
+      <span data-i18n="left.presets">Expériences de référence</span>
+    </div>
+    <div class="case-grid">
+      <button type="button" class="case-btn active" data-preset="std">
+        <span data-i18n="case.std">Standard</span>
+        <small>25 °C</small>
+      </button>
+      <button type="button" class="case-btn" data-preset="hot">
+        <span data-i18n="case.hot">Chauffage</span>
+        <small>50 °C (T↑)</small>
+      </button>
+      <button type="button" class="case-btn" data-preset="conc">
+        <span data-i18n="case.conc">[I⁻]₀ élevé</span>
+        <small>0.50 M</small>
+      </button>
+    </div>
+    <div class="info-banner" id="limitingNote">Limitant : H₂O₂ · xmax = 10.00 mmol</div>
+
+    <div class="section-sep"><i class="fas fa-vial"></i> <span data-i18n="sec.conc">Concentrations &amp; Volume (H⁺ excès)</span></div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.cH2O2">Concentration [H₂O₂]₀</span>
+        <span class="field-val" id="valCH2O2">0.10 mol/L</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderCH2O2" min="0.02" max="0.20" step="0.01" value="0.10">
+    </div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.cI">Concentration [I⁻]₀</span>
+        <span class="field-val" id="valCI">0.25 mol/L</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderCI" min="0.05" max="0.60" step="0.01" value="0.25">
+    </div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.V">Volume total V</span>
+        <span class="field-val" id="valV">100 mL</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderV" min="50" max="200" step="10" value="100">
+    </div>
+
+    <div class="section-sep"><i class="fas fa-thermometer-half"></i> <span data-i18n="sec.temp">Température &amp; Temps</span></div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.temp">Température T</span>
+        <span class="field-val" id="valTemp">25 °C</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderTemp" min="10" max="65" step="1" value="25">
+    </div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.speed">Vitesse d'animation</span>
+        <span class="field-val" id="valSpeed">1.00×</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderSpeed" min="0.25" max="3" step="0.25" value="1">
+    </div>
+
+    <div class="time-scrub-box">
+      <div class="field-label" style="margin-bottom:4px;">
+        <span data-i18n="left.time">Temps manuel t (0 → 150 s)</span>
+        <span class="field-val" id="valTime">0.0 s</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderTime" min="0" max="500" step="1" value="0">
+      <div class="time-ticks">
+        <span>0 s</span><span>37.5 s</span><span>75 s</span><span>112.5 s</span><span>150 s</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+        <i class="fas fa-pause" id="playIcon"></i>
+        <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+      </button>
+      <button type="button" class="ctrl-btn secondary" id="btnReset">
+        <i class="fas fa-redo"></i>
+        <span data-i18n="ctrl.reset">Réinitialiser</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-flask"></i> <span data-i18n="center.beakerTitle">Bécher Agité &amp; Collisions Moléculaires</span></h2>
+        <span class="panel-badge qual-good" id="beakerBadge">[I₂] = 0.0 mmol/L</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="beaker">
+        <button type="button" class="zoom-trigger" data-zoom="beaker"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="beakerCanvas" width="740" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#f87171;"></span> H₂O₂</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> I⁻</span>
+          <span class="legend-item"><span class="swatch" style="background:#d97706;"></span> <span data-i18n="legend.i2">I₂ formé (brun-ambré)</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-line"></i> <span data-i18n="center.kineticTitle">Suivi Cinétique : x(t), [I₂](t) &amp; Tangente</span></h2>
+        <span class="panel-badge" id="tHalfBadge">t₁/₂ = 22.4 s</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showX" checked><span class="swatch" style="background:#3dd9c5;"></span> x(t) (mmol)</label>
+        <label class="curve-pill"><input type="checkbox" id="showI2" checked><span class="swatch" style="background:#e8a33d;"></span> [I₂](t) (mmol/L)</label>
+        <label class="curve-pill"><input type="checkbox" id="showTangent" checked><span class="swatch" style="background:#f43f5e;"></span> <span data-i18n="legend.tangent">Tangente à t</span></label>
+        <label class="curve-pill"><input type="checkbox" id="showTHalf" checked><span class="swatch dashed"></span> <span data-i18n="legend.thalf">Repères t₁/₂ &amp; xmax</span></label>
+        <label class="curve-pill"><input type="checkbox" id="showRef25"><span class="swatch" style="background:#94a3b8;"></span> <span data-i18n="legend.ref25">Réf. 25 °C</span></label>
+      </div>
+      <div class="canvas-wrap" data-zoom="kinetic">
+        <button type="button" class="zoom-trigger" data-zoom="kinetic"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="kineticCanvas" width="740" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> x(t)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> [I₂](t)</span>
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> <span data-i18n="legend.tangentSlope">Tangente (pente dx/dt)</span></span>
+          <span class="legend-item"><span class="swatch dashed"></span> t₁/₂</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="center.rateTitle">Évolution de la Vitesse Volumique v(t)</span></h2>
+        <span class="panel-badge" id="rateBadge">v(t) = 0.00 mmol/L·s</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="rate">
+        <button type="button" class="zoom-trigger" data-zoom="rate"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="rateCanvas" width="740" height="215"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> v(t) = (1/V)·dx/dt</span>
+          <span class="legend-item"><span class="swatch dashed"></span> v₀ (t = 0) &amp; t₁/₂</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie Cinétique</span></h2>
+        <span class="panel-badge" id="teleTempBadge">T = 25 °C</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-box span-2 teal">
+          <div>
+            <span class="tele-lbl" data-i18n="tele.v">Vitesse volumique v(t)</span>
+            <span class="tele-formula" id="teleVFormula"></span>
+          </div>
+          <span class="tele-val" id="teleV">0.00 mmol/L·s</span>
+        </div>
+
+        <div class="tele-box span-2 violet">
+          <div>
+            <span class="tele-lbl" data-i18n="tele.thalf">Temps de demi-réaction t₁/₂</span>
+            <span class="tele-formula" id="teleTHalfFormula"></span>
+          </div>
+          <span class="tele-val" id="teleTHalf">22.4 s</span>
+        </div>
+
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.x">Avancement x(t)</span>
+          <span class="tele-val" id="teleX">0.00 mmol</span>
+        </div>
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.i2">Concentration [I₂](t)</span>
+          <span class="tele-val" id="teleI2">0.0 mmol/L</span>
+        </div>
+
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.xmax">Avancement max xmax</span>
+          <span class="tele-val" id="teleXMax">10.00 mmol</span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.v0">Vitesse initiale v₀</span>
+          <span class="tele-val" id="teleV0">0.00 mmol/L·s</span>
+        </div>
+      </div>
+
+      <div class="cond-bar">
+        <div class="cond-head">
+          <span data-i18n="tele.regimeLabel">Régime cinétique :</span>
+          <span class="cond-status ok" id="regimeStatus">En cours</span>
+        </div>
+        <div class="cond-scale" id="regimeDetails">x / xmax = 0.0 % · H₂O₂ limitant</div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Équations &amp; Relations Bac</span></h2>
+        <span class="panel-badge" id="eqVarBadge">Bilan</span>
+      </div>
+
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="bilan" data-i18n="tab.bilan">Bilan</button>
+        <button type="button" class="eq-tab" data-var="avanc" data-i18n="tab.avanc">n(I₂)=x</button>
+        <button type="button" class="eq-tab" data-var="vit" data-i18n="tab.vit">v(t)</button>
+        <button type="button" class="eq-tab" data-var="thalf" data-i18n="tab.thalf">t₁/₂</button>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.exprTitle">Expression littérale</div>
+          <div class="katex-box" id="eqExpr"></div>
+        </div>
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.condTitle">Relation du cours</div>
+          <div class="katex-box" id="eqCond"></div>
+        </div>
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.numTitle">Application numérique</div>
+          <div class="katex-box" id="eqNum"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1480" height="630"></canvas>
+    </div>
+  </div>
 </div>
 
 <script>
-const canvas = document.getElementById('simCanvas');
-const ctx = canvas.getContext('2d');
-const graphCanvas = document.getElementById('graphCanvas');
-const graphCtx = graphCanvas.getContext('2d');
+(() => {
+  // ============================================================
+  // 1. STATE & BILINGUAL DICTIONARY (FR / AR - MOROCCAN BAC)
+  // ============================================================
+  const T_MAX = 150; // seconds
 
-function resize() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-    graphCanvas.width = graphCanvas.offsetWidth;
-    graphCanvas.height = 120;
-}
-resize();
-window.addEventListener('resize', resize);
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    stage: 'suivi',       // 'suivi' | 'tangent' | 'compare'
+    eqVar: 'bilan',       // 'bilan' | 'avanc' | 'vit' | 'thalf'
+    cH2O2: 0.10,          // mol/L
+    cI: 0.25,             // mol/L
+    V_mL: 100,            // mL
+    tempC: 25,            // °C
+    speed: 1.0,
+    t: 0,                 // seconds [0..T_MAX]
+    playing: true,
+    animPhase: 0,
+    lastFrameMs: null,
+    zoomTarget: null
+  };
 
-// État des 3 béchers
-let beakers = [
-    { i2Conc: 0, history: [], finished: false, finishTime: 0 },
-    { i2Conc: 0, history: [], finished: false, finishTime: 0 },
-    { i2Conc: 0, history: [], finished: false, finishTime: 0 }
-];
+  // Pre-seeded particles for beaker collision box
+  const particles = Array.from({ length: 28 }, (_, i) => ({
+    x: (i * 37 % 100) / 100,
+    y: (i * 53 % 100) / 100,
+    vx: Math.cos(i * 1.7) * 0.65,
+    vy: Math.sin(i * 2.3) * 0.65,
+    kind: i % 2 === 0 ? 'H2O2' : 'I'
+  }));
+  const bubbles = Array.from({ length: 18 }, (_, i) => ({
+    x: 0.14 + ((i * 29) % 72) / 100,
+    y: ((i * 41) % 100) / 100,
+    r: 2 + (i % 3) * 1.1,
+    spd: 0.25 + (i % 4) * 0.12
+  }));
 
-let state = {
-    running: false,
-    time: 0,
-    pouring: [false, false, false],
-    pourProgress: [0, 0, 0]
-};
+  const I18N = {
+    fr: {
+      'header.title': 'Cinétique Chimique : H₂O₂ + 2I⁻ + 2H⁺',
+      'header.sub': '2ème Baccalauréat (PC · SM · SVT) · DARRSSY',
+      'header.back': 'Simulations',
+      'stage.suivi': 'Suivi temporel',
+      'stage.tangent': 'Tangente v(t)',
+      'stage.compare': 'Réf. 25 °C',
+      'left.title': 'Facteurs Cinétiques',
+      'left.badge': 'Réaction lente',
+      'left.presets': 'Expériences de référence',
+      'case.std': 'Standard',
+      'case.hot': 'Chauffage',
+      'case.conc': '[I⁻]₀ élevé',
+      'sec.conc': 'Concentrations & Volume (H⁺ excès)',
+      'left.cH2O2': 'Concentration [H₂O₂]₀',
+      'left.cI': 'Concentration [I⁻]₀',
+      'left.V': 'Volume total V',
+      'sec.temp': 'Température & Temps',
+      'left.temp': 'Température T',
+      'left.speed': "Vitesse d'animation",
+      'left.time': 'Temps manuel t (0 → 150 s)',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.beakerTitle': 'Bécher Agité & Collisions Moléculaires',
+      'center.kineticTitle': 'Suivi Cinétique : x(t), [I₂](t) & Tangente',
+      'center.rateTitle': 'Évolution de la Vitesse Volumique v(t)',
+      'legend.i2': 'I₂ formé (brun-ambré)',
+      'legend.tangent': 'Tangente à t',
+      'legend.thalf': 'Repères t₁/₂ & xmax',
+      'legend.ref25': 'Réf. 25 °C',
+      'legend.tangentSlope': 'Tangente (pente dx/dt)',
+      'right.teleTitle': 'Télémétrie Cinétique',
+      'tele.v': 'Vitesse volumique v(t)',
+      'tele.thalf': 'Temps de demi-réaction t₁/₂',
+      'tele.x': 'Avancement x(t)',
+      'tele.i2': 'Concentration [I₂](t)',
+      'tele.xmax': 'Avancement max xmax',
+      'tele.v0': 'Vitesse initiale v₀',
+      'tele.regimeLabel': 'Avancement de la réaction :',
+      'right.eqTitle': 'Équations & Relations Bac',
+      'tab.bilan': 'Bilan',
+      'tab.avanc': 'n(I₂)=x',
+      'tab.vit': 'v(t)',
+      'tab.thalf': 't₁/₂',
+      'eq.exprTitle': 'Expression littérale',
+      'eq.condTitle': 'Relation du cours',
+      'eq.numTitle': 'Application numérique',
+      'lim.h2o2': 'H₂O₂ limitant',
+      'lim.i': 'I⁻ limitant',
+      'lim.stoich': 'Stœchiométrique',
+      'reg.start': 'Initial (v = v₀ max)',
+      'reg.mid': 'En cours (v décroît)',
+      'reg.end': 'État final (v → 0)',
+      'canvas.stir': 'Agitateur magnétique',
+      'canvas.zoomMol': 'Zoom moléculaire (chocs)',
+      'canvas.timeAxis': 'Temps t (s)',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'الحركية الكيميائية: H₂O₂ + 2I⁻ + 2H⁺',
+      'header.sub': 'الثانية بكالوريا (ع.ف · ع.ر · ع.ح.أ) · DARRSSY',
+      'header.back': 'المحاكاة',
+      'stage.suivi': 'التتبع الزمني',
+      'stage.tangent': 'المماس v(t)',
+      'stage.compare': 'مرجع 25 °C',
+      'left.title': 'العوامل الحركية',
+      'left.badge': 'تفاعل بطيء',
+      'left.presets': 'تجارب مرجعية',
+      'case.std': 'مرجعية',
+      'case.hot': 'تسخين',
+      'case.conc': '[I⁻]₀ مرتفع',
+      'sec.conc': 'التراكيز والحجم (H⁺ بوفرة)',
+      'left.cH2O2': 'التركيز [H₂O₂]₀',
+      'left.cI': 'التركيز [I⁻]₀',
+      'left.V': 'الحجم الكلي V',
+      'sec.temp': 'درجة الحرارة والزمن',
+      'left.temp': 'درجة الحرارة T',
+      'left.speed': 'سرعة المحاكاة',
+      'left.time': 'الزمن اليدوي t (0 ← 150 s)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.beakerTitle': 'كأس محرّك والتصادمات الجزيئية',
+      'center.kineticTitle': 'التتبع الزمني: x(t)، [I₂](t) والمماس',
+      'center.rateTitle': 'تطور السرعة الحجمية v(t)',
+      'legend.i2': 'ثنائي اليود I₂ المتكون',
+      'legend.tangent': 'المماس عند t',
+      'legend.thalf': 'معالم t₁/₂ و xmax',
+      'legend.ref25': 'مرجع 25 °C',
+      'legend.tangentSlope': 'المماس (المعامل الموجه dx/dt)',
+      'right.teleTitle': 'القياسات الحركية',
+      'tele.v': 'السرعة الحجمية للتفاعل v(t)',
+      'tele.thalf': 'زمن نصف التفاعل t₁/₂',
+      'tele.x': 'التقدم x(t)',
+      'tele.i2': 'التركيز [I₂](t)',
+      'tele.xmax': 'التقدم الأقصى xmax',
+      'tele.v0': 'السرعة البدئية v₀',
+      'tele.regimeLabel': 'تطور التفاعل الكيميائي:',
+      'right.eqTitle': 'المعادلات وعلاقات البكالوريا',
+      'tab.bilan': 'الحصيلة',
+      'tab.avanc': 'n(I₂)=x',
+      'tab.vit': 'v(t)',
+      'tab.thalf': 't₁/₂',
+      'eq.exprTitle': 'التعبير الحرفي',
+      'eq.condTitle': 'علاقة الدرس',
+      'eq.numTitle': 'التطبيق العددي',
+      'lim.h2o2': 'H₂O₂ متفاعل محد',
+      'lim.i': 'I⁻ متفاعل محد',
+      'lim.stoich': 'خليط ستوكيومتري',
+      'reg.start': 'الحالة البدئية (v = v₀ قصوى)',
+      'reg.mid': 'أثناء التفاعل (v تتناقص)',
+      'reg.end': 'الحالة النهائية (v → 0)',
+      'canvas.stir': 'محرك مغناطيسي',
+      'canvas.zoomMol': 'تكبير جزيئي (التصادمات)',
+      'canvas.timeAxis': 'الزمن t (s)',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
 
-// Dessiner un bécher sur fond blanc
-function drawBeaker(x, y, width, height, i2Concentration, label, borderColor) {
-    const halfW = width / 2;
-    const liquidTop = y + 30;
-    const liquidBottom = y + height - 10;
+  // ============================================================
+  // 2. KINETIC PHYSICS ENGINE (ODE + ARRHENIUS)
+  // ============================================================
+  function getRateConstant(tempC) {
+    const k25 = 0.145; // L/(mol·s)
+    const EaOverR = 5400; // K
+    const Tk = tempC + 273.15;
+    return k25 * Math.exp(-EaOverR * (1 / Tk - 1 / 298.15));
+  }
 
-    // Ombre douce
-    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+  function integrateKinetics(c1, c2, V_mL, tempC) {
+    const V_L = V_mL / 1000;
+    const n1_0 = c1 * V_L; // mol H2O2
+    const n2_0 = c2 * V_L; // mol I-
+    const xMax = Math.min(n1_0, n2_0 / 2); // mol
+    let limiting = 'stoich';
+    if (n1_0 < n2_0 / 2 - 1e-6) limiting = 'h2o2';
+    else if (n2_0 / 2 < n1_0 - 1e-6) limiting = 'i';
+
+    const k = getRateConstant(tempC);
+    const nSteps = 300;
+    const dt = T_MAX / nSteps;
+    const times = new Float64Array(nSteps + 1);
+    const xArr = new Float64Array(nSteps + 1);      // mol
+    const cI2Arr = new Float64Array(nSteps + 1);    // mol/L
+    const vArr = new Float64Array(nSteps + 1);      // mol/(L·s)
+
+    let x = 0;
+    let tHalf = null;
+    for (let j = 0; j <= nSteps; j++) {
+      const tj = j * dt;
+      times[j] = tj;
+      const cA = Math.max(0, (n1_0 - x) / V_L);
+      const cB = Math.max(0, (n2_0 - 2 * x) / V_L);
+      const rate = k * cA * cB; // d[I2]/dt in mol/(L·s)
+
+      xArr[j] = x;
+      cI2Arr[j] = x / V_L;
+      vArr[j] = rate;
+
+      if (tHalf === null && x >= xMax * 0.5 && j > 0) {
+        const prevX = xArr[j - 1];
+        const frac = (xMax * 0.5 - prevX) / Math.max(1e-12, x - prevX);
+        tHalf = (j - 1 + frac) * dt;
+      }
+
+      // RK4 step for dx/dt = V_L * k * cA(x) * cB(x)
+      const f = (xVal) => {
+        const a = Math.max(0, (n1_0 - xVal) / V_L);
+        const b = Math.max(0, (n2_0 - 2 * xVal) / V_L);
+        return V_L * k * a * b;
+      };
+      const k1 = f(x);
+      const k2 = f(x + 0.5 * dt * k1);
+      const k3 = f(x + 0.5 * dt * k2);
+      const k4 = f(x + dt * k3);
+      x = Math.min(xMax, x + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4));
+    }
+
+    if (tHalf === null) tHalf = T_MAX; // slower than window
+    return {
+      nSteps, dt, times, xArr, cI2Arr, vArr,
+      V_L, n1_0, n2_0, xMax, cI2Max: xMax / V_L,
+      v0: vArr[0], tHalf, k, limiting
+    };
+  }
+
+  function computeAll() {
+    const sim = integrateKinetics(state.cH2O2, state.cI, state.V_mL, state.tempC);
+    const ref25 = integrateKinetics(state.cH2O2, state.cI, state.V_mL, 25);
+    return { sim, ref25 };
+  }
+
+  function sampleAt(sim, tVal) {
+    const fIdx = Math.max(0, Math.min(sim.nSteps, tVal / sim.dt));
+    const i0 = Math.floor(fIdx);
+    const i1 = Math.min(sim.nSteps, i0 + 1);
+    const w = fIdx - i0;
+    const x = sim.xArr[i0] * (1 - w) + sim.xArr[i1] * w;
+    const cI2 = sim.cI2Arr[i0] * (1 - w) + sim.cI2Arr[i1] * w;
+    const v = sim.vArr[i0] * (1 - w) + sim.vArr[i1] * w;
+    return { x, cI2, v };
+  }
+
+  // ============================================================
+  // 3. DOM & I18N
+  // ============================================================
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    limitingNote: document.getElementById('limitingNote'),
+    beakerBadge: document.getElementById('beakerBadge'),
+    tHalfBadge: document.getElementById('tHalfBadge'),
+    rateBadge: document.getElementById('rateBadge'),
+    teleTempBadge: document.getElementById('teleTempBadge'),
+    sliderCH2O2: document.getElementById('sliderCH2O2'),
+    sliderCI: document.getElementById('sliderCI'),
+    sliderV: document.getElementById('sliderV'),
+    sliderTemp: document.getElementById('sliderTemp'),
+    sliderSpeed: document.getElementById('sliderSpeed'),
+    sliderTime: document.getElementById('sliderTime'),
+    valCH2O2: document.getElementById('valCH2O2'),
+    valCI: document.getElementById('valCI'),
+    valV: document.getElementById('valV'),
+    valTemp: document.getElementById('valTemp'),
+    valSpeed: document.getElementById('valSpeed'),
+    valTime: document.getElementById('valTime'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    teleV: document.getElementById('teleV'),
+    teleVFormula: document.getElementById('teleVFormula'),
+    teleTHalf: document.getElementById('teleTHalf'),
+    teleTHalfFormula: document.getElementById('teleTHalfFormula'),
+    teleX: document.getElementById('teleX'),
+    teleI2: document.getElementById('teleI2'),
+    teleXMax: document.getElementById('teleXMax'),
+    teleV0: document.getElementById('teleV0'),
+    regimeStatus: document.getElementById('regimeStatus'),
+    regimeDetails: document.getElementById('regimeDetails'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqExpr: document.getElementById('eqExpr'),
+    eqCond: document.getElementById('eqCond'),
+    eqNum: document.getElementById('eqNum'),
+    beakerCanvas: document.getElementById('beakerCanvas'),
+    kineticCanvas: document.getElementById('kineticCanvas'),
+    rateCanvas: document.getElementById('rateCanvas'),
+    showX: document.getElementById('showX'),
+    showI2: document.getElementById('showI2'),
+    showTangent: document.getElementById('showTangent'),
+    showTHalf: document.getElementById('showTHalf'),
+    showRef25: document.getElementById('showRef25'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
+
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || key;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    dom.htmlRoot.setAttribute('lang', lang);
+    dom.htmlRoot.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    dom.backArrow.className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function updatePlayButtonUI() {
+    const cls = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playIcon.className = cls;
+    if (dom.zoomPlayIcon) dom.zoomPlayIcon.className = cls;
+    dom.playLabel.textContent = state.playing ? tr('ctrl.pause') : tr('ctrl.play');
+  }
+
+  function renderKatex(target, latex) {
+    if (window.katex) {
+      window.katex.render(latex, target, { throwOnError: false, displayMode: false });
+    } else {
+      target.textContent = latex;
+    }
+  }
+
+  // ============================================================
+  // 4. KATEX EQUATIONS
+  // ============================================================
+  function renderEquations(sim, snap) {
+    renderKatex(dom.teleVFormula, 'v(t) = \\dfrac{1}{V}\\dfrac{dx}{dt} = \\dfrac{d[\\mathrm{I_2}]}{dt}');
+    renderKatex(dom.teleTHalfFormula, 'x(t_{1/2}) = \\dfrac{x_{\\max}}{2}');
+
+    const xMmol = (snap.x * 1000).toFixed(2);
+    const xMaxMmol = (sim.xMax * 1000).toFixed(2);
+    const cI2Mmol = (snap.cI2 * 1000).toFixed(1);
+    const vMmol = (snap.v * 1000).toFixed(2);
+    const v0Mmol = (sim.v0 * 1000).toFixed(2);
+
+    let exprLat = '', condLat = '', numLat = '';
+    if (state.eqVar === 'bilan') {
+      dom.eqVarBadge.textContent = tr('tab.bilan');
+      exprLat = '\\mathrm{H_2O_2} + 2\\,\\mathrm{I^-} + 2\\,\\mathrm{H^+} \\longrightarrow \\mathrm{I_2} + 2\\,\\mathrm{H_2O}';
+      condLat = '\\mathrm{H_2O_2}/\\mathrm{H_2O} \\;\\text{(ox)} \\quad ; \\quad \\mathrm{I_2}/\\mathrm{I^-} \\;\\text{(réd)}';
+      numLat = `n_0(\\mathrm{H_2O_2})=${(sim.n1_0 * 1000).toFixed(1)}\\text{ mmol},\\; n_0(\\mathrm{I^-})=${(sim.n2_0 * 1000).toFixed(1)}\\text{ mmol}`;
+    } else if (state.eqVar === 'avanc') {
+      dom.eqVarBadge.textContent = 'n(I₂)=x(t)';
+      exprLat = 'n(\\mathrm{I_2})_t = x(t) = [\\mathrm{I_2}](t)\\cdot V';
+      condLat = 'x_{\\max} = \\min\\!\\left(n_0(\\mathrm{H_2O_2}),\\; \\dfrac{n_0(\\mathrm{I^-})}{2}\\right)';
+      numLat = `n(\\mathrm{I_2}) = ${xMmol}\\text{ mmol} \\;\\le\\; x_{\\max} = ${xMaxMmol}\\text{ mmol}`;
+    } else if (state.eqVar === 'vit') {
+      dom.eqVarBadge.textContent = 'v(t)';
+      exprLat = 'v(t) = \\dfrac{1}{V}\\dfrac{dx}{dt} = \\dfrac{d[\\mathrm{I_2}]}{dt}';
+      condLat = 'v(t) \\propto [\\mathrm{H_2O_2}]_t [\\mathrm{I^-}]_t \\cdot k(T)';
+      numLat = `v(${state.t.toFixed(1)}\\text{s}) = ${vMmol}\\;\\text{mmol}\\cdot\\text{L}^{-1}\\cdot\\text{s}^{-1} \\;\\;(v_0=${v0Mmol})`;
+    } else {
+      dom.eqVarBadge.textContent = 't₁/₂';
+      exprLat = 'x(t_{1/2}) = \\dfrac{x_{\\max}}{2} \\;\\Longleftrightarrow\\; [\\mathrm{I_2}](t_{1/2}) = \\dfrac{[\\mathrm{I_2}]_{\\max}}{2}';
+      condLat = 'T\\uparrow \\;\\text{ou}\\; [\\text{réactifs}]_0\\uparrow \\;\\Longrightarrow\\; t_{1/2}\\downarrow';
+      numLat = `T=${state.tempC}^\\circ\\text{C} \\;\\Rightarrow\\; t_{1/2} = ${sim.tHalf.toFixed(1)}\\text{ s} \\;([\\mathrm{I_2}]_{t} = ${cI2Mmol}\\text{ mM})`;
+    }
+
+    renderKatex(dom.eqExpr, exprLat);
+    renderKatex(dom.eqCond, condLat);
+    renderKatex(dom.eqNum, numLat);
+  }
+
+  // ============================================================
+  // 5. CANVAS 1: ANIMATED BEAKER + MOLECULAR COLLISIONS
+  // ============================================================
+  function renderBeakerCanvas(targetCanvas = dom.beakerCanvas, scale = 1, dataRef = null) {
+    const canvas = targetCanvas || dom.beakerCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const { sim } = dataRef || computeAll();
+    const snap = sampleAt(sim, state.t);
+    const ratio = Math.min(1, snap.cI2 / Math.max(0.01, 0.12)); // visual saturation around 0.12 M
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle lab grid
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.06)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+    // Magnetic stirrer plate
+    const bx = 115, by = 52, bw = 200, bh = 186;
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(x, liquidBottom + 8, halfW + 8, 12, 0, 0, Math.PI*2);
+    ctx.roundRect(bx - 22, by + bh + 6, bw + 44, 34, 8);
     ctx.fill();
+    ctx.stroke();
 
-    // Solution avec couleur I₂ (jaune → rouge foncé) - PLUS VISIBLE sur fond blanc
-    const r = Math.floor(255);
-    const g = Math.floor(215 * (1 - i2Concentration) + 50 * i2Concentration);
-    const b = Math.floor(200 * (1 - i2Concentration));
-    const alpha = 0.3 + i2Concentration * 0.6;
-    
-    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px Inter, Tajawal, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tr('canvas.stir'), bx + bw / 2, by + bh + 27);
+
+    // Solution color interpolation: clear water-blue -> yellow -> rich amber brown
+    const rCol = Math.round(180 + (195 - 180) * Math.min(1, ratio * 1.4));
+    const gCol = Math.round(228 - (228 - 95) * Math.pow(ratio, 0.78));
+    const bCol = Math.round(248 - (248 - 18) * Math.pow(ratio, 0.65));
+    const alpha = 0.24 + 0.66 * Math.pow(ratio, 0.72);
+
+    const liqTop = by + 48;
+    const liqH = by + bh - liqTop - 4;
+    const grad = ctx.createLinearGradient(bx, liqTop, bx, by + bh);
+    grad.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha * 0.88})`);
+    grad.addColorStop(1, `rgba(${Math.max(40, rCol - 45)}, ${Math.max(25, gCol - 35)}, ${Math.max(8, bCol - 10)}, ${Math.min(0.95, alpha + 0.08)})`);
+
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(x - halfW + 8, liquidTop);
-    ctx.lineTo(x + halfW - 8, liquidTop);
-    ctx.lineTo(x + halfW - 5, liquidBottom);
-    ctx.quadraticCurveTo(x, liquidBottom + 10, x - halfW + 5, liquidBottom);
+    ctx.roundRect(bx + 4, liqTop, bw - 8, liqH, [2, 2, 12, 12]);
+    ctx.clip();
+    ctx.fillStyle = grad;
+    ctx.fillRect(bx, liqTop, bw, liqH);
+
+    // Swirling bubbles accelerated with temperature
+    const tFactor = 0.5 + (state.tempC - 10) / 30;
+    const prog = state.t / T_MAX;
+    bubbles.forEach((b, idx) => {
+      const yy = liqTop + ((1 - ((b.y + state.animPhase * b.spd * tFactor * 0.12) % 1)) * liqH);
+      const xx = bx + 12 + b.x * (bw - 24) + Math.sin(state.animPhase * 3 + idx) * 6;
+      ctx.fillStyle = `rgba(255, 245, 220, ${0.15 + 0.25 * (1 - prog * 0.5)})`;
+      ctx.beginPath();
+      ctx.arc(xx, yy, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Rotating magnetic stir bar at bottom
+    const barW = 34 * Math.abs(Math.cos(state.animPhase * 4.5));
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(bx + bw / 2 - Math.max(6, barW) / 2, by + bh - 15, Math.max(6, barW), 7, 3.5);
+    ctx.fill();
+    ctx.restore();
+
+    // Glass beaker outline & graduations
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(bx - 8, by);
+    ctx.lineTo(bx, by + 12);
+    ctx.lineTo(bx, by + bh - 12);
+    ctx.quadraticCurveTo(bx, by + bh, bx + 14, by + bh);
+    ctx.lineTo(bx + bw - 14, by + bh);
+    ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw, by + bh - 12);
+    ctx.lineTo(bx + bw, by);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.5)';
+    ctx.lineWidth = 1.2;
+    for (let k = 1; k <= 4; k++) {
+      const gy = by + bh - k * 34;
+      ctx.beginPath();
+      ctx.moveTo(bx + 8, gy);
+      ctx.lineTo(bx + (k % 2 === 0 ? 28 : 18), gy);
+      ctx.stroke();
+    }
+
+    // Thermometer on left of beaker
+    const tx = 44, ty = 64, th = 166;
+    ctx.fillStyle = '#13213a';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(tx - 7, ty, 14, th, 7);
+    ctx.fill();
+    ctx.stroke();
+    const tFrac = (state.tempC - 10) / 55;
+    const mercH = 20 + tFrac * (th - 34);
+    ctx.fillStyle = state.tempC >= 40 ? '#ef4444' : '#e8a33d';
+    ctx.beginPath();
+    ctx.roundRect(tx - 3.5, ty + th - mercH - 4, 7, mercH, 3.5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(tx, ty + th + 4, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = 'bold 11.5px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${state.tempC}°C`, tx, ty - 10);
+
+    // Molecular collisions zoom panel on right
+    const mx = 375, my = 34, mw = 335, mh = 248;
+    ctx.fillStyle = '#111c32';
+    ctx.strokeStyle = '#52d1c0';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(mx, my, mw, mh, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Dashed zoom cone connecting beaker liquid to zoom box
+    ctx.save();
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(bx + bw - 30, liqTop + liqH * 0.45);
+    ctx.lineTo(mx, my + 24);
+    ctx.moveTo(bx + bw - 30, liqTop + liqH * 0.65);
+    ctx.lineTo(mx, my + mh - 24);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#52d1c0';
+    ctx.font = 'bold 11.5px Inter, Tajawal, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(tr('canvas.zoomMol'), mx + 12, my + 20);
+
+    const fracDone = sim.xMax > 0 ? snap.x / sim.xMax : 0;
+    const nI2Pairs = Math.round(fracDone * 9);
+    const speedMult = 0.6 + (state.tempC - 10) / 18;
+
+    // Draw moving reactant particles & formed I2 pairs
+    const boxTop = my + 32, boxH = mh - 74;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(mx + 8, boxTop, mw - 16, boxH, 6);
+    ctx.clip();
+
+    particles.forEach((pt, idx) => {
+      const px = mx + 18 + Math.abs(((pt.x + state.animPhase * pt.vx * speedMult * 0.14) % 2) - 1) * (mw - 36);
+      const py = boxTop + 14 + Math.abs(((pt.y + state.animPhase * pt.vy * speedMult * 0.14) % 2) - 1) * (boxH - 28);
+      if (idx < nI2Pairs * 2) {
+        if (idx % 2 === 0) {
+          // Draw I2 amber dimer
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath(); ctx.arc(px - 5, py, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 5, py, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(px - 5, py, 6.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px + 5, py, 6.5, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (pt.kind === 'H2O2') {
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#a78bfa';
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    ctx.restore();
+
+    // Color scale & live concentration bar inside molecular box
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 11.5px JetBrains Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`t = ${state.t.toFixed(1)} s`, mx + 12, my + mh - 14);
+    ctx.fillStyle = '#fbbf24';
+    ctx.textAlign = 'right';
+    ctx.fillText(`[I₂] = ${(snap.cI2 * 1000).toFixed(1)} mmol/L`, mx + mw - 12, my + mh - 14);
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 6. CANVAS 2: KINETIC CURVES x(t), [I₂](t), TANGENT & t1/2
+  // ============================================================
+  function renderKineticCanvas(targetCanvas = dom.kineticCanvas, scale = 1, dataRef = null) {
+    const canvas = targetCanvas || dom.kineticCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const { sim, ref25 } = dataRef || computeAll();
+    const snap = sampleAt(sim, state.t);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 62, padR = 62, padT = 26, padB = 38;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const xMaxMmol = Math.max(1, sim.xMax * 1000 * 1.15);
+    const cMaxMmol = Math.max(1, sim.cI2Max * 1000 * 1.15);
+    const toX = (tv) => padL + (tv / T_MAX) * plotW;
+    const toYx = (xMol) => padT + plotH - ((xMol * 1000) / xMaxMmol) * plotH;
+    const toYc = (cMol) => padT + plotH - ((cMol * 1000) / cMaxMmol) * plotH;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const gy = padT + (i / 5) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      const valLeft = (xMaxMmol * (1 - i / 5)).toFixed(1);
+      const valRight = (cMaxMmol * (1 - i / 5)).toFixed(0);
+      ctx.fillStyle = '#3dd9c5';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(valLeft, padL - 7, gy + 3);
+      ctx.fillStyle = '#e8a33d';
+      ctx.textAlign = 'left';
+      ctx.fillText(valRight, padL + plotW + 7, gy + 3);
+    }
+    for (let j = 0; j <= 5; j++) {
+      const tv = (j / 5) * T_MAX;
+      const gx = toX(tv);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${tv.toFixed(0)}`, gx, padT + plotH + 15);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#3dd9c5'; ctx.font = 'bold 11px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+    ctx.fillText('x (mmol)', 8, padT - 9);
+    ctx.fillStyle = '#e8a33d'; ctx.textAlign = 'right';
+    ctx.fillText('[I₂] (mmol/L)', w - 8, padT - 9);
+    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+    ctx.fillText(tr('canvas.timeAxis'), padL + plotW, h - 6);
+
+    // Optional reference 25°C curve
+    if (dom.showRef25.checked || state.stage === 'compare') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let j = 0; j <= ref25.nSteps; j++) {
+        const px = toX(ref25.times[j]);
+        const py = toYx(ref25.xArr[j]);
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Repères xmax and t1/2
+    if (dom.showTHalf.checked) {
+      const yMaxLine = toYx(sim.xMax);
+      const yHalfLine = toYx(sim.xMax * 0.5);
+      const xHalfPos = toX(sim.tHalf);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232, 163, 61, 0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yMaxLine); ctx.lineTo(padL + plotW, yMaxLine); ctx.stroke();
+      if (sim.tHalf <= T_MAX) {
+        ctx.beginPath();
+        ctx.moveTo(padL, yHalfLine); ctx.lineTo(xHalfPos, yHalfLine); ctx.lineTo(xHalfPos, padT + plotH);
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(xHalfPos, yHalfLine, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 10.5px JetBrains Mono, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`t₁/₂=${sim.tHalf.toFixed(1)}s`, Math.min(xHalfPos + 6, padL + plotW - 72), padT + plotH - 8);
+      }
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`xmax=${(sim.xMax * 1000).toFixed(1)} mmol`, padL + plotW - 6, yMaxLine - 5);
+      ctx.restore();
+    }
+
+    // Curve [I2](t)
+    if (dom.showI2.checked) {
+      ctx.save();
+      ctx.strokeStyle = '#e8a33d';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let j = 0; j <= sim.nSteps; j++) {
+        const px = toX(sim.times[j]);
+        const py = toYc(sim.cI2Arr[j]);
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Curve x(t)
+    if (dom.showX.checked) {
+      ctx.save();
+      ctx.strokeStyle = '#3dd9c5';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let j = 0; j <= sim.nSteps; j++) {
+        const px = toX(sim.times[j]);
+        const py = toYx(sim.xArr[j]);
+        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Mobile tangent line at current t
+    if (dom.showTangent.checked || state.stage === 'tangent') {
+      const slopeX = snap.v * sim.V_L; // dx/dt in mol/s
+      const dtSpan = 26;
+      const tA = Math.max(0, state.t - dtSpan);
+      const tB = Math.min(T_MAX, state.t + dtSpan);
+      const xA = snap.x + slopeX * (tA - state.t);
+      const xB = snap.x + slopeX * (tB - state.t);
+      const pxA = toX(tA), pyA = toYx(xA);
+      const pxB = toX(tB), pyB = toYx(xB);
+
+      ctx.save();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(pxA, pyA);
+      ctx.lineTo(pxB, pyB);
+      ctx.stroke();
+
+      // Slope triangle
+      const pxC = toX(state.t), pyC = toYx(snap.x);
+      if (tB - state.t > 4) {
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pxC, pyC);
+        ctx.lineTo(pxB, pyC);
+        ctx.lineTo(pxB, pyB);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Current time cursor
+    const cx = toX(state.t);
+    const cyX = toYx(snap.x);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+    ctx.fillStyle = '#3dd9c5';
+    ctx.beginPath(); ctx.arc(cx, cyX, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 7. CANVAS 3: RATE v(t) DIAGRAM
+  // ============================================================
+  function renderRateCanvas(targetCanvas = dom.rateCanvas, scale = 1, dataRef = null) {
+    const canvas = targetCanvas || dom.rateCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const { sim } = dataRef || computeAll();
+    const snap = sampleAt(sim, state.t);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 62, padR = 24, padT = 22, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const vMaxMmol = Math.max(0.5, sim.v0 * 1000 * 1.15);
+
+    const toX = (tv) => padL + (tv / T_MAX) * plotW;
+    const toYv = (vMol) => padT + plotH - ((vMol * 1000) / vMaxMmol) * plotH;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gy = padT + (i / 4) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#a78bfa';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText((vMaxMmol * (1 - i / 4)).toFixed(2), padL - 7, gy + 3);
+    }
+
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    // Area under curve up to current t
+    ctx.save();
+    ctx.fillStyle = 'rgba(124, 111, 186, 0.18)';
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + plotH);
+    for (let j = 0; j <= sim.nSteps; j++) {
+      if (sim.times[j] > state.t) break;
+      ctx.lineTo(toX(sim.times[j]), toYv(sim.vArr[j]));
+    }
+    ctx.lineTo(toX(state.t), toYv(snap.v));
+    ctx.lineTo(toX(state.t), padT + plotH);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
-    // Contour de la solution
-    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.9)`;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Vagues à la surface
-    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.7)`;
-    ctx.lineWidth = 2;
+    // Full v(t) curve
+    ctx.save();
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    for (let px = x - halfW + 8; px <= x + halfW - 8; px += 3) {
-        const waveY = liquidTop + Math.sin(px * 0.1 + state.time * 3) * 2;
-        if (px === x - halfW + 8) ctx.moveTo(px, waveY);
-        else ctx.lineTo(px, waveY);
+    for (let j = 0; j <= sim.nSteps; j++) {
+      const px = toX(sim.times[j]);
+      const py = toYv(sim.vArr[j]);
+      if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
+    ctx.restore();
 
-    // Corps du bécher (verre transparent)
-    ctx.strokeStyle = borderColor;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(x - halfW, y);
-    ctx.lineTo(x - halfW + 5, liquidBottom);
-    ctx.quadraticCurveTo(x, liquidBottom + 15, x + halfW - 5, liquidBottom);
-    ctx.lineTo(x + halfW, y);
-    ctx.stroke();
-
-    // Bord supérieur
-    ctx.beginPath();
-    ctx.ellipse(x, y, halfW, 6, 0, 0, Math.PI*2);
-    ctx.stroke();
-
-    // Reflets sur le verre
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - halfW + 6, y + 15);
-    ctx.lineTo(x - halfW + 10, liquidBottom - 15);
-    ctx.stroke();
-
-    // Étiquette
-    ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 14px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText(label, x, y - 15);
-    
-    // Concentration I₂
-    ctx.fillStyle = '#475569';
-    ctx.font = '12px Arial';
-    ctx.fillText(`[I₂] = ${i2Concentration.toFixed(3)}`, x, y - 30);
-
-    // Indicateur de couleur I₂
-    if (i2Concentration > 0.1) {
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.9)`;
-        ctx.beginPath();
-        ctx.arc(x + halfW + 15, liquidTop + 20, 8, 0, Math.PI*2);
-        ctx.fill();
-        ctx.fillStyle = '#1e293b';
-        ctx.font = '11px Arial';
-        ctx.fillText('I₂', x + halfW + 30, liquidTop + 24);
-    }
-}
-
-// Animation principale
-let lastTime = 0;
-function animate(timestamp) {
-    if (!lastTime) lastTime = timestamp;
-    const dt = (timestamp - lastTime) / 1000;
-    lastTime = timestamp;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Fond blanc avec table
-    const tableGrad = ctx.createLinearGradient(0, canvas.height * 0.85, 0, canvas.height);
-    tableGrad.addColorStop(0, '#f1f5f9');
-    tableGrad.addColorStop(1, '#e2e8f0');
-    ctx.fillStyle = tableGrad;
-    ctx.fillRect(0, canvas.height * 0.85, canvas.width, canvas.height * 0.15);
-
-    // Dessiner les 3 béchers
-    const beakerWidth = canvas.width * 0.22;
-    const beakerHeight = canvas.height * 0.5;
-    const spacing = canvas.width * 0.28;
-    const startX = canvas.width * 0.15;
-    const startY = canvas.height * 0.25;
-
-    const concentrations = [
-        parseFloat(document.getElementById('i_1').value),
-        parseFloat(document.getElementById('i_2').value),
-        parseFloat(document.getElementById('i_3').value)
-    ];
-
-    const h2o2Concs = [
-        parseFloat(document.getElementById('h2o2_1').value),
-        parseFloat(document.getElementById('h2o2_2').value),
-        parseFloat(document.getElementById('h2o2_3').value)
-    ];
-
-    const colors = ['#b8860b', '#d97706', '#dc143c'];
-    const labels = ['Bécher 1', 'Bécher 2', 'Bécher 3'];
-
-    for (let i = 0; i < 3; i++) {
-        const x = startX + i * spacing;
-        
-        // Animation du versement
-        if (state.pouring[i] && state.pourProgress[i] < 1) {
-            state.pourProgress[i] += dt * 0.5;
-            if (state.pourProgress[i] > 1) state.pourProgress[i] = 1;
-        }
-
-        // Réaction
-        if (state.pourProgress[i] > 0.5 && !beakers[i].finished) {
-            // Vitesse proportionnelle à [H₂O₂] × [I]
-            const rate = h2o2Concs[i] * concentrations[i] * 50;
-            beakers[i].i2Conc += rate * dt;
-            
-            if (beakers[i].i2Conc >= 1) {
-                beakers[i].i2Conc = 1;
-                beakers[i].finished = true;
-                beakers[i].finishTime = state.time;
-            }
-
-            // Historique
-            beakers[i].history.push({
-                time: state.time,
-                conc: beakers[i].i2Conc
-            });
-        }
-
-        drawBeaker(x, startY, beakerWidth, beakerHeight, beakers[i].i2Conc, labels[i], colors[i]);
+    // t1/2 vertical marker
+    if (sim.tHalf <= T_MAX) {
+      const xH = toX(sim.tHalf);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232, 163, 61, 0.55)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(xH, padT); ctx.lineTo(xH, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('t₁/₂', xH, padT + 11);
+      ctx.restore();
     }
 
-    // Timer
-    if (state.running) {
-        state.time += dt;
-        document.getElementById('timer').textContent = state.time.toFixed(1) + ' s';
+    // Current dot
+    const cx = toX(state.t), cy = toYv(snap.v);
+    ctx.fillStyle = '#e8a33d';
+    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    ctx.fillStyle = '#a78bfa';
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('v (mmol/L·s)', 6, padT - 7);
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'right';
+    ctx.fillText(tr('canvas.timeAxis'), padL + plotW, h - 6);
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 8. ZOOM MODAL & UI SYNC
+  // ============================================================
+  function renderZoom(dataRef = null) {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const src = state.zoomTarget === 'beaker'
+      ? dom.beakerCanvas
+      : (state.zoomTarget === 'kinetic' ? dom.kineticCanvas : dom.rateCanvas);
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
     }
-
-    // Stats
-    updateStats();
-    drawGraph();
-
-    requestAnimationFrame(animate);
-}
-
-function updateStats() {
-    for (let i = 0; i < 3; i++) {
-        const speedEl = document.getElementById('speed' + (i+1));
-        if (beakers[i].finished) {
-            speedEl.textContent = beakers[i].finishTime.toFixed(1) + ' s';
-            speedEl.style.color = '#059669';
-        } else if (state.running) {
-            speedEl.textContent = 'En cours...';
-            speedEl.style.color = '#1e40af';
-        } else {
-            speedEl.textContent = '-';
-            speedEl.style.color = '#64748b';
-        }
+    if (state.zoomTarget === 'beaker') {
+      dom.zoomTitle.textContent = tr('center.beakerTitle');
+      renderBeakerCanvas(dom.zoomCanvas, scale, dataRef);
+    } else if (state.zoomTarget === 'kinetic') {
+      dom.zoomTitle.textContent = tr('center.kineticTitle');
+      renderKineticCanvas(dom.zoomCanvas, scale, dataRef);
+    } else {
+      dom.zoomTitle.textContent = tr('center.rateTitle');
+      renderRateCanvas(dom.zoomCanvas, scale, dataRef);
     }
-}
+  }
 
-function drawGraph() {
-    const w = graphCanvas.width;
-    const h = graphCanvas.height;
-    graphCtx.clearRect(0, 0, w, h);
-    
-    // Axes
-    graphCtx.strokeStyle = '#94a3b8';
-    graphCtx.lineWidth = 1;
-    graphCtx.beginPath();
-    graphCtx.moveTo(30, 10);
-    graphCtx.lineTo(30, h - 20);
-    graphCtx.lineTo(w - 10, h - 20);
-    graphCtx.stroke();
-    
-    // Labels
-    graphCtx.fillStyle = '#475569';
-    graphCtx.font = '10px Arial';
-    graphCtx.textAlign = 'center';
-    graphCtx.fillText('temps (s)', w/2, h - 5);
-    graphCtx.save();
-    graphCtx.translate(10, h/2);
-    graphCtx.rotate(-Math.PI/2);
-    graphCtx.fillText('[I₂]', 0, 0);
-    graphCtx.restore();
-    
-    // Courbes
-    const colors = ['#b8860b', '#d97706', '#dc143c'];
-    const maxTime = Math.max(...beakers.map(b => b.history.length > 0 ? b.history[b.history.length-1].time : 1), 1);
-    
-    for (let i = 0; i < 3; i++) {
-        if (beakers[i].history.length > 1) {
-            graphCtx.strokeStyle = colors[i];
-            graphCtx.lineWidth = 2;
-            graphCtx.beginPath();
-            
-            beakers[i].history.forEach((point, j) => {
-                const x = 30 + (point.time / maxTime) * (w - 40);
-                const y = (h - 20) - point.conc * (h - 30);
-                if (j === 0) graphCtx.moveTo(x, y);
-                else graphCtx.lineTo(x, y);
-            });
-            graphCtx.stroke();
-        }
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function updateUI() {
+    const data = computeAll();
+    const { sim } = data;
+    const snap = sampleAt(sim, state.t);
+
+    dom.valCH2O2.textContent = `${state.cH2O2.toFixed(2)} mol/L`;
+    dom.valCI.textContent = `${state.cI.toFixed(2)} mol/L`;
+    dom.valV.textContent = `${state.V_mL} mL`;
+    dom.valTemp.textContent = `${state.tempC} °C`;
+    dom.valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+    dom.valTime.textContent = `${state.t.toFixed(1)} s`;
+    dom.sliderTime.value = Math.round((state.t / T_MAX) * 500);
+
+    const cI2Mmol = (snap.cI2 * 1000).toFixed(1);
+    const vMmol = (snap.v * 1000).toFixed(2);
+    const xMmol = (snap.x * 1000).toFixed(2);
+    const xMaxMmol = (sim.xMax * 1000).toFixed(2);
+    const pct = sim.xMax > 0 ? Math.min(100, (snap.x / sim.xMax) * 100) : 0;
+
+    dom.beakerBadge.textContent = `[I₂] = ${cI2Mmol} mmol/L`;
+    dom.tHalfBadge.textContent = `t₁/₂ = ${sim.tHalf.toFixed(1)} s`;
+    dom.rateBadge.textContent = `v(t) = ${vMmol} mmol/L·s`;
+    dom.teleTempBadge.textContent = `T = ${state.tempC} °C`;
+
+    dom.teleV.textContent = `${vMmol} mmol/L·s`;
+    dom.teleTHalf.textContent = `${sim.tHalf.toFixed(1)} s`;
+    dom.teleX.textContent = `${xMmol} mmol`;
+    dom.teleI2.textContent = `${cI2Mmol} mmol/L`;
+    dom.teleXMax.textContent = `${xMaxMmol} mmol`;
+    dom.teleV0.textContent = `${(sim.v0 * 1000).toFixed(2)} mmol/L·s`;
+
+    const limText = tr(`lim.${sim.limiting}`);
+    dom.limitingNote.textContent = `${limText} · xmax = ${xMaxMmol} mmol`;
+
+    let regKey = 'reg.mid', regCls = 'ok';
+    if (pct < 2) { regKey = 'reg.start'; regCls = 'warn'; }
+    else if (pct >= 98) { regKey = 'reg.end'; regCls = 'ok'; }
+    dom.regimeStatus.textContent = tr(regKey);
+    dom.regimeStatus.className = `cond-status ${regCls}`;
+    dom.regimeDetails.textContent = `x / xmax = ${pct.toFixed(1)} % · ${limText}`;
+
+    document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', b.dataset.stage === state.stage));
+
+    renderEquations(sim, snap);
+    renderBeakerCanvas(dom.beakerCanvas, 1, data);
+    renderKineticCanvas(dom.kineticCanvas, 1, data);
+    renderRateCanvas(dom.rateCanvas, 1, data);
+    renderZoom(data);
+  }
+
+  function applyPreset(preset) {
+    if (preset === 'std') {
+      state.cH2O2 = 0.10; state.cI = 0.25; state.tempC = 25;
+    } else if (preset === 'hot') {
+      state.cH2O2 = 0.10; state.cI = 0.25; state.tempC = 50;
+    } else {
+      state.cH2O2 = 0.10; state.cI = 0.50; state.tempC = 25;
     }
-}
+    dom.sliderCH2O2.value = state.cH2O2;
+    dom.sliderCI.value = state.cI;
+    dom.sliderTemp.value = state.tempC;
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
+    updateUI();
+  }
 
-// Contrôles
-function startAll() {
-    state.running = true;
-    state.pouring = [true, true, true];
-    state.time = 0;
-    beakers.forEach(b => {
-        b.i2Conc = 0;
-        b.history = [];
-        b.finished = false;
-        b.finishTime = 0;
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+    if (state.playing) {
+      state.t += dtReal * 15 * state.speed;
+      if (state.t > T_MAX) state.t -= T_MAX;
+      state.animPhase += dtReal * state.speed;
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
+    document.querySelectorAll('.stage-btn').forEach(b => b.addEventListener('click', () => { state.stage = b.dataset.stage; updateUI(); }));
+    document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+    document.querySelectorAll('.eq-tab').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.eq-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.eqVar = b.dataset.var;
+        const { sim } = computeAll();
+        renderEquations(sim, sampleAt(sim, state.t));
+      });
     });
-}
 
-function resetAll() {
-    state.running = false;
-    state.time = 0;
-    state.pouring = [false, false, false];
-    state.pourProgress = [0, 0, 0];
-    beakers.forEach(b => {
-        b.i2Conc = 0;
-        b.history = [];
-        b.finished = false;
-        b.finishTime = 0;
+    dom.sliderCH2O2.addEventListener('input', e => { state.cH2O2 = parseFloat(e.target.value); updateUI(); });
+    dom.sliderCI.addEventListener('input', e => { state.cI = parseFloat(e.target.value); updateUI(); });
+    dom.sliderV.addEventListener('input', e => { state.V_mL = parseFloat(e.target.value); updateUI(); });
+    dom.sliderTemp.addEventListener('input', e => { state.tempC = parseFloat(e.target.value); updateUI(); });
+    dom.sliderSpeed.addEventListener('input', e => { state.speed = parseFloat(e.target.value); updateUI(); });
+    dom.sliderTime.addEventListener('input', e => {
+      state.playing = false;
+      state.t = (parseFloat(e.target.value) / 500) * T_MAX;
+      updatePlayButtonUI();
+      updateUI();
     });
-    document.getElementById('timer').textContent = '00.0 s';
-}
 
-// Listeners
-['h2o2_1', 'i_1', 'h2o2_2', 'i_2', 'h2o2_3', 'i_3'].forEach(id => {
-    document.getElementById(id).addEventListener('input', function() {
-        document.getElementById(id + 'Val').textContent = parseFloat(this.value).toFixed(3) + ' mol/L';
+    dom.btnPlayPause.addEventListener('click', () => { state.playing = !state.playing; updatePlayButtonUI(); });
+    dom.btnReset.addEventListener('click', () => { state.t = 0; state.playing = true; updatePlayButtonUI(); updateUI(); });
+
+    [dom.showX, dom.showI2, dom.showTangent, dom.showTHalf, dom.showRef25].forEach(cb => {
+      cb.addEventListener('change', () => {
+        const data = computeAll();
+        renderKineticCanvas(dom.kineticCanvas, 1, data);
+        renderZoom(data);
+      });
     });
-});
 
-// Démarrer
-requestAnimationFrame(animate);
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(w => w.addEventListener('click', () => openZoom(w.dataset.zoom)));
+    document.querySelectorAll('.zoom-trigger').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openZoom(b.dataset.zoom); }));
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
 </script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
