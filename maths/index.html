@@ -95,7 +95,7 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
   z-index: 1;
 }
 
-/* Background floating math symbols */
+/* Background static math symbols */
 .floating-math-symbol {
   position: absolute;
   font-family: 'Fraunces', serif;
@@ -105,11 +105,6 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
   user-select: none;
   pointer-events: none;
   z-index: 1;
-  animation: floatSym 8s ease-in-out infinite alternate;
-}
-@keyframes floatSym {
-  0% { transform: translateY(0) rotate(0deg); }
-  100% { transform: translateY(-25px) rotate(8deg); }
 }
 
 .hero-maths-container {
@@ -249,6 +244,7 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
 }
 
 .math-graph-card {
+  display: block;
   width: 100%;
   max-width: 460px;
   background: rgba(14, 21, 37, 0.88);
@@ -260,11 +256,16 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
   z-index: 2;
   overflow: visible;
   transition: var(--transition);
-  animation: cardHover 6s ease-in-out infinite alternate;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
 }
-@keyframes cardHover {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-10px); }
+.math-graph-card:hover,
+.math-graph-card:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: 0 26px 55px rgba(0, 0, 0, 0.55), 0 0 40px rgba(232, 163, 61, 0.28);
+  outline: none;
 }
 
 .card-topbar {
@@ -345,43 +346,70 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
 .chip-euler {
   top: -16px;
   right: -16px;
-  animation: chipFloat1 5s ease-in-out infinite alternate;
 }
 .chip-limit {
-  bottom: -15px;
+  bottom: 6px;
   left: -18px;
   border-color: rgba(61, 217, 197, 0.6);
-  animation: chipFloat2 6s ease-in-out infinite alternate;
 }
 .chip-limit i {
   color: #3dd9c5;
 }
 .chip-integral {
-  bottom: 45px;
+  bottom: 52px;
   right: -22px;
-  animation: chipFloat3 5.5s ease-in-out infinite alternate;
 }
-@keyframes chipFloat1 { 0% { transform: translateY(0) rotate(2deg); } 100% { transform: translateY(-8px) rotate(-1deg); } }
-@keyframes chipFloat2 { 0% { transform: translateY(0) rotate(-2deg); } 100% { transform: translateY(8px) rotate(1deg); } }
-@keyframes chipFloat3 { 0% { transform: translateY(0) rotate(1deg); } 100% { transform: translateY(-6px) rotate(3deg); } }
 
-/* SVG Curve Animations */
-.svg-curve {
-  stroke-dasharray: 800;
-  stroke-dashoffset: 800;
-  animation: drawMathCurve 2.2s ease-out forwards;
+/* Interactive hint & CTA inside the curve card */
+@keyframes ctaPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 163, 61, 0.65); }
+  50% { box-shadow: 0 0 0 6px rgba(232, 163, 61, 0); }
 }
-@keyframes drawMathCurve {
-  to { stroke-dashoffset: 0; }
+.canvas-click-hint {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(14, 21, 37, 0.85);
+  border: 1px solid rgba(232, 163, 61, 0.45);
+  color: #f0c27b;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  z-index: 3;
+  transition: var(--transition);
+  pointer-events: none;
+}
+[dir="rtl"] .canvas-click-hint {
+  left: auto;
+  right: 16px;
+}
+.canvas-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: ctaPulse 2s infinite;
+}
+.math-graph-card:hover .canvas-click-hint {
+  background: rgba(232, 163, 61, 0.18);
+  border-color: var(--accent);
+  color: #fffdf7;
+}
+
+/* SVG Curve */
+.svg-curve {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
 }
 
 .svg-radar-pulse {
-  transform-origin: center;
-  animation: radarPulse 2s ease-out infinite;
-}
-@keyframes radarPulse {
-  0% { r: 5; opacity: 1; }
-  100% { r: 16; opacity: 0; }
+  r: 10;
+  opacity: 0.45;
 }
 
 .card-footer-info {
@@ -390,7 +418,6 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
   align-items: center;
   padding: 10px 16px;
   background: rgba(0, 0, 0, 0.28);
-  border-radius: 0 0 12px 12px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
   color: var(--gray-light);
@@ -398,6 +425,39 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
 }
 .card-footer-info span strong {
   color: #3dd9c5;
+}
+.card-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, var(--accent) 0%, #f0b856 100%);
+  color: var(--ink);
+  border-radius: 0 0 12px 12px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  transition: var(--transition);
+}
+.card-cta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-cta-arrow {
+  transition: transform 0.25s ease;
+}
+.math-graph-card:hover .card-cta-bar {
+  background: linear-gradient(90deg, #f3be61 0%, #ffd07b 100%);
+}
+.math-graph-card:hover .card-cta-arrow {
+  transform: translateX(4px);
+}
+[dir="rtl"] .card-cta-arrow {
+  transform: rotate(180deg);
+}
+[dir="rtl"] .math-graph-card:hover .card-cta-arrow {
+  transform: rotate(180deg) translateX(4px);
 }
 
 @media (max-width: 991px) {
@@ -410,7 +470,7 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
   .hero-ctas { justify-content: center; }
   .math-graph-card { max-width: 420px; margin: 0 auto; }
   .chip-euler { top: -10px; right: 0; }
-  .chip-limit { bottom: -12px; left: 0; }
+  .chip-limit { bottom: 6px; left: 0; }
   .chip-integral { display: none; }
 }
 @media (max-width: 480px) {
@@ -435,6 +495,306 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
 .menu-card:hover .menu-btn { background: var(--accent); color: var(--ink); }
 .bg-symbol { position: absolute; font-family: 'Fraunces', serif; color: rgba(22,33,62,0.03); font-size: 15rem; pointer-events: none; z-index: 0; font-weight: 700; font-style: italic; }
 @media (max-width: 768px) { .hero-maths h1 { font-size: 2.2rem; } .nav-right { gap: 8px; } .btn-back span { display: none; } .btn-back { padding: 8px 12px; } .menu-grid { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   DARRSSY Pole Header Links & Rich Theme (Math & SVT)
+   ============================================================ */
+
+/* Richer warm parchment backdrop in light mode (preserves dark mode on traceur-graphe) */
+html:not([data-theme="dark"]) body {
+  background:
+    radial-gradient(circle at 12% 32%, rgba(232, 163, 61, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 65%, rgba(42, 157, 143, 0.11) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.1) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.1) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.03) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.03) 0.5px, transparent 0.5px),
+    #f4efe2;
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+}
+
+nav {
+  box-shadow: 0 4px 18px rgba(22, 33, 62, 0.08);
+}
+html[data-theme="dark"] nav {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.nav-links {
+  gap: 12px !important;
+}
+.nav-links a {
+  white-space: nowrap;
+  font-size: 0.86rem !important;
+}
+
+.nav-pole {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 11px !important;
+  border-radius: 50px;
+  font-weight: 700 !important;
+  font-size: 0.8rem !important;
+  transition: var(--transition);
+  line-height: 1.2;
+}
+.nav-pole::after {
+  display: none !important;
+}
+.nav-pole .ext-icon {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.nav-pole--pc {
+  background: rgba(22, 33, 62, 0.10);
+  border: 1.5px solid var(--ink);
+  color: var(--ink) !important;
+}
+html[data-theme="dark"] .nav-pole--pc {
+  background: rgba(226, 230, 240, 0.12);
+}
+.nav-pole--pc:hover {
+  background: var(--ink);
+  color: var(--white) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(22, 33, 62, 0.28);
+}
+
+.nav-pole--math {
+  background: rgba(232, 163, 61, 0.18);
+  border: 1.5px solid var(--accent);
+  color: #8c5508 !important;
+}
+.nav-pole--math:hover {
+  background: var(--accent);
+  color: var(--ink) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(232, 163, 61, 0.35);
+}
+
+.nav-pole--svt {
+  background: rgba(42, 157, 143, 0.16);
+  border: 1.5px solid var(--primary-light);
+  color: #16655c !important;
+}
+.nav-pole--svt:hover {
+  background: var(--primary-light);
+  color: var(--white) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(42, 157, 143, 0.35);
+}
+
+@media (max-width: 1180px) {
+  .menu-toggle {
+    display: block !important;
+  }
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    flex-direction: column;
+    padding: 20px;
+    gap: 14px !important;
+    border-bottom: 2px solid var(--ink);
+    box-shadow: var(--shadow-lg);
+    display: none;
+    z-index: 1000;
+  }
+  .nav-links.active {
+    display: flex;
+  }
+  .nav-links a {
+    font-size: 0.98rem !important;
+    width: 100%;
+    text-align: center;
+  }
+  .nav-links a.nav-pole {
+    width: auto;
+    min-width: 160px;
+    padding: 8px 16px !important;
+    font-size: 0.9rem !important;
+  }
+}
+
+/* ============================================================
+   Rich Theme Enhancements for Math & SVT Pages (cures pale look)
+   ============================================================ */
+
+/* Hero & Studio/Atlas Card Glow */
+.hero-studio-card {
+  border-color: rgba(232, 163, 61, 0.45);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.44), 0 0 28px rgba(42, 157, 143, 0.15);
+}
+.hero-atlas-card {
+  border-color: rgba(116, 198, 187, 0.45);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.44), 0 0 28px rgba(42, 157, 143, 0.18);
+}
+
+/* Docks, Filters, Search & Pills */
+html:not([data-theme="dark"]) .studio-dock {
+  background: #ffffff;
+  border-top: 4px solid var(--accent);
+  box-shadow: 8px 8px 0 rgba(22, 33, 62, 0.12);
+}
+.svt-hero ~ * .studio-dock {
+  border-top-color: var(--primary-light);
+}
+html:not([data-theme="dark"]) .search-box input,
+html:not([data-theme="dark"]) .chap-select,
+html:not([data-theme="dark"]) .input-group input,
+html:not([data-theme="dark"]) .input-group select {
+  background: #f9f6ee;
+  border-color: #cfc6ad;
+}
+html:not([data-theme="dark"]) .search-box input:focus,
+html:not([data-theme="dark"]) .chap-select:focus,
+html:not([data-theme="dark"]) .input-group input:focus,
+html:not([data-theme="dark"]) .input-group select:focus {
+  background: #ffffff;
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.16);
+}
+.dock-count {
+  background: rgba(232, 163, 61, 0.16);
+  border-color: var(--accent-dark);
+  color: var(--ink);
+  font-weight: 700;
+}
+html:not([data-theme="dark"]) .level-pill,
+html:not([data-theme="dark"]) .tab-btn,
+html:not([data-theme="dark"]) .filtre-btn,
+html:not([data-theme="dark"]) .example-btn {
+  background: #ffffff;
+  border-color: #cfc6ad;
+  box-shadow: 2px 2px 0 rgba(22, 33, 62, 0.08);
+}
+html:not([data-theme="dark"]) .level-pill.actif,
+html:not([data-theme="dark"]) .tab-btn.actif,
+html:not([data-theme="dark"]) .filtre-btn.actif {
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.svt-hero ~ * .level-pill.actif,
+.svt-hero ~ * .tab-btn.actif,
+.svt-hero ~ * .filtre-btn.actif {
+  box-shadow: 3px 3px 0 #74c6bb;
+}
+
+/* Chapter Headers */
+html:not([data-theme="dark"]) .chap-header {
+  background: #ffffff;
+  box-shadow: 5px 5px 0 rgba(22, 33, 62, 0.09);
+}
+.chap-nb {
+  border: 1px solid rgba(42, 157, 143, 0.35);
+}
+
+/* Hub Menu Cards (math/index.html & svt/index.html) */
+.menu-card {
+  background: #ffffff;
+  border-top: 5px solid var(--accent);
+  box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.11);
+}
+.hero-svt ~ .dashboard-section .menu-card {
+  border-top-color: var(--primary-light);
+}
+.menu-card:hover {
+  box-shadow: 10px 10px 0 rgba(22, 33, 62, 0.16);
+}
+.menu-icon {
+  background: rgba(232, 163, 61, 0.16);
+  box-shadow: 0 4px 12px rgba(232, 163, 61, 0.18);
+}
+.hero-svt ~ .dashboard-section .menu-icon {
+  background: rgba(42, 157, 143, 0.14);
+  box-shadow: 0 4px 12px rgba(42, 157, 143, 0.18);
+}
+
+/* Content Cards Across Math & SVT */
+html:not([data-theme="dark"]) .math-card,
+html:not([data-theme="dark"]) .svt-card,
+html:not([data-theme="dark"]) .prob-card,
+html:not([data-theme="dark"]) .lab-card,
+html:not([data-theme="dark"]) .vault-card,
+html:not([data-theme="dark"]) .dossier-card,
+html:not([data-theme="dark"]) .formule-card,
+html:not([data-theme="dark"]) .schema-card,
+html:not([data-theme="dark"]) .calc-svt-box,
+html:not([data-theme="dark"]) .method-box,
+html:not([data-theme="dark"]) .calc-card {
+  background: #ffffff;
+  box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.11);
+}
+html:not([data-theme="dark"]) .math-card:hover,
+html:not([data-theme="dark"]) .svt-card:hover,
+html:not([data-theme="dark"]) .prob-card:hover,
+html:not([data-theme="dark"]) .lab-card:hover,
+html:not([data-theme="dark"]) .vault-card:hover,
+html:not([data-theme="dark"]) .dossier-card:hover,
+html:not([data-theme="dark"]) .formule-card:hover,
+html:not([data-theme="dark"]) .schema-card:hover {
+  box-shadow: 10px 10px 0 rgba(22, 33, 62, 0.16);
+}
+html:not([data-theme="dark"]) .calc-svt-box,
+html:not([data-theme="dark"]) .calc-card {
+  border-top: 5px solid var(--primary-light);
+}
+.math-hero ~ * .lab-card {
+  border-top: 4px solid var(--accent);
+}
+html:not([data-theme="dark"]) .share-bar {
+  background: #f7f3e6;
+}
+html:not([data-theme="dark"]) .meta-chip {
+  background: #f9f6ee;
+  border-color: #cfc6ad;
+}
+
+/* QCM (maths-qcm.html & svt-qcm.html) */
+.progress-wrap {
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-left: 5px solid var(--primary-light);
+  box-shadow: 5px 5px 0 rgba(22, 33, 62, 0.1);
+}
+[dir="rtl"] .progress-wrap {
+  border-left: 2px solid var(--ink);
+  border-right: 5px solid var(--primary-light);
+}
+.question-wrap {
+  background: #ffffff;
+  box-shadow: 8px 8px 0 rgba(22, 33, 62, 0.12);
+}
+.reponse-btn {
+  background: #f9f6ee;
+  border-color: #d3cab0;
+}
+.reponse-btn:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--primary-light);
+  box-shadow: 4px 4px 0 rgba(42, 157, 143, 0.18);
+}
+.reponse-lettre {
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 rgba(22, 33, 62, 0.12);
+}
+
+/* Plotter (traceur-graphe.html) Light Mode Only */
+html:not([data-theme="dark"]) .analysis-card {
+  background: #ffffff;
+  border-top: 4px solid var(--accent);
+  box-shadow: 6px 6px 0 rgba(22, 33, 62, 0.1);
+}
+html:not([data-theme="dark"]) .canvas-bottom-bar,
+html:not([data-theme="dark"]) .function-row input {
+  background: #ffffff;
+}
 </style>
 </head>
 <body>
@@ -453,13 +813,14 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
     <li><a href="calculateur-limites.html" data-i18n="nav.limites">Limites</a></li>
     <li><a href="maths-formules.html" data-i18n="nav.formules">Formules</a></li>
     <li><a href="maths-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="../svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
   <div class="nav-right">
     <div class="lang-switcher">
       <button class="lang-btn actif" data-lang="fr">FR</button>
       <button class="lang-btn" data-lang="ar">AR</button>
     </div>
-    <a href="../index.html" class="btn-back"><i class="fas fa-home"></i> <span data-i18n="nav.back">Retour au site</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
   </div>
 </nav>
@@ -507,19 +868,11 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
 
     <!-- Right: Creative Interactive Graph Card -->
     <div class="hero-graph-side">
-      <div class="math-graph-card">
+      <a href="traceur-graphe.html" class="math-graph-card" aria-label="Ouvrir le Traceur de Courbes">
         <!-- Floating formula chips -->
         <div class="formula-chip chip-euler">
           <i class="fas fa-atom"></i>
           <span>e<sup>iπ</sup> + 1 = 0</span>
-        </div>
-        <div class="formula-chip chip-limit">
-          <i class="fas fa-bolt"></i>
-          <span>lim<sub>x→0</sub> <sup>sin(x)</sup>/<sub>x</sub> = 1</span>
-        </div>
-        <div class="formula-chip chip-integral">
-          <i class="fas fa-square-root-alt"></i>
-          <span>∫<sub>a</sub><sup>b</sup> f'(t)dt</span>
         </div>
 
         <!-- Window bar -->
@@ -538,6 +891,18 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
 
         <!-- SVG Graph Area -->
         <div class="card-canvas-area">
+          <span class="canvas-click-hint">
+            <span class="canvas-pulse-dot"></span>
+            <span data-i18n="card.math.hint">Interactif</span>
+          </span>
+          <div class="formula-chip chip-limit">
+            <i class="fas fa-bolt"></i>
+            <span>lim<sub>x→0</sub> <sup>sin(x)</sup>/<sub>x</sub> = 1</span>
+          </div>
+          <div class="formula-chip chip-integral">
+            <i class="fas fa-square-root-alt"></i>
+            <span>∫<sub>a</sub><sup>b</sup> f'(t)dt</span>
+          </div>
           <svg viewBox="0 0 380 230" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Graphe mathématique de fonction">
             <defs>
               <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -626,7 +991,14 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
           <span>Δ = <strong>b² − 4ac</strong></span>
           <span>D<sub>f</sub> = <strong>ℝ</strong></span>
         </div>
-      </div>
+        <div class="card-cta-bar">
+          <span class="card-cta-label">
+            <i class="fas fa-hand-pointer"></i>
+            <span data-i18n="card.math.cta">Cliquer pour tracer ta courbe</span>
+          </span>
+          <i class="fas fa-arrow-right card-cta-arrow"></i>
+        </div>
+      </a>
     </div>
   </div>
 </section>
@@ -704,7 +1076,7 @@ let currentLang = localStorage.getItem('darrssy-lang') || 'fr';
 const trad = {
   fr: {
     'nav.back': 'Retour au site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
-    'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM',
+    'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.svt': 'SVT',
     'hero.badge': 'Pôle Mathématiques Bac',
     'hero.title1': 'Espace', 'hero.title2': 'Mathématiques',
     'hero.desc': 'Tout ce dont tu as besoin pour exceller en maths : cours, exercices, examens, outils interactifs et fiches de révision.',
@@ -712,6 +1084,8 @@ const trad = {
     'hero.tag3': 'Géométrie de l\'espace', 'hero.tag4': 'Probabilités',
     'hero.cta.graph': 'Traceur de Courbes', 'hero.cta.cours': 'Consulter les Cours',
     'card.math.status': 'Analyse complète',
+    'card.math.hint': 'Interactif',
+    'card.math.cta': 'Cliquer pour tracer ta courbe',
     'dash.title': 'Que veux-tu faire aujourd\'hui ?', 'dash.desc': 'Choisis une section pour commencer à réviser ou à explorer.',
     'dash.cours.title': 'Cours', 'dash.cours.desc': 'Accède à tous les chapitres du programme : analyse, algèbre et géométrie.',
     'dash.exos.title': 'Exercices', 'dash.exos.desc': 'Entraîne-toi avec des exercices corrigés et des sujets types Bac.',
@@ -724,7 +1098,7 @@ const trad = {
   },
   ar: {
     'nav.back': 'العودة للموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
-    'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار',
+    'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.svt': 'علوم الحياة والأرض',
     'hero.badge': 'قطب الرياضيات للبكالوريا',
     'hero.title1': 'فضاء', 'hero.title2': 'الرياضيات',
     'hero.desc': 'كل ما تحتاجه للتفوق في الرياضيات: دروس، تمارين، امتحانات، أدوات تفاعلية وبطاقات مراجعة.',
@@ -732,6 +1106,8 @@ const trad = {
     'hero.tag3': 'الهندسة الفضائية', 'hero.tag4': 'الاحتمالات',
     'hero.cta.graph': 'راسم المنحنيات', 'hero.cta.cours': 'تصفح الدروس',
     'card.math.status': 'تحليل شامل',
+    'card.math.hint': 'تفاعلي',
+    'card.math.cta': 'اضغط لرسم منحنى دالتك',
     'dash.title': 'ماذا تريد أن تفعل اليوم؟', 'dash.desc': 'اختر قسماً لتبدأ المراجعة أو الاستكشاف.',
     'dash.cours.title': 'الدروس', 'dash.cours.desc': 'تصفح جميع دروس المقرر: التحليل، الجبر والهندسة.',
     'dash.exos.title': 'التمارين', 'dash.exos.desc': 'تدرب مع تمارين مصححة ومواضيع امتحانات وطنية.',
