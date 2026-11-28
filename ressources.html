@@ -288,8 +288,9 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .calc-panel, .conv-panel { padding: 20px; }
 }
 </style>
+<link rel="stylesheet" href="assets/darrssy-theme.css">
 </head>
-<body>
+<body class="page-ressources">
  
 <nav>
   <a href="index.html" class="logo">
@@ -305,8 +306,10 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="exercices.html" data-i18n="nav.exercices">Exercices</a></li>
     <li><a href="examens.html" data-i18n="nav.examens">Examens</a></li>
     <li><a href="simulations.html" data-i18n="nav.simulations">Simulations</a></li>
-    <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li> <!-- LIEN QCM AJOUTÉ -->
+    <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li>
     <li><a href="ressources.html" class="actif" data-i18n="nav.ressources">Ressources</a></li>
+    <li><a href="math/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li>
       <div class="lang-switcher">
         <button class="lang-btn actif" data-lang="fr">FR</button>
@@ -318,6 +321,18 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
 </nav>
  
 <section class="hero-page">
+  <svg class="hero-instrument hero-instrument--left" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M34 12 H86 V34 L100 98 Q102 108 90 108 H30 Q18 108 20 98 L34 34 Z"/>
+    <line x1="30" y1="12" x2="90" y2="12"/>
+    <line x1="26" y1="80" x2="94" y2="80"/>
+  </svg>
+  <svg class="hero-instrument hero-instrument--right" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="20" y="20" width="80" height="80" rx="8"/>
+    <line x1="20" y1="46" x2="100" y2="46"/>
+    <line x1="20" y1="74" x2="100" y2="74"/>
+    <line x1="46" y1="20" x2="46" y2="100"/>
+    <line x1="74" y1="20" x2="74" y2="100"/>
+  </svg>
   <div class="hero-page-content">
     <div>
       <div class="hero-kicker"><i class="fas fa-tools"></i> <span>Studio & Outils Scientifiques</span></div>
@@ -333,6 +348,11 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
         <div class="studio-stat"><strong>5</strong><span>Outils Clés</span></div>
         <div class="studio-stat"><strong>KaTeX</strong><span>Formules</span></div>
         <div class="studio-stat"><strong>Bac</strong><span>Tronc → 2Bac</span></div>
+      </div>
+      <div class="studio-chips">
+        <span class="studio-chip">📑 Fiches</span>
+        <span class="studio-chip">🧮 Calculateur</span>
+        <span class="studio-chip">⚛️ Tableau Z</span>
       </div>
     </div>
   </div>
@@ -660,6 +680,7 @@ const trad = {
   fr: {
     'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
     'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.ressources': 'Ressources',
+    'nav.maths': 'Maths', 'nav.svt': 'SVT',
     'nav.admin': 'Administration', 'nav.connexion': 'Connexion', 'nav.qcm': 'QCM', // AJOUT
     'res.titre1': 'Outils &', 'res.titre2': 'Ressources',
     'res.desc': "Fiches de révision, formulaire complet, calculateur interactif, tableau périodique et convertisseur d'unités.",
@@ -693,6 +714,7 @@ const trad = {
   ar: {
     'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
     'nav.examens': 'الامتحانات', 'nav.simulations': 'المحاكاة', 'nav.ressources': 'الموارد',
+    'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض',
     'nav.admin': 'الإدارة', 'nav.connexion': 'تسجيل الدخول', 'nav.qcm': 'اختبار', // AJOUT
     'res.titre1': 'أدوات و', 'res.titre2': 'موارد',
     'res.desc': 'بطاقات المراجعة، الصيغ الكاملة، الحاسبة التفاعلية، الجدول الدوري ومحول الوحدات.',
