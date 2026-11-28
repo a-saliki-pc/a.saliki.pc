@@ -452,6 +452,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .logo-texte { display: none; }
 }
 </style>
+<link rel="stylesheet" href="../assets/darrssy-poles.css">
 </head>
 <body>
 
@@ -472,13 +473,14 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="calculateur-limites.html" data-i18n="nav.limites">Limites</a></li>
     <li><a href="maths-formules.html" data-i18n="nav.formules">Formules</a></li>
     <li><a href="maths-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="../svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
   <div class="nav-right">
     <div class="lang-switcher">
       <button class="lang-btn actif" data-lang="fr">FR</button>
       <button class="lang-btn" data-lang="ar">AR</button>
     </div>
-    <a href="../index.html" class="btn-back"><i class="fas fa-home"></i> <span data-i18n="nav.home">Site</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
   </div>
 </nav>
@@ -594,7 +596,7 @@ let filtres = { niveau: 'all', lecon: 'all', recherche: '' };
 const trad = {
   fr: {
     'nav.home': 'Site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
-    'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM',
+    'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.svt': 'SVT',
     'hero.badge': 'Studio & Fiches Maths', 'hero.t1': 'Cours complets', 'hero.t2': 'de Maths',
     'desc': 'Analyse, algèbre, géométrie et probabilités : explorez les théorèmes essentiels, résumés détaillés et fiches PDF du programme marocain.',
     'studio.title': 'BIBLIOTHÈQUE MATHS', 'studio.cours': 'Cours', 'studio.chaps': 'Chapitres', 'studio.pdfs': 'Fiches PDF',
@@ -611,7 +613,7 @@ const trad = {
   },
   ar: {
     'nav.home': 'الموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
-    'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار',
+    'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.svt': 'علوم الحياة والأرض',
     'hero.badge': 'استوديو وملخصات الرياضيات', 'hero.t1': 'الدروس الكاملة', 'hero.t2': 'للرياضيات',
     'desc': 'التحليل، الجبر، الهندسة والاحتمالات: استكشف المبرهنات الأساسية والملخصات المفصلة وملفات PDF.',
     'studio.title': 'مكتبة الرياضيات', 'studio.cours': 'دروس', 'studio.chaps': 'فصول', 'studio.pdfs': 'ملفات PDF',
