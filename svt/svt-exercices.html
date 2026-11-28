@@ -243,6 +243,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .logo-texte { display: none; }
 }
 </style>
+<link rel="stylesheet" href="../assets/darrssy-poles.css">
 </head>
 <body>
 
@@ -262,13 +263,14 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="svt-schemas.html" data-i18n="nav.schemas">Schémas</a></li>
     <li><a href="svt-formules.html" data-i18n="nav.formules">Lois & Formules</a></li>
     <li><a href="svt-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="../maths/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
   <div class="nav-right">
     <div class="lang-switcher">
       <button class="lang-btn actif" data-lang="fr">FR</button>
       <button class="lang-btn" data-lang="ar">AR</button>
     </div>
-    <a href="../index.html" class="btn-back"><i class="fas fa-home"></i> <span data-i18n="nav.home">Site</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
   </div>
 </nav>
@@ -379,7 +381,7 @@ let filtres = { niveau: 'all', lecon: 'all', diff: 'all', recherche: '' };
 const trad = {
   fr: {
     'nav.home': 'Site', 'nav.svt_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
-    'nav.examens': 'Examens', 'nav.schemas': 'Schémas', 'nav.formules': 'Lois & Formules', 'nav.qcm': 'QCM',
+    'nav.examens': 'Examens', 'nav.schemas': 'Schémas', 'nav.formules': 'Lois & Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.maths': 'Maths',
     'hero.badge': 'Entraînement SVT', 'hero.t1': 'Exercices corrigés', 'hero.t2': 'de SVT',
     'desc': 'Maîtrisez la restitution des connaissances et le raisonnement scientifique avec nos séries classées par chapitre et niveau.',
     'atlas.title': 'SÉRIES SVT', 'stat.total': 'Exercices', 'stat.faciles': 'Faciles', 'stat.difficiles': 'Difficiles',
@@ -396,7 +398,7 @@ const trad = {
   },
   ar: {
     'nav.home': 'الموقع', 'nav.svt_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
-    'nav.examens': 'الامتحانات', 'nav.schemas': 'الرسوم التفاعلية', 'nav.formules': 'القوانين والصيغ', 'nav.qcm': 'اختبار',
+    'nav.examens': 'الامتحانات', 'nav.schemas': 'الرسوم التفاعلية', 'nav.formules': 'القوانين والصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.maths': 'الرياضيات',
     'hero.badge': 'تدريب SVT', 'hero.t1': 'تمارين مصححة', 'hero.t2': 'لعلوم الحياة والأرض',
     'desc': 'أتقن استرداد المعارف والاستدلال العلمي مع سلاسل التمارين المصنفة حسب الفصل والمستوى.',
     'atlas.title': 'سلاسل SVT', 'stat.total': 'التمارين', 'stat.faciles': 'سهلة', 'stat.difficiles': 'صعبة',
