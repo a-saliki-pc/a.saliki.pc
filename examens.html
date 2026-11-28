@@ -245,8 +245,9 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .logo-img-wrap { width: 40px; height: 40px; }
 }
 </style>
+<link rel="stylesheet" href="assets/darrssy-theme.css">
 </head>
-<body>
+<body class="page-examens">
 
 <nav>
   <a href="index.html" class="logo">
@@ -262,8 +263,10 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="exercices.html" data-i18n="nav.exercices">Exercices</a></li>
     <li><a href="examens.html" class="actif" data-i18n="nav.examens">Examens</a></li>
     <li><a href="simulations.html" data-i18n="nav.simulations">Simulations</a></li>
-    <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li> <!-- LIEN QCM AJOUTÉ -->
+    <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li>
     <li><a href="ressources.html" data-i18n="nav.ressources">Ressources</a></li>
+    <li><a href="math/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li>
       <div class="lang-switcher">
         <button class="lang-btn actif" data-lang="fr">FR</button>
@@ -275,6 +278,16 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
 </nav>
 
 <section class="hero-page">
+  <svg class="hero-instrument hero-instrument--left" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="60" cy="64" r="36"/>
+    <line x1="60" y1="64" x2="60" y2="42"/>
+    <line x1="60" y1="64" x2="78" y2="64"/>
+    <line x1="50" y1="20" x2="70" y2="20"/>
+  </svg>
+  <svg class="hero-instrument hero-instrument--right" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <polygon points="60,16 106,40 60,64 14,40"/>
+    <path d="M32 50 V78 Q60 94 88 78 V50"/>
+  </svg>
   <div class="hero-page-content">
     <div>
       <div class="hero-kicker"><i class="fas fa-graduation-cap"></i> <span>Studio & Annales Bac</span></div>
@@ -293,6 +306,11 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
         <div class="studio-stat"><strong>3</strong><span>Types Épreuves</span></div>
         <div class="studio-stat"><strong>⏱</strong><span>Minuterie Bac</span></div>
         <div class="studio-stat"><strong>100%</strong><span>Sujets & Corr.</span></div>
+      </div>
+      <div class="studio-chips">
+        <span class="studio-chip">🎓 Nationaux</span>
+        <span class="studio-chip">📄 Régionaux</span>
+        <span class="studio-chip">⏱ Examen blanc</span>
       </div>
     </div>
   </div>
@@ -442,6 +460,7 @@ const trad = {
   fr: {
     'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
     'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.ressources': 'Ressources',
+    'nav.maths': 'Maths', 'nav.svt': 'SVT',
     'nav.admin': 'Administration', 'nav.connexion': 'Connexion', 'nav.qcm': 'QCM',
     'exam.titre1': 'Préparez vos', 'exam.titre2': 'examens',
     'exam.desc': 'Contrôles, examens régionaux et nationaux organisés par niveau et année.',
@@ -471,6 +490,7 @@ const trad = {
   ar: {
     'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
     'nav.examens': 'الامتحانات', 'nav.simulations': 'المحاكاة', 'nav.ressources': 'الموارد',
+    'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض',
     'nav.admin': 'الإدارة', 'nav.connexion': 'تسجيل الدخول', 'nav.qcm': 'اختبار',
     'exam.titre1': 'استعد', 'exam.titre2': 'لامتحاناتك',
     'exam.desc': 'الفروض والامتحانات الجهوية والوطنية.',
