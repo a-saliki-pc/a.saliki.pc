@@ -245,6 +245,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .formule-grid { grid-template-columns: 1fr; }
 }
 </style>
+<link rel="stylesheet" href="../assets/darrssy-poles.css">
 </head>
 <body>
 
@@ -264,13 +265,14 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="svt-schemas.html" data-i18n="nav.schemas">Schémas</a></li>
     <li><a href="svt-formules.html" class="actif" data-i18n="nav.formules">Lois & Formules</a></li>
     <li><a href="svt-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
+    <li><a href="../maths/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
   <div class="nav-right">
     <div class="lang-switcher">
       <button class="lang-btn actif" data-lang="fr">FR</button>
       <button class="lang-btn" data-lang="ar">AR</button>
     </div>
-    <a href="../index.html" class="btn-back"><i class="fas fa-home"></i> <span data-i18n="nav.home">Site</span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
   </div>
 </nav>
@@ -619,7 +621,7 @@ let currentLang = localStorage.getItem('darrssy-lang') || 'fr';
 const trad = {
   fr: {
     'nav.menu': 'Menu SVT', 'nav.home': 'Site',
-    'nav.svt_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.schemas': 'Schémas', 'nav.formules': 'Lois & Formules', 'nav.qcm': 'QCM',
+    'nav.svt_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.schemas': 'Schémas', 'nav.formules': 'Lois & Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.maths': 'Maths',
     'title': 'Lois et Formules SVT',
     'desc': 'Aide-mémoire interactif pour toutes les formules, lois quantitatives et calculs essentiels du programme marocain de SVT.',
     'tab.genetique': 'Génétique formelle',
@@ -636,7 +638,7 @@ const trad = {
   },
   ar: {
     'nav.menu': 'قائمة علوم الحياة والأرض', 'nav.home': 'الموقع',
-    'nav.svt_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.schemas': 'الرسوم التفاعلية', 'nav.formules': 'القوانين والصيغ', 'nav.qcm': 'اختبار',
+    'nav.svt_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.schemas': 'الرسوم التفاعلية', 'nav.formules': 'القوانين والصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.maths': 'الرياضيات',
     'title': 'قوانين وصيغ علوم الحياة والأرض',
     'desc': 'مساعد ذاكرتك التفاعلي لجميع الصيغ والقوانين الكمية والحسابات الأساسية لمنهاج البكالوريا المغربي.',
     'tab.genetique': 'الوراثة المندلية',
