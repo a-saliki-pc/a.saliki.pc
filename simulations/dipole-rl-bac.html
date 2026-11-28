@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation Dipôle RL — 2ème Bac (PC · SM · SVT) | DARRSSY</title>
+<meta name="description" content="Simulation interactive du dipôle RL (établissement et rupture du courant) pour la 2ème année Baccalauréat marocain (PC, SM, SVT) : circuit animé, oscilloscope, télémétrie et équations différentielles.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
+
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 10% 25%, rgba(232, 163, 61, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 75%, rgba(42, 157, 143, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
+
+/* TOP DARK HEADER BAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 60%, #1d2948 100%);
+  color: #fffdf7;
+  border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(82, 209, 192, 0.16);
+  border: 2px solid var(--mint);
+  color: var(--mint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.brand-text h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fffdf7;
+  line-height: 1.15;
+}
+.brand-text p {
+  font-size: 0.78rem;
+  color: #f0c27b;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-weight: 600;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.phase-switcher {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 4px;
+}
+.phase-btn {
+  border: none;
+  background: transparent;
+  color: #d6e2ec;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: var(--transition);
+}
+.phase-btn.active[data-phase="establish"] {
+  background: var(--teal);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(42, 157, 143, 0.45);
+}
+.phase-btn.active[data-phase="break"] {
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 2px 10px rgba(232, 163, 61, 0.45);
+}
+
+.lang-switcher {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.lang-btn.active {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fffdf7;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  transition: var(--transition);
+}
+.back-link:hover {
+  background: #fffdf7;
+  color: var(--ink);
+}
+
+/* MAIN 3-COLUMN WORKSPACE */
+.workspace {
+  max-width: 1520px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1.35fr) 390px;
+  gap: 20px;
+  align-items: start;
+  flex: 1;
+}
+
+.panel-card {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-top: 5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 2px dashed var(--border);
+}
+.panel-title h2 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel-title h2 i {
+  color: var(--teal);
+}
+.panel-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: rgba(232, 163, 61, 0.18);
+  border: 1px solid var(--accent-dark);
+  color: var(--ink);
+}
+
+/* LEFT PANEL CONTROLS */
+.col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--teal);
+  background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(42, 157, 143, 0.35);
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+
+.topo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.topo-btn {
+  border: 2px solid var(--border);
+  background: var(--cream);
+  color: var(--ink);
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+.topo-btn:hover {
+  border-color: var(--ink);
+  background: #ffffff;
+}
+.topo-btn.active {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+.topo-note {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.75rem;
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--accent);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+[dir="rtl"] .topo-note {
+  border-left: 1.5px solid var(--border);
+  border-right: 4px solid var(--accent);
+}
+
+.slider-group {
+  margin-bottom: 12px;
+}
+.slider-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 4px;
+  background: #e4decb;
+  outline: none;
+  cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(22, 33, 62, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  border-color: var(--teal);
+}
+.slider-input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  cursor: pointer;
+}
+
+.time-scrub-box {
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  margin-top: 6px;
+  margin-bottom: 14px;
+}
+.time-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--gray);
+  margin-top: 4px;
+}
+
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ctrl-btn {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: var(--transition);
+}
+.ctrl-btn.primary {
+  background: var(--ink);
+  color: #ffffff;
+}
+.ctrl-btn.primary:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+.ctrl-btn.secondary {
+  background: #ffffff;
+  color: var(--ink);
+}
+.ctrl-btn.secondary:hover {
+  background: var(--cream);
+  transform: translateY(-2px);
+}
+.ctrl-btn.switch-k {
+  grid-column: 1 / -1;
+  background: rgba(232, 163, 61, 0.2);
+  border-color: var(--accent-dark);
+  color: var(--ink);
+}
+.ctrl-btn.switch-k:hover {
+  background: var(--accent);
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+/* CENTER PANEL CANVASES */
+.canvas-wrap {
+  position: relative;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0d1626;
+  cursor: zoom-in;
+}
+.canvas-wrap canvas {
+  width: 100%;
+  display: block;
+}
+.zoom-trigger {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 4;
+  background: rgba(13, 22, 38, 0.84);
+  color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover {
+  background: var(--teal);
+  color: var(--ink);
+  border-color: var(--teal);
+}
+body[dir="rtl"] .zoom-trigger {
+  right: auto;
+  left: 9px;
+}
+
+.zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(11, 18, 36, 0.82);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw);
+  max-height: 92vh;
+  background: #0d1626;
+  border: 2.5px solid var(--mint);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.zoom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  background: #13213a;
+  border-bottom: 1.5px solid rgba(82, 209, 192, 0.28);
+  color: #fffdf7;
+}
+.zoom-head h3 {
+  font-size: 1.05rem;
+  color: #fffdf7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zoom-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body {
+  padding: 14px;
+  background: #0b1422;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+.zoom-body canvas {
+  width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+}
+.canvas-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--gray);
+}
+.legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.swatch {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.swatch.dashed {
+  background: transparent;
+  border-top: 2px dashed var(--accent);
+  height: 0;
+  width: 16px;
+}
+
+.curve-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.curve-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+.curve-pill:hover {
+  border-color: var(--ink);
+  background: #ffffff;
+}
+.curve-pill input {
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+/* RIGHT PANEL TELEMETRY & EQUATIONS */
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.tele-box {
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 10px 11px;
+}
+.tele-box.span-2 {
+  grid-column: 1 / -1;
+  border-top-color: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gray);
+  display: block;
+}
+.tele-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--ink);
+  direction: ltr;
+}
+
+.regime-bar {
+  margin-top: 12px;
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.regime-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.regime-track {
+  height: 8px;
+  background: #e2dcc9;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.regime-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--teal), var(--accent));
+  transition: width 0.08s linear;
+}
+
+/* DIFFERENTIAL EQUATIONS MODULE */
+.eq-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.eq-tab {
+  border: 2px solid var(--border);
+  background: var(--cream);
+  color: var(--ink);
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.eq-tab:hover {
+  border-color: var(--ink);
+}
+.eq-tab.active {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--teal);
+}
+
+.eq-card {
+  background: #fbf8ef;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.eq-block {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+}
+[dir="rtl"] .eq-block {
+  border-left: 1.5px solid var(--border);
+  border-right: 4px solid var(--teal);
+}
+.eq-block.gold { border-left-color: var(--accent); }
+[dir="rtl"] .eq-block.gold { border-left-color: var(--border); border-right-color: var(--accent); }
+.eq-block.violet { border-left-color: var(--violet); }
+[dir="rtl"] .eq-block.violet { border-left-color: var(--border); border-right-color: var(--violet); }
+
+.eq-block-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--gray);
+  margin-bottom: 5px;
+}
+[dir="rtl"] .eq-block-title { letter-spacing: 0; }
+.eq-math {
+  overflow-x: auto;
+  padding: 2px 0;
+  direction: ltr;
+  text-align: center;
+  font-size: 0.96rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1240px) {
+  .workspace {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .right-col {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+}
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .right-col {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    padding: 12px 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-magnet"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Dipôle RL — Établissement & Rupture</h1>
+      <p data-i18n="header.sub">2ème Baccalauréat (PC · SM · SVT) · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="phase-switcher" role="group" aria-label="Phase">
+      <button type="button" class="phase-btn active" data-phase="establish" id="btnPhaseEstablish">
+        <i class="fas fa-arrow-up"></i>
+        <span data-i18n="phase.establish">Établissement (K→1)</span>
+      </button>
+      <button type="button" class="phase-btn" data-phase="break" id="btnPhaseBreak">
+        <i class="fas fa-arrow-down"></i>
+        <span data-i18n="phase.break">Rupture (K→2)</span>
+      </button>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL: CIRCUIT ELEMENTS -->
+  <section class="col-stack">
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Éléments du circuit</span></h2>
+        <span class="panel-badge" data-i18n="left.badge">Paramètres</span>
+      </div>
+
+      <div class="field-label">
+        <span data-i18n="left.topology">Topologie des bobines</span>
+      </div>
+      <div class="topo-grid" id="topoGrid">
+        <button type="button" class="topo-btn active" data-topo="simple" data-i18n="topo.simple">Simple</button>
+        <button type="button" class="topo-btn" data-topo="serie" data-i18n="topo.serie">Série</button>
+        <button type="button" class="topo-btn" data-topo="parallele" data-i18n="topo.parallele">Parallèle</button>
+      </div>
+      <div class="topo-note" id="topoNote">L_eq = L · τ = L / (R + r)</div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.E">Force électromotrice E</span>
+          <span class="field-val" id="valE">12.0 V</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderE" min="1" max="24" step="0.5" value="12">
+      </div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.R">Résistance R</span>
+          <span class="field-val" id="valR">100 Ω</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderR" min="20" max="1000" step="10" value="100">
+      </div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.L">Inductance L</span>
+          <span class="field-val" id="valL">200 mH</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderL" min="10" max="1000" step="10" value="200">
+      </div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.r">Résistance interne r</span>
+          <span class="field-val" id="valr">10 Ω</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderRint" min="0" max="50" step="5" value="10">
+      </div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.speed">Vitesse de simulation</span>
+          <span class="field-val" id="valSpeed">1.00×</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderSpeed" min="0.25" max="3" step="0.25" value="1">
+      </div>
+
+      <div class="time-scrub-box">
+        <div class="field-label" style="margin-bottom:4px;">
+          <span data-i18n="left.time">Temps manuel t (0 → 5τ)</span>
+          <span class="field-val" id="valTime">0.00 ms</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderTime" min="0" max="500" step="1" value="0">
+        <div class="time-ticks">
+          <span>0</span><span>τ</span><span>2τ</span><span>3τ</span><span>4τ</span><span>5τ</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+          <i class="fas fa-pause" id="playIcon"></i>
+          <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn secondary" id="btnReset">
+          <i class="fas fa-redo"></i>
+          <span data-i18n="ctrl.reset">Réinitialiser</span>
+        </button>
+        <button type="button" class="ctrl-btn switch-k" id="btnSwitchK">
+          <i class="fas fa-exchange-alt"></i>
+          <span data-i18n="ctrl.switchK">Basculer l'interrupteur K</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTER PANEL: VISUALS -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-project-diagram"></i> <span data-i18n="center.circuitTitle">Schéma animé du circuit</span></h2>
+        <span class="panel-badge" id="circuitStateBadge">K → 1 · Établissement</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="circuit">
+        <button type="button" class="zoom-trigger" data-zoom="circuit"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="circuitCanvas" width="720" height="310"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span> <span data-i18n="legend.electrons">Électrons (e⁻)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.current">Sens du courant i</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> <span data-i18n="legend.flux">Champ magnétique B</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-wave-square"></i> <span data-i18n="center.scopeTitle">Oscilloscope : uR(t) et ub(t)</span></h2>
+        <span class="panel-badge">0 → 5τ</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showUr" checked><span class="swatch" style="background:#3dd9c5;"></span> uR(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showUb" checked><span class="swatch" style="background:#f97316;"></span> ub(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showI"><span class="swatch" style="background:#a78bfa;"></span> i(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showTan" checked><span class="swatch dashed"></span> <span data-i18n="legend.tangentShort">Tangente t=0</span></label>
+      </div>
+      <div class="canvas-wrap" data-zoom="scope">
+        <button type="button" class="zoom-trigger" data-zoom="scope"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="scopeCanvas" width="720" height="300"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> uR(t) = R·i(t)</span>
+          <span class="legend-item"><span class="swatch" style="background:#f97316;"></span> ub(t)</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> i(t)</span>
+          <span class="legend-item"><span class="swatch dashed"></span> <span data-i18n="legend.tangent">Tangente à t = 0 (coupe à τ)</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANVAS 3: ENERGY DIAGRAM -->
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-bolt"></i> <span data-i18n="center.energyTitle">Diagramme d'énergie emmagasinée Em(t)</span></h2>
+        <span class="panel-badge" id="energyMaxBadge">Em,max</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="energy">
+        <button type="button" class="zoom-trigger" data-zoom="energy"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="energyCanvas" width="720" height="210"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> Em(t) = ½·L_eq·i²</span>
+          <span class="legend-item"><span class="swatch dashed"></span> <span data-i18n="legend.emax">Em,max = ½·L_eq·Ip²</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL: TELEMETRY & DIFFERENTIAL EQUATIONS -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie en direct</span></h2>
+        <span class="panel-badge" id="regimeBadge">Transitoire</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-box span-2">
+          <div>
+            <span class="tele-lbl" data-i18n="tele.tau">Constante de temps τ</span>
+            <span class="tele-formula" id="teleTauFormula">τ = L / (R + r)</span>
+          </div>
+          <span class="tele-val" id="teleTau">1.82 ms</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl" data-i18n="tele.i">Courant i(t)</span>
+          <span class="tele-val" id="teleI">0.00 mA</span>
+        </div>
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.uR">Tension uR(t)</span>
+          <span class="tele-val" id="teleUr">0.00 V</span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.ub">Tension ub(t)</span>
+          <span class="tele-val" id="teleUb">12.00 V</span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl" data-i18n="tele.Em">Énergie Em = ½·L_eq·i²</span>
+          <span class="tele-val" id="teleEm">0.00 mJ</span>
+        </div>
+      </div>
+
+      <div class="regime-bar">
+        <div class="regime-head">
+          <span data-i18n="tele.progress">Avancement (t / 5τ)</span>
+          <span id="teleRatio">0.00 τ (0%)</span>
+        </div>
+        <div class="regime-track">
+          <div class="regime-fill" id="regimeFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Équations différentielles</span></h2>
+        <span class="panel-badge" id="eqVarBadge">i(t)</span>
+      </div>
+
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="i">i</button>
+        <button type="button" class="eq-tab" data-var="uR">uR</button>
+        <button type="button" class="eq-tab" data-var="ub">ub</button>
+        <button type="button" class="eq-tab" data-var="Phi">Φ</button>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-block-title" data-i18n="eq.additivity">Loi d'additivité des tensions</div>
+          <div class="eq-math" id="eqLaw"></div>
+        </div>
+        <div class="eq-block gold">
+          <div class="eq-block-title" data-i18n="eq.diffTitle">Équation différentielle</div>
+          <div class="eq-math" id="eqDiff"></div>
+        </div>
+        <div class="eq-block violet">
+          <div class="eq-block-title" data-i18n="eq.solTitle">Solution analytique & valeurs</div>
+          <div class="eq-math" id="eqSol"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomSwitchKBtn"><i class="fas fa-exchange-alt"></i> K</button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1440" height="620"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ============================================================
+  // 1. STATE & BILINGUAL DICTIONARY (FR / AR - MOROCCAN BAC)
+  // ============================================================
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    phase: 'establish',   // 'establish' | 'break'
+    topology: 'simple',   // 'simple' | 'serie' | 'parallele'
+    eqVar: 'i',           // 'i' | 'uR' | 'ub' | 'Phi'
+    E: 12,                // Volts (1..24)
+    R: 100,               // Ohms (20..1000)
+    L_mH: 200,            // milliHenrys (10..1000)
+    r: 10,                // coil internal resistance Ohms (0..50)
+    speed: 1,             // simulation speed multiplier
+    t: 0,                 // current simulation time (seconds)
+    playing: true,
+    electronOffset: 0,
+    lastFrameMs: null,
+    zoomTarget: null
+  };
+
+  const I18N = {
+    fr: {
+      'header.title': 'Dipôle RL — Établissement & Rupture',
+      'header.sub': '2ème Baccalauréat (PC · SM · SVT) · DARRSSY',
+      'header.back': 'Simulations',
+      'phase.establish': 'Établissement (K→1)',
+      'phase.break': 'Rupture (K→2)',
+      'left.title': 'Éléments du circuit',
+      'left.badge': 'Paramètres',
+      'left.topology': 'Topologie des bobines',
+      'topo.simple': 'Simple',
+      'topo.serie': 'Série',
+      'topo.parallele': 'Parallèle',
+      'left.E': 'Force électromotrice E',
+      'left.R': 'Résistance R',
+      'left.L': 'Inductance L',
+      'left.r': 'Résistance interne r',
+      'left.speed': 'Vitesse de simulation',
+      'left.time': 'Temps manuel t (0 → 5τ)',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'ctrl.switchK': "Basculer l'interrupteur K",
+      'center.circuitTitle': 'Schéma animé du circuit',
+      'center.scopeTitle': 'Oscilloscope : uR(t) et ub(t)',
+      'center.energyTitle': 'Diagramme d\'énergie emmagasinée Em(t)',
+      'legend.electrons': 'Électrons (e⁻)',
+      'legend.current': 'Sens du courant i',
+      'legend.flux': 'Champ magnétique B',
+      'legend.tangent': 'Tangente à t = 0 (coupe à τ)',
+      'legend.tangentShort': 'Tangente t=0',
+      'legend.emax': 'Em,max = ½·L_eq·Ip²',
+      'right.teleTitle': 'Télémétrie en direct',
+      'tele.tau': 'Constante de temps τ = L_eq / R_tot',
+      'tele.i': 'Courant i(t)',
+      'tele.uR': 'Tension uR(t)',
+      'tele.ub': 'Tension ub(t)',
+      'tele.Em': 'Énergie Em = ½·L_eq·i²',
+      'tele.progress': 'Avancement (t / 5τ)',
+      'right.eqTitle': 'Équations différentielles',
+      'eq.additivity': "Loi d'additivité des tensions",
+      'eq.diffTitle': 'Équation différentielle',
+      'eq.solTitle': 'Solution analytique & valeurs',
+      'regime.trans': 'Régime transitoire',
+      'regime.perm': 'Régime permanent (t ≥ 5τ)',
+      'state.establish': 'K → 1 · Établissement',
+      'state.break': 'K → 2 · Rupture',
+      'topoNote.simple': '1 bobine : L_eq = L · r_eq = r · τ = L/(R+r)',
+      'topoNote.serie': '2 bobines série : L_eq = 2L · r_eq = 2r · τ = 2L/(R+2r)',
+      'topoNote.parallele': '2 bobines parallèle : L_eq = L/2 · r_eq = r/2 · τ = (L/2)/(R+r/2)',
+      'canvas.timeAxis': 'Temps t (ms)',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'ثنائي القطب RL — إقامة وانعدام التيار',
+      'header.sub': 'الثانية بكالوريا (ع.ف · ع.ر · ع.ح.أ) · DARRSSY',
+      'header.back': 'المحاكاة',
+      'phase.establish': 'إقامة التيار (K→1)',
+      'phase.break': 'انعدام التيار (K→2)',
+      'left.title': 'عناصر الدارة',
+      'left.badge': 'المعاملات',
+      'left.topology': 'تركيب الوشيعات',
+      'topo.simple': 'بسيط',
+      'topo.serie': 'على التوالي',
+      'topo.parallele': 'على التوازي',
+      'left.E': 'القوة الكهرمحركة E',
+      'left.R': 'المقاومة R',
+      'left.L': 'معامل التحريض L',
+      'left.r': 'المقاومة الداخلية r',
+      'left.speed': 'سرعة المحاكاة',
+      'left.time': 'الزمن اليدوي t (0 ← 5τ)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'ctrl.switchK': 'تحويل قاطع التيار K',
+      'center.circuitTitle': 'الرسم التفاعلي للدارة',
+      'center.scopeTitle': 'راسم التذبذب: uR(t) و ub(t)',
+      'center.energyTitle': 'مخطط الطاقة المغناطيسية المخزونة Em(t)',
+      'legend.electrons': 'الإلكترونات (e⁻)',
+      'legend.current': 'منحى التيار i',
+      'legend.flux': 'المجال المغناطيسي B',
+      'legend.tangent': 'المماس عند t = 0 (يقطع عند τ)',
+      'legend.tangentShort': 'المماس t=0',
+      'legend.emax': 'Em,max = ½·L_eq·Ip²',
+      'right.teleTitle': 'القياسات المباشرة',
+      'tele.tau': 'ثابت الزمن τ = L_eq / R_tot',
+      'tele.i': 'شدة التيار i(t)',
+      'tele.uR': 'التوتر uR(t)',
+      'tele.ub': 'التوتر ub(t)',
+      'tele.Em': 'الطاقة Em = ½·L_eq·i²',
+      'tele.progress': 'التقدم (t / 5τ)',
+      'right.eqTitle': 'المعادلات التفاضلية',
+      'eq.additivity': 'قانون إضافية التوترات',
+      'eq.diffTitle': 'المعادلة التفاضلية',
+      'eq.solTitle': 'الحل التحليلي والقيم العددية',
+      'regime.trans': 'النظام الانتقالي',
+      'regime.perm': 'النظام الدائم (t ≥ 5τ)',
+      'state.establish': 'K → 1 · إقامة التيار',
+      'state.break': 'K → 2 · انعدام التيار',
+      'topoNote.simple': 'وشيعة واحدة: L_eq = L · r_eq = r · τ = L/(R+r)',
+      'topoNote.serie': 'وشيعتان على التوالي: L_eq = 2L · r_eq = 2r',
+      'topoNote.parallele': 'وشيعتان على التوازي: L_eq = L/2 · r_eq = r/2',
+      'canvas.timeAxis': 'الزمن t (ms)',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
+
+  // ============================================================
+  // 2. PHYSICS ENGINE & evalAt(t)
+  // ============================================================
+  function getCircuitParams() {
+    const L_base = state.L_mH * 1e-3;
+    let L_eq = L_base;
+    let r_eq = state.r;
+    if (state.topology === 'serie') {
+      L_eq = L_base * 2;
+      r_eq = state.r * 2;
+    } else if (state.topology === 'parallele') {
+      L_eq = L_base / 2;
+      r_eq = state.r / 2;
+    }
+    const R_tot = state.R + r_eq;
+    const tau = L_eq / R_tot;
+    const Ip = state.E / R_tot;
+    return {
+      E: state.E,
+      R: state.R,
+      r_eq,
+      R_tot,
+      L: L_base,
+      L_eq,
+      tau,
+      Ip,
+      tMax: 5 * tau
+    };
+  }
+
+  function evalAt(t) {
+    const { R, r_eq, L_eq, tau, Ip } = getCircuitParams();
+    const clampedT = Math.max(0, t);
+    const expFactor = Math.exp(-clampedT / tau);
+
+    let i, uR, ub;
+    if (state.phase === 'establish') {
+      i = Ip * (1 - expFactor);
+      uR = R * i;
+      ub = r_eq * Ip + R * Ip * expFactor;
+    } else {
+      i = Ip * expFactor;
+      uR = R * i;
+      ub = -uR; // u_b + u_R = 0 => u_b = L_eq*(di/dt) + r_eq*i = -R*i
+    }
+
+    const Phi = L_eq * i;
+    const Em = 0.5 * L_eq * i * i;
+
+    return {
+      t: clampedT,
+      tau,
+      Ip,
+      L_eq,
+      i,
+      uR,
+      ub,
+      Phi,
+      Em,
+      ratio: clampedT / tau
+    };
+  }
+
+  // ============================================================
+  // 3. DOM REFERENCES & I18N
+  // ============================================================
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    btnPhaseEstablish: document.getElementById('btnPhaseEstablish'),
+    btnPhaseBreak: document.getElementById('btnPhaseBreak'),
+    topoNote: document.getElementById('topoNote'),
+    sliderE: document.getElementById('sliderE'),
+    sliderR: document.getElementById('sliderR'),
+    sliderL: document.getElementById('sliderL'),
+    sliderRint: document.getElementById('sliderRint'),
+    sliderSpeed: document.getElementById('sliderSpeed'),
+    sliderTime: document.getElementById('sliderTime'),
+    valE: document.getElementById('valE'),
+    valR: document.getElementById('valR'),
+    valL: document.getElementById('valL'),
+    valr: document.getElementById('valr'),
+    valSpeed: document.getElementById('valSpeed'),
+    valTime: document.getElementById('valTime'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    btnSwitchK: document.getElementById('btnSwitchK'),
+    circuitStateBadge: document.getElementById('circuitStateBadge'),
+    regimeBadge: document.getElementById('regimeBadge'),
+    teleTau: document.getElementById('teleTau'),
+    teleTauFormula: document.getElementById('teleTauFormula'),
+    teleI: document.getElementById('teleI'),
+    teleUr: document.getElementById('teleUr'),
+    teleUb: document.getElementById('teleUb'),
+    teleEm: document.getElementById('teleEm'),
+    teleRatio: document.getElementById('teleRatio'),
+    regimeFill: document.getElementById('regimeFill'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqLaw: document.getElementById('eqLaw'),
+    eqDiff: document.getElementById('eqDiff'),
+    eqSol: document.getElementById('eqSol'),
+    circuitCanvas: document.getElementById('circuitCanvas'),
+    scopeCanvas: document.getElementById('scopeCanvas'),
+    energyCanvas: document.getElementById('energyCanvas'),
+    energyMaxBadge: document.getElementById('energyMaxBadge'),
+    showUr: document.getElementById('showUr'),
+    showUb: document.getElementById('showUb'),
+    showI: document.getElementById('showI'),
+    showTan: document.getElementById('showTan'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomSwitchKBtn: document.getElementById('zoomSwitchKBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
+
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || key;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    dom.htmlRoot.setAttribute('lang', lang);
+    dom.htmlRoot.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    dom.backArrow.className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function updatePlayButtonUI() {
+    const cls = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playIcon.className = cls;
+    if (dom.zoomPlayIcon) dom.zoomPlayIcon.className = cls;
+    dom.playLabel.textContent = state.playing ? tr('ctrl.pause') : tr('ctrl.play');
+  }
+
+  // ============================================================
+  // 4. KATEX DIFFERENTIAL EQUATIONS RENDERER
+  // ============================================================
+  function renderKatex(target, latex) {
+    if (window.katex) {
+      window.katex.render(latex, target, { throwOnError: false, displayMode: false });
+    } else {
+      target.textContent = latex;
+    }
+  }
+
+  function renderEquations() {
+    const { E, R, r_eq, R_tot, L_eq, tau, Ip } = getCircuitParams();
+    const isEst = state.phase === 'establish';
+    const L_eq_mH = (L_eq * 1000).toFixed(0);
+    const tauMs = (tau * 1000).toFixed(2);
+    const IpMa = (Ip * 1000).toFixed(1);
+    const urMaxV = (R * Ip).toFixed(2);
+    const ubInfV = (r_eq * Ip).toFixed(2);
+    const phiMaxMwb = (L_eq * Ip * 1000).toFixed(2);
+
+    const topoL = state.topology === 'simple' ? 'L' : (state.topology === 'serie' ? '2L' : '\\dfrac{L}{2}');
+    const topoR = state.topology === 'simple' ? 'r' : (state.topology === 'serie' ? '2r' : '\\dfrac{r}{2}');
+    const tauExpr = `\\dfrac{${topoL}}{R + ${topoR}}`;
+    if (dom.teleTauFormula) {
+      renderKatex(dom.teleTauFormula, `\\tau = ${tauExpr}`);
+    }
+
+    const lawLatex = isEst
+      ? `u_b + u_R = E \\quad (L_{\\text{eq}} = ${L_eq_mH}\\,\\text{mH},\\; R_{\\text{tot}} = ${R_tot.toFixed(1)}\\,\\Omega)`
+      : `u_b + u_R = 0 \\quad (L_{\\text{eq}} = ${L_eq_mH}\\,\\text{mH},\\; R_{\\text{tot}} = ${R_tot.toFixed(1)}\\,\\Omega)`;
+
+    let diffLatex = '';
+    let solLatex = '';
+
+    if (state.eqVar === 'i') {
+      dom.eqVarBadge.textContent = 'i(t)';
+      if (isEst) {
+        diffLatex = `${tauExpr}\\,\\dfrac{di}{dt} + i = I_p \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = `i(t) = ${IpMa}\\left(1 - e^{-t/${tauMs}\\,\\text{ms}}\\right)\\,\\text{mA}`;
+      } else {
+        diffLatex = `${tauExpr}\\,\\dfrac{di}{dt} + i = 0 \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = `i(t) = ${IpMa}\\,e^{-t/${tauMs}\\,\\text{ms}}\\,\\text{mA}`;
+      }
+    } else if (state.eqVar === 'uR') {
+      dom.eqVarBadge.textContent = 'uR(t)';
+      if (isEst) {
+        diffLatex = `${tauExpr}\\,\\dfrac{du_R}{dt} + u_R = R\\,I_p \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = `u_R(t) = ${urMaxV}\\left(1 - e^{-t/${tauMs}\\,\\text{ms}}\\right)\\,\\text{V}`;
+      } else {
+        diffLatex = `${tauExpr}\\,\\dfrac{du_R}{dt} + u_R = 0 \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = `u_R(t) = ${urMaxV}\\,e^{-t/${tauMs}\\,\\text{ms}}\\,\\text{V}`;
+      }
+    } else if (state.eqVar === 'ub') {
+      dom.eqVarBadge.textContent = 'ub(t)';
+      if (isEst) {
+        diffLatex = `${tauExpr}\\,\\dfrac{du_b}{dt} + u_b = r_{\\text{eq}}\\,I_p \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = r_eq > 0
+          ? `u_b(t) = ${ubInfV} + ${urMaxV}\\,e^{-t/${tauMs}\\,\\text{ms}}\\,\\text{V}`
+          : `u_b(t) = ${E.toFixed(1)}\\,e^{-t/${tauMs}\\,\\text{ms}}\\,\\text{V}`;
+      } else {
+        diffLatex = `${tauExpr}\\,\\dfrac{du_b}{dt} + u_b = 0 \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = `u_b(t) = -${urMaxV}\\,e^{-t/${tauMs}\\,\\text{ms}}\\,\\text{V}`;
+      }
+    } else if (state.eqVar === 'Phi') {
+      dom.eqVarBadge.textContent = 'Φ(t)';
+      if (isEst) {
+        diffLatex = `${tauExpr}\\,\\dfrac{d\\Phi}{dt} + \\Phi = L_{\\text{eq}} I_p \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = `\\Phi(t) = ${phiMaxMwb}\\left(1 - e^{-t/${tauMs}\\,\\text{ms}}\\right)\\,\\text{mWb}`;
+      } else {
+        diffLatex = `${tauExpr}\\,\\dfrac{d\\Phi}{dt} + \\Phi = 0 \\quad (\\tau = ${tauMs}\\,\\text{ms})`;
+        solLatex = `\\Phi(t) = ${phiMaxMwb}\\,e^{-t/${tauMs}\\,\\text{ms}}\\,\\text{mWb}`;
+      }
+    }
+
+    renderKatex(dom.eqLaw, lawLatex);
+    renderKatex(dom.eqDiff, diffLatex);
+    renderKatex(dom.eqSol, solLatex);
+  }
+
+  // ============================================================
+  // 5. CANVAS 1: ANIMATED CIRCUIT DIAGRAM
+  // ============================================================
+  function drawArrowHead(ctx, x, y, angle, size, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(size, 0);
+    ctx.lineTo(-size * 0.8, -size * 0.65);
+    ctx.lineTo(-size * 0.8, size * 0.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawVoltageArrow(ctx, x1, y1, x2, y2, color, label, lx, ly, align = 'center') {
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    drawArrowHead(ctx, x2, y2, angle, 7, color);
+    if (label) {
+      ctx.fillStyle = color;
+      ctx.font = 'bold 12px JetBrains Mono, monospace';
+      ctx.textAlign = align;
+      ctx.fillText(label, lx, ly);
+    }
+    ctx.restore();
+  }
+
+  function drawInductorCoil(ctx, x, yTop, yBot, fluxRatio, label) {
+    const loops = 4;
+    const coilH = 68;
+    const midY = (yTop + yBot) / 2;
+    const startY = midY - coilH / 2;
+    const endY = midY + coilH / 2;
+    const loopH = coilH / loops;
+
+    // Lead wires
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, yTop);
+    ctx.lineTo(x, startY);
+    ctx.moveTo(x, endY);
+    ctx.lineTo(x, yBot);
+    ctx.stroke();
+
+    // Magnetic flux core glow proportional to i / Ip
+    if (fluxRatio > 0.02) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(167, 139, 250, ${0.15 + 0.7 * fluxRatio})`;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x - 10, startY + 4);
+      ctx.lineTo(x - 10, endY - 4);
+      ctx.moveTo(x - 16, startY + 4);
+      ctx.lineTo(x - 16, endY - 4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Coil arcs
+    ctx.strokeStyle = '#52d1c0';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let k = 0; k < loops; k++) {
+      const cy = startY + (k + 0.5) * loopH;
+      ctx.arc(x, cy, loopH / 2, -Math.PI / 2, Math.PI / 2, false);
+    }
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 12px JetBrains Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, x + 22, midY + 4);
+  }
+
+  function renderCircuitCanvas(targetCanvas = dom.circuitCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.circuitCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const data = evalAt(state.t);
+    const fluxRatio = data.Ip > 0 ? Math.min(1, data.i / data.Ip) : 0;
+    const isEst = state.phase === 'establish';
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle dark blueprint grid
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 24) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 24) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    const xGen = 110;
+    const xKBranch = 240;
+    const xCoil = 550;
+    const yTop = 62;
+    const yBot = 248;
+
+    const wireCol = '#64748b';
+    const activeCol = isEst ? '#52d1c0' : '#e8a33d';
+
+    // Left generator branch
+    ctx.strokeStyle = isEst ? activeCol : wireCol;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(xGen, yTop);
+    ctx.lineTo(xKBranch, yTop);
+    ctx.moveTo(xGen, yTop);
+    ctx.lineTo(xGen, 134);
+    ctx.moveTo(xGen, 148);
+    ctx.lineTo(xGen, yBot);
+    ctx.lineTo(xCapOrCoilX(), yBot);
+    ctx.stroke();
+
+    function xCapOrCoilX() { return xCoil; }
+
+    // DC Generator symbol
+    ctx.strokeStyle = '#e8a33d';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(xGen - 20, 134); ctx.lineTo(xGen + 20, 134);
+    ctx.lineWidth = 6;
+    ctx.moveTo(xGen - 11, 148); ctx.lineTo(xGen + 11, 148);
+    ctx.stroke();
+
+    ctx.fillStyle = '#e8a33d';
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`E = ${state.E.toFixed(1)}V`, xGen - 48, 146);
+    ctx.fillText('+', xGen + 22, 128);
+
+    // Branch 2 (Freewheel loop for Rupture du courant K -> 2)
+    ctx.strokeStyle = !isEst ? activeCol : wireCol;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(xKBranch, yBot);
+    ctx.lineTo(xKBranch, 114);
+    ctx.stroke();
+
+    // Switch K contacts
+    const pivotX = 290;
+    const pivotY = yTop;
+    const k1X = xKBranch;
+    const k1Y = yTop;
+    const k2X = xKBranch;
+    const k2Y = 114;
+
+    [
+      { x: k1X, y: k1Y, lbl: '1', active: isEst },
+      { x: k2X, y: k2Y, lbl: '2', active: !isEst }
+    ].forEach(pt => {
+      ctx.fillStyle = pt.active ? activeCol : '#0d1626';
+      ctx.strokeStyle = pt.active ? activeCol : '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fffdf7';
+      ctx.font = 'bold 12px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(pt.lbl, pt.x - 10, pt.y + 4);
+    });
+
+    // Switch blade
+    ctx.strokeStyle = activeCol;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(pivotX, pivotY);
+    ctx.lineTo(isEst ? k1X : k2X, isEst ? k1Y : k2Y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fffdf7';
+    ctx.beginPath();
+    ctx.arc(pivotX, pivotY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8a33d';
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('K', pivotX - 10, pivotY - 14);
+
+    // Top & bottom main wires
+    ctx.strokeStyle = activeCol;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pivotX, yTop);
+    ctx.lineTo(350, yTop);
+    ctx.moveTo(440, yTop);
+    ctx.lineTo(xCoil, yTop);
+    ctx.moveTo(xKBranch, yBot);
+    ctx.lineTo(xCoil, yBot);
+    ctx.stroke();
+
+    // Resistor R box
+    ctx.fillStyle = '#18263d';
+    ctx.strokeStyle = '#e8a33d';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(350, yTop - 16, 90, 32);
+    ctx.strokeRect(350, yTop - 16, 90, 32);
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`R = ${state.R}Ω`, 395, yTop + 5);
+
+    // Inductor topology on right side
+    if (state.topology === 'simple') {
+      drawInductorCoil(ctx, xCoil, yTop, yBot, fluxRatio, `(${state.L_mH}mH, ${state.r}Ω)`);
+    } else if (state.topology === 'serie') {
+      const yMid = (yTop + yBot) / 2;
+      drawInductorCoil(ctx, xCoil, yTop, yMid, fluxRatio, `L₁=${state.L_mH}mH`);
+      drawInductorCoil(ctx, xCoil, yMid, yBot, fluxRatio, `L₂=${state.L_mH}mH`);
+    } else {
+      const xL1 = xCoil - 45;
+      const xL2 = xCoil + 55;
+      ctx.strokeStyle = activeCol;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(xL1, yTop); ctx.lineTo(xL2, yTop);
+      ctx.moveTo(xL1, yBot); ctx.lineTo(xL2, yBot);
+      ctx.stroke();
+      drawInductorCoil(ctx, xL1, yTop, yBot, fluxRatio, 'L₁');
+      drawInductorCoil(ctx, xL2, yTop, yBot, fluxRatio, 'L₂');
+    }
+
+    // Current arrow (in RL, current i always flows clockwise in both phases!)
+    const iNorm = data.Ip > 0 ? data.i / data.Ip : 0;
+    if (iNorm > 0.01) {
+      const arrowX = 496;
+      ctx.strokeStyle = '#e8a33d';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(arrowX - 18, yTop - 22);
+      ctx.lineTo(arrowX + 18, yTop - 22);
+      ctx.stroke();
+      drawArrowHead(ctx, arrowX + 18, yTop - 22, 0, 7, '#e8a33d');
+      ctx.fillStyle = '#e8a33d';
+      ctx.font = 'bold 12px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`i = ${(data.i * 1000).toFixed(1)} mA`, arrowX, yTop - 33);
+
+      // Electrons move opposite to clockwise i (i.e. counter-clockwise)
+      const loopPts = isEst
+        ? [
+            { x: xGen, y: yBot },
+            { x: xCoil, y: yBot },
+            { x: xCoil, y: yTop },
+            { x: xGen, y: yTop }
+          ]
+        : [
+            { x: xKBranch, y: yBot },
+            { x: xCoil, y: yBot },
+            { x: xCoil, y: yTop },
+            { x: pivotX, y: yTop },
+            { x: xKBranch, y: k2Y }
+          ];
+
+      const segs = [];
+      let totalLen = 0;
+      for (let s = 0; s < loopPts.length; s++) {
+        const a = loopPts[s];
+        const b = loopPts[(s + 1) % loopPts.length];
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        segs.push({ a, b, len, start: totalLen });
+        totalLen += len;
+      }
+
+      const spacing = 46;
+      const count = Math.floor(totalLen / spacing);
+      for (let e = 0; e < count; e++) {
+        let d = (e * spacing + state.electronOffset) % totalLen;
+        if (d < 0) d += totalLen;
+        const seg = segs.find(sg => d >= sg.start && d <= sg.start + sg.len) || segs[0];
+        const f = (d - seg.start) / seg.len;
+        const ex = seg.a.x + (seg.b.x - seg.a.x) * f;
+        const ey = seg.a.y + (seg.b.y - seg.a.y) * f;
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Voltage arrows across dipoles (convention générateur for E, convention récepteur for R and coil)
+    drawVoltageArrow(ctx, xGen + 32, 168, xGen + 32, 110, isEst ? '#e8a33d' : '#64748b', 'E', xGen + 42, 144, 'left');
+    drawVoltageArrow(ctx, 440, yTop - 24, 350, yTop - 24, '#3dd9c5', `uR = ${data.uR.toFixed(2)} V`, 395, yTop - 34, 'center');
+    const uCoilArrowX = state.topology === 'parallele' ? xCoil - 82 : xCoil - 38;
+    drawVoltageArrow(ctx, uCoilArrowX, yBot - 24, uCoilArrowX, yTop + 24, '#f97316', 'ub', uCoilArrowX - 10, (yTop + yBot) / 2 + 4, 'right');
+
+    // Live Voltage Readout below Coil
+    ctx.fillStyle = '#f97316';
+    ctx.font = 'bold 12px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`ub = ${data.ub.toFixed(2)} V`, xCoil, yBot + 24);
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 6. CANVAS 2: OSCILLOSCOPE GRAPH (uR & ub + TANGENT AT t=0)
+  // ============================================================
+  function renderScopeCanvas(targetCanvas = dom.scopeCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.scopeCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const { E, R, r_eq, tau, Ip, tMax } = getCircuitParams();
+    const isEst = state.phase === 'establish';
+    const urMax = R * Ip;
+    const ubInf = r_eq * Ip;
+
+    const showUr = dom.showUr.checked;
+    const showUb = dom.showUb.checked;
+    const showI = dom.showI.checked;
+    const showTan = dom.showTan.checked;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 56;
+    const padR = showI ? 62 : 26;
+    const padT = 24;
+    const padB = 40;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const yMin = (isEst || !showUb) ? -0.08 * E : -1.12 * E;
+    const yMax = 1.15 * E;
+
+    const toX = tVal => padL + (tVal / tMax) * plotW;
+    const toY = vVal => padT + ((yMax - vVal) / (yMax - yMin)) * plotH;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.12)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 5; k++) {
+      const gx = toX(k * tau);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(k === 0 ? '0' : `${k}τ`, gx, padT + plotH + 17);
+    }
+
+    const ySteps = (isEst || !showUb) ? [0, 0.5 * E, E] : [-E, -0.5 * E, 0, 0.5 * E, E];
+    ySteps.forEach(val => {
+      const gy = toY(val);
+      ctx.strokeStyle = Math.abs(val) < 1e-6 ? 'rgba(255,255,255,0.35)' : 'rgba(82,209,192,0.12)';
+      ctx.lineWidth = Math.abs(val) < 1e-6 ? 1.5 : 1;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      const label = Math.abs(val) < 1e-6 ? '0' : (Math.abs(val - E) < 1e-6 ? '+E' : (Math.abs(val + E) < 1e-6 ? '-E' : val.toFixed(1)));
+      ctx.fillText(label, padL - 8, gy + 4);
+    });
+
+    if (showI) {
+      ctx.fillStyle = '#c4b5fd';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`+${(Ip * 1000).toFixed(1)}mA`, padL + plotW + 6, toY(E) + 4);
+      ctx.fillText(`+${(Ip * 500).toFixed(1)}mA`, padL + plotW + 6, toY(0.5 * E) + 4);
+      ctx.fillText('0 mA', padL + plotW + 6, toY(0) + 4);
+    }
+
+    // Vertical axis
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px Inter, Tajawal, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(tr('canvas.timeAxis'), padL + plotW, h - 7);
+
+    // Asymptote line for uR in establishment (y = R * Ip)
+    if (isEst && (showUr || showI)) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(61, 217, 197, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(urMax));
+      ctx.lineTo(padL + plotW, toY(urMax));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // TANGENT AT t = 0 for uR(t) intersecting asymptote at t = τ
+    if (showTan && showUr) {
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#e8a33d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (isEst) {
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(tau), toY(urMax));
+      } else {
+        ctx.moveTo(toX(0), toY(urMax));
+        ctx.lineTo(toX(tau), toY(0));
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Vertical τ drop marker
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(232, 163, 61, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(toX(tau), toY(isEst ? urMax : 0));
+      ctx.lineTo(toX(tau), toY(0));
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#e8a33d';
+      ctx.beginPath();
+      ctx.arc(toX(tau), toY(isEst ? urMax : 0), 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const steps = 160;
+    const drawCurve = (fn, color, alpha, width, maxT) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const ts = (s / steps) * maxT;
+        const val = fn(ts);
+        const px = toX(ts);
+        const py = toY(val);
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const getUr = ts => isEst ? urMax * (1 - Math.exp(-ts / tau)) : urMax * Math.exp(-ts / tau);
+    const getUb = ts => isEst ? (ubInf + urMax * Math.exp(-ts / tau)) : -urMax * Math.exp(-ts / tau);
+    const getIScaled = ts => {
+      const iVal = isEst ? Ip * (1 - Math.exp(-ts / tau)) : Ip * Math.exp(-ts / tau);
+      return Ip > 0 ? (iVal / Ip) * E : 0;
+    };
+
+    if (showUr) drawCurve(getUr, '#3dd9c5', 0.2, 1.8, tMax);
+    if (showUb) drawCurve(getUb, '#f97316', 0.2, 1.8, tMax);
+    if (showI) drawCurve(getIScaled, '#a78bfa', 0.2, 1.6, tMax);
+
+    const activeT = Math.min(state.t, tMax);
+    if (activeT > 0) {
+      if (showUr) drawCurve(getUr, '#3dd9c5', 1, 3, activeT);
+      if (showUb) drawCurve(getUb, '#f97316', 1, 2.5, activeT);
+      if (showI) drawCurve(getIScaled, '#a78bfa', 0.95, 2.4, activeT);
+    }
+
+    const now = evalAt(activeT);
+    const cx = toX(activeT);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+
+    if (showUr) {
+      ctx.fillStyle = '#3dd9c5';
+      ctx.beginPath(); ctx.arc(cx, toY(now.uR), 5, 0, Math.PI * 2); ctx.fill();
+    }
+    if (showUb) {
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.arc(cx, toY(now.ub), 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+    if (showI) {
+      const iScaledNow = Ip > 0 ? (now.i / Ip) * E : 0;
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath(); ctx.arc(cx, toY(iScaledNow), 4.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderEnergyCanvas(targetCanvas = dom.energyCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.energyCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const { L_eq, Ip, tau, tMax } = getCircuitParams();
+    const Emax = 0.5 * L_eq * Ip * Ip;
+    dom.energyMaxBadge.textContent = `Em,max = ${(Emax * 1000).toFixed(3)} mJ`;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 62;
+    const padR = 26;
+    const padT = 20;
+    const padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const yMax = Math.max(1e-9, Emax * 1.15);
+
+    const toX = tVal => padL + (tVal / tMax) * plotW;
+    const toY = eVal => padT + ((yMax - eVal) / yMax) * plotH;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.14)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 5; k++) {
+      const gx = toX(k * tau);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(k === 0 ? '0' : `${k}τ`, gx, padT + plotH + 16);
+    }
+
+    [0, 0.5 * Emax, Emax].forEach(val => {
+      const gy = toY(val);
+      ctx.strokeStyle = Math.abs(val) < 1e-12 ? 'rgba(255,255,255,0.35)' : 'rgba(167,139,250,0.14)';
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#c4b5fd';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${(val * 1000).toFixed(2)} mJ`, padL - 6, gy + 4);
+    });
+
+    // Reference Em,max line
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(232, 163, 61, 0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, toY(Emax)); ctx.lineTo(padL + plotW, toY(Emax)); ctx.stroke();
+    ctx.restore();
+
+    const steps = 160;
+    const activeT = Math.min(state.t, tMax);
+
+    // Faint preview curve
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let s = 0; s <= steps; s++) {
+      const ts = (s / steps) * tMax;
+      const val = evalAt(ts).Em;
+      if (s === 0) ctx.moveTo(toX(ts), toY(val));
+      else ctx.lineTo(toX(ts), toY(val));
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Active filled curve
+    if (activeT > 0) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, toY(Emax), 0, toY(0));
+      grad.addColorStop(0, 'rgba(167, 139, 250, 0.40)');
+      grad.addColorStop(1, 'rgba(167, 139, 250, 0.03)');
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0));
+      for (let s = 0; s <= steps; s++) {
+        const ts = (s / steps) * activeT;
+        ctx.lineTo(toX(ts), toY(evalAt(ts).Em));
+      }
+      ctx.lineTo(toX(activeT), toY(0));
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const ts = (s / steps) * activeT;
+        const val = evalAt(ts).Em;
+        if (s === 0) ctx.moveTo(toX(ts), toY(val));
+        else ctx.lineTo(toX(ts), toY(val));
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const now = evalAt(activeT);
+    const cx = toX(activeT);
+    const cy = toY(now.Em);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+
+    ctx.fillStyle = '#a78bfa';
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function renderZoom() {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const src = state.zoomTarget === 'circuit'
+      ? dom.circuitCanvas
+      : (state.zoomTarget === 'scope' ? dom.scopeCanvas : dom.energyCanvas);
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    if (state.zoomTarget === 'circuit') {
+      dom.zoomTitle.textContent = tr('center.circuitTitle');
+      renderCircuitCanvas(dom.zoomCanvas, scale);
+    } else if (state.zoomTarget === 'scope') {
+      dom.zoomTitle.textContent = tr('center.scopeTitle');
+      renderScopeCanvas(dom.zoomCanvas, scale);
+    } else {
+      dom.zoomTitle.textContent = tr('center.energyTitle');
+      renderEnergyCanvas(dom.zoomCanvas, scale);
+    }
+  }
+
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomSwitchKBtn.style.display = target === 'circuit' ? 'inline-flex' : 'none';
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  // ============================================================
+  // 7. UI SYNC & ANIMATION LOOP
+  // ============================================================
+  function updateUI() {
+    const { tau, tMax } = getCircuitParams();
+    if (state.t > tMax) state.t = tMax;
+    const data = evalAt(state.t);
+
+    dom.valE.textContent = `${state.E.toFixed(1)} V`;
+    dom.valR.textContent = `${state.R} Ω`;
+    dom.valL.textContent = `${state.L_mH} mH`;
+    dom.valr.textContent = `${state.r} Ω`;
+    dom.valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+    dom.valTime.textContent = `${(data.t * 1000).toFixed(2)} ms`;
+    dom.sliderTime.value = Math.round((data.t / tMax) * 500);
+
+    dom.topoNote.textContent = tr(`topoNote.${state.topology}`);
+    dom.circuitStateBadge.textContent = tr(state.phase === 'establish' ? 'state.establish' : 'state.break');
+
+    const pct = Math.min(100, (data.t / tMax) * 100);
+    dom.teleTau.textContent = `${(tau * 1000).toFixed(2)} ms`;
+    dom.teleI.textContent = `${(data.i * 1000).toFixed(2)} mA`;
+    dom.teleUr.textContent = `${data.uR.toFixed(2)} V`;
+    dom.teleUb.textContent = `${data.ub.toFixed(2)} V`;
+    dom.teleEm.textContent = `${(data.Em * 1000).toFixed(3)} mJ`;
+    dom.teleRatio.textContent = `${data.ratio.toFixed(2)} τ (${pct.toFixed(0)}%)`;
+    dom.regimeFill.style.width = `${pct}%`;
+    dom.regimeBadge.textContent = data.ratio >= 5 ? tr('regime.perm') : tr('regime.trans');
+
+    dom.btnPhaseEstablish.classList.toggle('active', state.phase === 'establish');
+    dom.btnPhaseBreak.classList.toggle('active', state.phase === 'break');
+
+    renderEquations();
+    renderCircuitCanvas();
+    renderScopeCanvas();
+    renderEnergyCanvas();
+    renderZoom();
+  }
+
+  function switchPhase(nextPhase) {
+    if (state.phase === nextPhase) return;
+    state.phase = nextPhase;
+    state.t = 0;
+    state.playing = true;
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function tick(timestamp) {
+    if (state.lastFrameMs === null) state.lastFrameMs = timestamp;
+    const dtReal = Math.min(0.05, (timestamp - state.lastFrameMs) / 1000);
+    state.lastFrameMs = timestamp;
+
+    if (state.playing) {
+      const { tMax } = getCircuitParams();
+      const simDelta = dtReal * (tMax / 6) * state.speed;
+      state.t = Math.min(tMax, state.t + simDelta);
+
+      const now = evalAt(state.t);
+      const speedNorm = now.Ip > 0 ? Math.abs(now.i) / now.Ip : 0;
+      state.electronOffset += dtReal * 130 * speedNorm * state.speed;
+
+      if (state.t >= tMax) {
+        state.playing = false;
+        updatePlayButtonUI();
+      }
+      updateUI();
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  // ============================================================
+  // 8. EVENT BINDINGS & INIT
+  // ============================================================
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    dom.btnPhaseEstablish.addEventListener('click', () => switchPhase('establish'));
+    dom.btnPhaseBreak.addEventListener('click', () => switchPhase('break'));
+
+    document.querySelectorAll('.topo-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.topo-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.topology = btn.dataset.topo;
+        state.t = 0;
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('.eq-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.eq-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.eqVar = btn.dataset.var;
+        renderEquations();
+      });
+    });
+
+    dom.sliderE.addEventListener('input', e => { state.E = parseFloat(e.target.value); updateUI(); });
+    dom.sliderR.addEventListener('input', e => { state.R = parseFloat(e.target.value); updateUI(); });
+    dom.sliderL.addEventListener('input', e => { state.L_mH = parseFloat(e.target.value); updateUI(); });
+    dom.sliderRint.addEventListener('input', e => { state.r = parseFloat(e.target.value); updateUI(); });
+    dom.sliderSpeed.addEventListener('input', e => { state.speed = parseFloat(e.target.value); updateUI(); });
+
+    dom.sliderTime.addEventListener('input', e => {
+      const { tMax } = getCircuitParams();
+      state.playing = false;
+      state.t = (parseFloat(e.target.value) / 500) * tMax;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    dom.btnPlayPause.addEventListener('click', () => {
+      const { tMax } = getCircuitParams();
+      if (!state.playing && state.t >= tMax) state.t = 0;
+      state.playing = !state.playing;
+      updatePlayButtonUI();
+    });
+
+    dom.btnReset.addEventListener('click', () => {
+      state.t = 0;
+      state.playing = true;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    dom.btnSwitchK.addEventListener('click', () => {
+      switchPhase(state.phase === 'establish' ? 'break' : 'establish');
+    });
+
+    [dom.showUr, dom.showUb, dom.showI, dom.showTan].forEach(el => {
+      el.addEventListener('change', () => { renderScopeCanvas(); renderZoom(); });
+    });
+
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(wrap => {
+      wrap.addEventListener('click', () => openZoom(wrap.dataset.zoom));
+    });
+    document.querySelectorAll('.zoom-trigger').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        openZoom(btn.dataset.zoom);
+      });
+    });
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    dom.zoomSwitchKBtn.addEventListener('click', () => dom.btnSwitchK.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
