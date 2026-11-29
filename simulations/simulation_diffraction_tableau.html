@@ -1,403 +1,1482 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulation Diffraction - Tronc Commun / Bac</title>
-<link rel="icon" type="image/png" href="https://darrssy.com/assets/logo-darrssy.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            margin: 0; padding: 0; background-color: #0b1120; color: #f8fafc;
-            font-family: 'Inter', system-ui, sans-serif; overflow: hidden;
-        }
-        input[type=range] {
-            -webkit-appearance: none; width: 100%; background: transparent;
-        }
-        input[type=range]:focus { outline: none; }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; height: 18px; width: 18px;
-            border-radius: 50%; cursor: pointer; background: #38bdf8;
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.8); margin-top: -7px;
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%; height: 4px; cursor: pointer; background: #334155; border-radius: 2px;
-        }
-        .math-font { font-family: 'Cambria Math', 'Times New Roman', serif; font-style: italic; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diffraction de la Lumière Monochromatique (2ème Bac) | DARRSSY</title>
+<meta name="description" content="Simulation interactive de la diffraction d'une onde lumineuse monochromatique par une fente fine (2ème Baccalauréat marocain) : θ = λ/a, L = 2λD/a, profil I(x).">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-<style id="darrssy-lab-style">
-/* DARRSSY-LAB-UPGRADE */
-.darrssy-lab-bar {
-  background: linear-gradient(135deg, #0b1424 0%, #16213e 65%, #143635 100%);
-  color: #fffdf7;
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
+
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 10% 25%, rgba(124, 111, 186, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 75%, rgba(42, 157, 143, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  line-height: 1.2;
+  flex-direction: column;
 }
-.darrssy-lab-bar { width: 100%; border-bottom: 2px solid #e8a33d; padding: 7px 18px; flex-shrink: 0; }
-.darrssy-lab-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.darrssy-lab-logo {
-  width: 30px; height: 30px; border-radius: 50%;
-  background: #fffdf7; padding: 1.5px; border: 1.5px solid #e8a33d;
-  flex-shrink: 0; overflow: hidden;
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
+
+/* TOPBAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #241f44 100%);
+  color: #fffdf7; border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
 }
-.darrssy-lab-logo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
-.darrssy-lab-name { font-weight: 800; font-size: 0.9rem; letter-spacing: -0.01em; color: #fffdf7; white-space: nowrap; }
-.darrssy-lab-ar { font-size: 0.72rem; color: #74c6bb; font-weight: 700; margin-left: 5px; }
-.darrssy-lab-badge {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.7rem; font-weight: 700; color: #e8a33d;
-  background: rgba(232,163,61,0.14); border: 1px solid rgba(232,163,61,0.4);
-  padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(124, 111, 186, 0.2); border: 2px solid #a78bfa; color: #c4b5fd;
+  display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;
 }
-.darrssy-lab-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.darrssy-lab-btn {
-  display: inline-flex; align-items: center; gap: 5px;
-  background: rgba(255,255,255,0.1); color: #fffdf7;
-  border: 1px solid rgba(255,255,255,0.28);
-  border-radius: 6px; padding: 5px 10px;
-  font-size: 0.75rem; font-weight: 600; text-decoration: none; cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-  white-space: nowrap;
+.brand-text h1 { font-size: 1.22rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p {
+  font-size: 0.78rem; color: #a7f3d0;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600;
 }
-.darrssy-lab-btn:hover { background: #fffdf7; color: #16213e; }
-@media (max-width: 960px) {
-  body { height: auto !important; min-height: 100vh !important; overflow-y: auto !important; }
-  .darrssy-lab-badge { display: none; }
+
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.regime-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  padding: 3px; gap: 4px; flex-wrap: wrap;
 }
-@media (max-width: 520px) {
-  .darrssy-lab-ar { display: none; }
-  .darrssy-lab-btn span { display: none; }
+.regime-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.regime-btn.active[data-preset="red"] {
+  background: #ef4444; color: #ffffff; box-shadow: 0 2px 10px rgba(239, 68, 68, 0.45);
+}
+.regime-btn.active[data-preset="green"] {
+  background: #22c55e; color: var(--ink-dark); box-shadow: 0 2px 10px rgba(34, 197, 94, 0.45);
+}
+.regime-btn.active[data-preset="blue"] {
+  background: #3b82f6; color: #ffffff; box-shadow: 0 2px 10px rgba(59, 130, 246, 0.45);
+}
+
+.lang-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  border: none; background: transparent; color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 800;
+  padding: 8px 14px; cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink); }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 7px; color: #fffdf7;
+  text-decoration: none; font-size: 0.84rem; font-weight: 600;
+  padding: 8px 13px; border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06);
+  transition: var(--transition);
+}
+.back-link:hover { background: #fffdf7; color: var(--ink); }
+
+/* WORKSPACE */
+.workspace {
+  max-width: 1520px; width: 100%; margin: 0 auto; padding: 22px;
+  display: grid; grid-template-columns: 325px minmax(0, 1.35fr) 395px;
+  gap: 20px; align-items: start; flex: 1;
+}
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
+
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px dashed var(--border);
+}
+.panel-title h2 {
+  font-size: 1.06rem; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title h2 i { color: var(--violet); }
+.panel-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  background: rgba(232, 163, 61, 0.18); border: 1px solid var(--accent-dark); color: var(--ink);
+}
+.panel-badge.diff-ok { background: rgba(42, 157, 143, 0.18); border-color: var(--teal); color: #145b53; }
+.panel-badge.diff-weak { background: rgba(232, 163, 61, 0.22); border-color: var(--accent-dark); color: #7c4c07; }
+
+/* LEFT CONTROLS */
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 7px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(42, 157, 143, 0.35); padding: 2px 8px; border-radius: 5px;
+  direction: ltr; unicode-bidi: isolate;
+}
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.case-btn {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 5px; border-radius: var(--radius-sm);
+  font-size: 0.74rem; font-weight: 700; cursor: pointer;
+  transition: var(--transition); text-align: center; line-height: 1.25;
+}
+.case-btn:hover { border-color: var(--ink); background: #ffffff; }
+.case-btn.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.regime-note {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.75rem;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--violet); padding: 8px 10px;
+  border-radius: var(--radius-sm); color: var(--ink); margin-bottom: 14px;
+}
+[dir="rtl"] .regime-note { border-left: 1.5px solid var(--border); border-right: 4px solid var(--violet); }
+
+.slider-group { margin-bottom: 12px; }
+.slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 7px;
+  border-radius: 4px; background: #e4decb; outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: #ffffff; border: 3px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(22, 33, 62, 0.25); cursor: pointer; transition: transform 0.15s;
+}
+.slider-input::-webkit-slider-thumb:hover { transform: scale(1.12); border-color: var(--teal); }
+.slider-input::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: #ffffff;
+  border: 3px solid var(--ink); cursor: pointer;
+}
+
+.spectrum-bar {
+  height: 10px; border-radius: 5px; margin-bottom: 14px; position: relative;
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, #7c3aed 0%, #3b82f6 20%, #06b6d4 35%, #22c55e 52%, #eab308 68%, #f97316 80%, #ef4444 100%);
+}
+.spectrum-marker {
+  position: absolute; top: -4px; width: 4px; height: 16px;
+  background: var(--ink); border: 1.5px solid #fff; border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.toggle-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 14px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.toggle-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.79rem; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.toggle-item input { accent-color: var(--teal); cursor: pointer; }
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 10px 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--ink); color: #ffffff; }
+.ctrl-btn.primary:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-2px); }
+.ctrl-btn.secondary { background: #ffffff; color: var(--ink); }
+.ctrl-btn.secondary:hover { background: var(--cream); transform: translateY(-2px); }
+
+/* CANVASES */
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(11, 18, 36, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh; background: #0d1626;
+  border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28); color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7; padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body {
+  padding: 14px; background: #0b1422; display: flex;
+  align-items: center; justify-content: center; overflow: auto;
+}
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.78rem; color: var(--gray);
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed var(--accent); height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 5px 11px; font-size: 0.78rem; font-weight: 700;
+  color: var(--ink); cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+/* RIGHT PANEL */
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 11px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.98rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px;
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 0.76rem; color: var(--ink); direction: ltr;
+}
+
+.energy-panel {
+  margin-top: 12px; background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.energy-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px; }
+.energy-stacked { height: 10px; background: #e2dcc9; border-radius: 5px; overflow: hidden; display: flex; }
+.seg-central { transition: width 0.1s linear; }
+.energy-legend {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--gray);
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.78rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); }
+.eq-tab.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--violet);
+}
+
+.eq-card {
+  background: #fbf8ef; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.eq-block {
+  background: #ffffff; border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm); padding: 9px 11px;
+}
+[dir="rtl"] .eq-block { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+.eq-block.gold { border-left-color: var(--accent); }
+[dir="rtl"] .eq-block.gold { border-left-color: var(--border); border-right-color: var(--accent); }
+.eq-block.violet { border-left-color: var(--violet); }
+[dir="rtl"] .eq-block.violet { border-left-color: var(--border); border-right-color: var(--violet); }
+.eq-block-title {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--gray); margin-bottom: 5px;
+}
+[dir="rtl"] .eq-block-title { letter-spacing: 0; }
+.eq-math { overflow-x: auto; padding: 2px 0; direction: ltr; text-align: center; font-size: 0.92rem; }
+
+@media (max-width: 1240px) {
+  .workspace { grid-template-columns: 300px minmax(0, 1fr); }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-column: auto; grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
 }
 </style>
 </head>
-<body class="flex flex-col h-screen w-full">
+<body>
 
-<div class="darrssy-lab-bar" id="darrssyLabBar">
-  <div class="darrssy-lab-left">
-    <div class="darrssy-lab-logo"><img src="../assets/logo-darrssy.png" alt="DARRSSY" onerror="this.onerror=null;this.src='https://darrssy.com/assets/logo-darrssy.png';"></div>
-    <span class="darrssy-lab-name">DARRSSY Lab<span class="darrssy-lab-ar">دَرْسِي</span></span>
-    <span class="darrssy-lab-badge">2ème Bac · Ondes Lumineuses</span>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-broadcast-tower"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Diffraction de la Lumière Monochromatique</h1>
+      <p data-i18n="header.sub">2ème Baccalauréat (PC · SM · SVT) · DARRSSY</p>
+    </div>
   </div>
-  <div class="darrssy-lab-right">
-    <button type="button" class="darrssy-lab-btn" onclick="darrssyToggleFS()" title="Plein écran">&#x26F6; <span>Plein écran</span></button>
-    <a href="../simulations.html" class="darrssy-lab-btn" id="darrssyBackSims">&#8592; <span>Simulations</span></a>
+
+  <div class="topbar-controls">
+    <div class="regime-switcher" role="group" aria-label="Laser Presets">
+      <button type="button" class="regime-btn active" data-preset="red">
+        <i class="fas fa-circle" style="color:#fca5a5;"></i> <span data-i18n="preset.red">Rouge 632 nm</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="green">
+        <i class="fas fa-circle" style="color:#86efac;"></i> <span data-i18n="preset.green">Vert 532 nm</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="blue">
+        <i class="fas fa-circle" style="color:#93c5fd;"></i> <span data-i18n="preset.blue">Bleu 450 nm</span>
+      </button>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Banc optique</span></h2>
+        <span class="panel-badge" data-i18n="left.badge">Paramètres</span>
+      </div>
+
+      <div class="field-label">
+        <span data-i18n="left.lasers">Sources laser monochromatiques</span>
+      </div>
+      <div class="case-grid">
+        <button type="button" class="case-btn active" data-preset="red" data-i18n="case.red">He-Ne<br>632 nm</button>
+        <button type="button" class="case-btn" data-preset="green" data-i18n="case.green">Nd:YAG<br>532 nm</button>
+        <button type="button" class="case-btn" data-preset="blue" data-i18n="case.blue">Diode<br>450 nm</button>
+      </div>
+      <div class="regime-note" id="diffNote">λ = 632 nm · a = 0.08 mm → Diffraction nette</div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.lambda">Longueur d'onde λ</span>
+          <span class="field-val" id="valLambda">632 nm</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderLambda" min="400" max="750" step="1" value="632">
+      </div>
+      <div class="spectrum-bar"><div class="spectrum-marker" id="specMarker" style="left:66%"></div></div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.a">Largeur de la fente a</span>
+          <span class="field-val" id="valA">0.08 mm</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderA" min="0.02" max="0.30" step="0.01" value="0.08">
+      </div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.D">Distance fente-écran D</span>
+          <span class="field-val" id="valD">2.00 m</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderD" min="0.5" max="4.0" step="0.1" value="2.0">
+      </div>
+
+      <div class="toggle-box">
+        <label class="toggle-item"><input type="checkbox" id="chkRays" checked> <span data-i18n="opt.rays">Cotes angulaires θ et largeur L</span></label>
+        <label class="toggle-item"><input type="checkbox" id="chkWaves" checked> <span data-i18n="opt.waves">Ondes planes incidentes animées</span></label>
+        <label class="toggle-item"><input type="checkbox" id="chkLinearMode"> <span data-i18n="opt.linear">Graphe 3 : L = f(1/a) au lieu de θ = f(1/a)</span></label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+          <i class="fas fa-pause" id="playIcon"></i>
+          <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn secondary" id="btnReset">
+          <i class="fas fa-redo"></i>
+          <span data-i18n="ctrl.reset">Réinitialiser</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-lightbulb"></i> <span data-i18n="center.benchTitle">Banc optique &amp; Figure de diffraction</span></h2>
+        <span class="panel-badge diff-ok" id="diffBadge">a = 0.08 mm</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="bench">
+        <button type="button" class="zoom-trigger" data-zoom="bench"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="benchCanvas" width="720" height="320"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" id="swatchLaser" style="background:#ff3b30;"></span> <span data-i18n="legend.laser">Faisceau laser (λ)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.theta">Écart angulaire θ</span></span>
+          <span class="legend-item"><span class="swatch dashed"></span> <span data-i18n="legend.L">Tache centrale L = 2λD/a</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-area"></i> <span data-i18n="center.intensityTitle">Profil d'intensité lumineuse I(x) / I₀</span></h2>
+        <span class="panel-badge" id="lWidthBadge">L = 31.6 mm</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showI" checked><span class="swatch" id="swatchCurveI" style="background:#ff3b30;"></span> I(x) / I₀</label>
+        <label class="curve-pill"><input type="checkbox" id="showEnv" checked><span class="swatch dashed"></span> <span data-i18n="pill.env">Enveloppe 1/β²</span></label>
+        <label class="curve-pill"><input type="checkbox" id="showMinima" checked><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="pill.minima">Extinctions ±L/2</span></label>
+        <label class="curve-pill"><input type="checkbox" id="showSecMax"><span class="swatch" style="background:#a78bfa;"></span> <span data-i18n="pill.sec">Max. secondaires</span></label>
+      </div>
+      <div class="canvas-wrap" data-zoom="intensity">
+        <button type="button" class="zoom-trigger" data-zoom="intensity"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="intensityCanvas" width="720" height="285"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> x = ±L/2 (1er zéro)</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> I₁/I₀ ≈ 4.7%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-line"></i> <span data-i18n="center.relationTitle">Droite caractéristique θ = f(1/a)</span></h2>
+        <span class="panel-badge" id="slopeBadge">Pente k = λ</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="relation">
+        <button type="button" class="zoom-trigger" data-zoom="relation"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="relationCanvas" width="720" height="215"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="legend.line">Droite linéaire passant par O</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.op">Point expérimental (1/a)</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie en direct</span></h2>
+        <span class="panel-badge" id="teleColorBadge">Rouge</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.theta">Écart angulaire θ</span>
+          <span class="tele-val" id="teleTheta">7.90 mrad</span>
+          <span class="tele-formula" id="tfTheta"></span>
+        </div>
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.L">Largeur tache centrale L</span>
+          <span class="tele-val" id="teleL">31.60 mm</span>
+          <span class="tele-formula" id="tfL"></span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl" data-i18n="tele.dx">Demi-largeur Δx = L/2</span>
+          <span class="tele-val" id="teleDx">15.80 mm</span>
+          <span class="tele-formula" id="tfDx"></span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl" data-i18n="tele.invA">Inverse largeur 1/a</span>
+          <span class="tele-val" id="teleInvA">12.5 mm⁻¹</span>
+        </div>
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.freq">Fréquence ν = c/λ</span>
+          <span class="tele-val" id="teleFreq">4.74×10¹⁴ Hz</span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.thetaDeg">Angle θ en degrés</span>
+          <span class="tele-val" id="teleThetaDeg">0.453°</span>
+        </div>
+      </div>
+
+      <div class="energy-panel">
+        <div class="energy-head">
+          <span data-i18n="tele.spotBar">Étalement de la tache centrale L (0 → 150 mm)</span>
+          <span id="teleRatioAL">L / D = 15.8 mm/m</span>
+        </div>
+        <div class="energy-stacked">
+          <div class="seg-central" id="segCentral" style="width:21%; background:#ef4444;"></div>
+        </div>
+        <div class="energy-legend">
+          <span id="teleDomainLbl">Domaine visible : 400 – 750 nm</span>
+          <span>I₁/I₀ = 4.72%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Relations du Bac</span></h2>
+        <span class="panel-badge" id="eqVarBadge">θ = λ/a</span>
+      </div>
+
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="cond">a ~ λ</button>
+        <button type="button" class="eq-tab" data-var="theta">θ</button>
+        <button type="button" class="eq-tab" data-var="width">L</button>
+        <button type="button" class="eq-tab" data-var="intensity">I(x)</button>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-block-title" id="eqTitle1">Condition de diffraction</div>
+          <div class="eq-math" id="eqMath1"></div>
+        </div>
+        <div class="eq-block gold">
+          <div class="eq-block-title" id="eqTitle2">Formule fondamentale</div>
+          <div class="eq-math" id="eqMath2"></div>
+        </div>
+        <div class="eq-block violet">
+          <div class="eq-block-title" id="eqTitle3">Application numérique</div>
+          <div class="eq-math" id="eqMath3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1440" height="640"></canvas>
+    </div>
   </div>
 </div>
 
-    <!-- HEADER -->
-    <header class="flex-none h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-6 z-10 shadow-md">
-        <div class="flex items-center gap-3">
-            <div class="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444] animate-pulse"></div>
-            <h1 class="text-lg font-extrabold tracking-wider uppercase text-slate-100">Phénomène de Diffraction <span class="text-slate-500 font-light">| Laboratoire Virtuel</span></h1>
-        </div>
-        <div class="text-slate-400 font-mono text-xs font-semibold bg-slate-800 px-3 py-1 rounded border border-slate-700">
-            Inspiré du schéma de cours
-        </div>
-    </header>
+<script>
+(() => {
+  const C_LIGHT = 3e8;
 
-    <!-- CANVAS AREA -->
-    <main class="flex-1 relative w-full bg-slate-950 overflow-hidden">
-        <canvas id="simCanvas" class="absolute inset-0 w-full h-full block"></canvas>
-    </main>
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    preset: 'red',
+    lambdaNm: 632,
+    aMm: 0.08,
+    Dm: 2.0,
+    phase: 0,
+    playing: true,
+    showRays: true,
+    showWaves: true,
+    linearLMode: false,
+    eqVar: 'cond',
+    zoomTarget: null,
+    lastFrameMs: null
+  };
 
-    <!-- FOOTER CONTROLS & MATH -->
-    <footer class="flex-none h-72 bg-slate-900 border-t border-slate-800 flex shadow-2xl z-10">
-        
-        <!-- CONTROLS -->
-        <div class="w-1/2 p-6 border-r border-slate-800 flex flex-col justify-center space-y-5">
-            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Paramètres de l'expérience</h3>
-            
-            <!-- Lambda -->
-            <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                    <span class="text-slate-300">Longueur d'onde (<span class="math-font text-cyan-400 text-sm">λ</span>)</span>
-                    <span id="val-lambda" class="font-mono text-cyan-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">632 nm</span>
-                </div>
-                <input type="range" id="slider-lambda" min="400" max="750" value="632" data-key="lambda">
-            </div>
+  const I18N = {
+    fr: {
+      'header.title': 'Diffraction de la Lumière Monochromatique',
+      'header.sub': '2ème Baccalauréat (PC · SM · SVT) · DARRSSY',
+      'header.back': 'Simulations',
+      'preset.red': 'Rouge 632 nm',
+      'preset.green': 'Vert 532 nm',
+      'preset.blue': 'Bleu 450 nm',
+      'left.title': 'Banc optique',
+      'left.badge': 'Paramètres',
+      'left.lasers': 'Sources laser monochromatiques',
+      'case.red': 'He-Ne\n632 nm',
+      'case.green': 'Nd:YAG\n532 nm',
+      'case.blue': 'Diode\n450 nm',
+      'left.lambda': "Longueur d'onde λ",
+      'left.a': 'Largeur de la fente a',
+      'left.D': 'Distance fente-écran D',
+      'opt.rays': 'Cotes angulaires θ et largeur L',
+      'opt.waves': 'Ondes planes incidentes animées',
+      'opt.linear': 'Graphe 3 : L = f(1/a) au lieu de θ = f(1/a)',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.benchTitle': 'Banc optique & Figure de diffraction',
+      'center.intensityTitle': "Profil d'intensité lumineuse I(x) / I₀",
+      'center.relationTitle': 'Droite caractéristique θ = f(1/a)',
+      'center.relationTitleL': 'Droite caractéristique L = f(1/a)',
+      'legend.laser': 'Faisceau laser (λ)',
+      'legend.theta': 'Écart angulaire θ',
+      'legend.L': 'Tache centrale L = 2λD/a',
+      'legend.line': 'Droite linéaire passant par O',
+      'legend.op': 'Point expérimental (1/a)',
+      'pill.env': 'Enveloppe 1/β²',
+      'pill.minima': 'Extinctions ±L/2',
+      'pill.sec': 'Max. secondaires',
+      'right.teleTitle': 'Télémétrie en direct',
+      'tele.theta': 'Écart angulaire θ',
+      'tele.L': 'Largeur tache centrale L',
+      'tele.dx': 'Demi-largeur Δx = L/2',
+      'tele.invA': 'Inverse largeur 1/a',
+      'tele.freq': 'Fréquence ν = c/λ',
+      'tele.thetaDeg': 'Angle θ en degrés',
+      'tele.spotBar': 'Étalement de la tache centrale L (0 → 150 mm)',
+      'right.eqTitle': 'Relations du Bac',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'حيود الضوء الأحادي اللون عبر شق',
+      'header.sub': 'الثانية بكالوريا (ع.ف · ع.ر · ع.ح.أ) · DARRSSY',
+      'header.back': 'المحاكاة',
+      'preset.red': 'أحمر 632 nm',
+      'preset.green': 'أخضر 532 nm',
+      'preset.blue': 'أزرق 450 nm',
+      'left.title': 'المنضدة البصرية',
+      'left.badge': 'المعاملات',
+      'left.lasers': 'منابع لازر أحادية اللون',
+      'case.red': 'He-Ne\n632 nm',
+      'case.green': 'Nd:YAG\n532 nm',
+      'case.blue': 'Diode\n450 nm',
+      'left.lambda': 'طول الموجة λ',
+      'left.a': 'عرض الشق a',
+      'left.D': 'المسافة شق-شاشة D',
+      'opt.rays': 'تحديد الفرق الزاوي θ والعرض L',
+      'opt.waves': 'موجات مستوية واردة متحركة',
+      'opt.linear': 'مبيان 3: L = f(1/a) بدل θ = f(1/a)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.benchTitle': 'المنضدة البصرية وشكل الحيود',
+      'center.intensityTitle': 'منحنى الشدة الضوئية I(x) / I₀',
+      'center.relationTitle': 'المستقيم المميز θ = f(1/a)',
+      'center.relationTitleL': 'المستقيم المميز L = f(1/a)',
+      'legend.laser': 'حزمة اللازر (λ)',
+      'legend.theta': 'الفرق الزاوي θ',
+      'legend.L': 'البقعة المركزية L = 2λD/a',
+      'legend.line': 'مستقيم يمر من الأصل O',
+      'legend.op': 'نقطة التجربة (1/a)',
+      'pill.env': 'الغلاف 1/β²',
+      'pill.minima': 'الانعدامات ±L/2',
+      'pill.sec': 'القمم الثانوية',
+      'right.teleTitle': 'القياسات المباشرة',
+      'tele.theta': 'الفرق الزاوي θ',
+      'tele.L': 'عرض البقعة المركزية L',
+      'tele.dx': 'نصف العرض Δx = L/2',
+      'tele.invA': 'مقلوب العرض 1/a',
+      'tele.freq': 'التردد ν = c/λ',
+      'tele.thetaDeg': 'الزاوية θ بالدرجات',
+      'tele.spotBar': 'اتساع البقعة المركزية L (0 ← 150 mm)',
+      'right.eqTitle': 'علاقات البكالوريا',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
 
-            <!-- Fente a -->
-            <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                    <span class="text-slate-300">Largeur de la fente (<span class="math-font text-fuchsia-400 text-sm">a</span>)</span>
-                    <span id="val-a" class="font-mono text-fuchsia-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">0.10 mm</span>
-                </div>
-                <input type="range" id="slider-a" min="0.02" max="0.30" step="0.01" value="0.10" data-key="a">
-            </div>
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    sliderLambda: document.getElementById('sliderLambda'),
+    sliderA: document.getElementById('sliderA'),
+    sliderD: document.getElementById('sliderD'),
+    valLambda: document.getElementById('valLambda'),
+    valA: document.getElementById('valA'),
+    valD: document.getElementById('valD'),
+    specMarker: document.getElementById('specMarker'),
+    diffNote: document.getElementById('diffNote'),
+    diffBadge: document.getElementById('diffBadge'),
+    lWidthBadge: document.getElementById('lWidthBadge'),
+    slopeBadge: document.getElementById('slopeBadge'),
+    teleColorBadge: document.getElementById('teleColorBadge'),
+    swatchLaser: document.getElementById('swatchLaser'),
+    swatchCurveI: document.getElementById('swatchCurveI'),
+    chkRays: document.getElementById('chkRays'),
+    chkWaves: document.getElementById('chkWaves'),
+    chkLinearMode: document.getElementById('chkLinearMode'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    benchCanvas: document.getElementById('benchCanvas'),
+    intensityCanvas: document.getElementById('intensityCanvas'),
+    relationCanvas: document.getElementById('relationCanvas'),
+    showI: document.getElementById('showI'),
+    showEnv: document.getElementById('showEnv'),
+    showMinima: document.getElementById('showMinima'),
+    showSecMax: document.getElementById('showSecMax'),
+    teleTheta: document.getElementById('teleTheta'),
+    teleL: document.getElementById('teleL'),
+    teleDx: document.getElementById('teleDx'),
+    teleInvA: document.getElementById('teleInvA'),
+    teleFreq: document.getElementById('teleFreq'),
+    teleThetaDeg: document.getElementById('teleThetaDeg'),
+    tfTheta: document.getElementById('tfTheta'),
+    tfL: document.getElementById('tfL'),
+    tfDx: document.getElementById('tfDx'),
+    segCentral: document.getElementById('segCentral'),
+    teleRatioAL: document.getElementById('teleRatioAL'),
+    teleDomainLbl: document.getElementById('teleDomainLbl'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqTitle1: document.getElementById('eqTitle1'),
+    eqTitle2: document.getElementById('eqTitle2'),
+    eqTitle3: document.getElementById('eqTitle3'),
+    eqMath1: document.getElementById('eqMath1'),
+    eqMath2: document.getElementById('eqMath2'),
+    eqMath3: document.getElementById('eqMath3'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
 
-            <!-- Distance D -->
-            <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                    <span class="text-slate-300">Distance fente-écran (<span class="math-font text-emerald-400 text-sm">D</span>)</span>
-                    <span id="val-d" class="font-mono text-emerald-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">2.0 m</span>
-                </div>
-                <input type="range" id="slider-d" min="0.5" max="4.0" step="0.1" value="2.0" data-key="d">
-            </div>
-        </div>
-
-        <!-- FORMULAS & RESULTS -->
-        <div class="w-1/2 p-6 flex flex-col justify-center bg-slate-900/50">
-            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Relations Mathématiques</h3>
-            
-            <div class="grid grid-cols-2 gap-4">
-                <!-- Theta -->
-                <div class="bg-slate-950 p-4 rounded-lg border border-slate-800">
-                    <span class="text-[10px] font-bold text-slate-500 uppercase">1. Écart angulaire</span>
-                    <div class="font-mono text-center text-xs text-slate-300 my-1 bg-slate-900 py-1.5 rounded">
-                        <span class="math-font text-cyan-400 text-sm">θ</span> = <span class="math-font text-cyan-400 text-sm">λ</span> / <span class="math-font text-fuchsia-400 text-sm">a</span>
-                    </div>
-                    <div class="text-right">
-                        <span id="calc-theta" class="font-mono text-lg font-bold text-cyan-400">0.00</span> <span class="text-xs text-slate-500 font-bold">rad</span>
-                    </div>
-                </div>
-
-                <!-- L -->
-                <div class="bg-slate-950 p-4 rounded-lg border border-slate-800">
-                    <span class="text-[10px] font-bold text-slate-500 uppercase">2. Tache Centrale (L)</span>
-                    <div class="font-mono text-center text-xs text-slate-300 my-1 bg-slate-900 py-1.5 rounded">
-                        <span class="math-font text-fuchsia-400 text-sm">L</span> = 2<span class="math-font text-cyan-400 text-sm">λ</span><span class="math-font text-emerald-400 text-sm">D</span> / <span class="math-font text-fuchsia-400 text-sm">a</span>
-                    </div>
-                    <div class="text-right">
-                        <span id="calc-L" class="font-mono text-xl font-black text-fuchsia-400">0.00</span> <span class="text-xs text-slate-500 font-bold">mm</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // === ETAT DE LA SIMULATION ===
-        const state = {
-            lambda: 632, // nm
-            a: 0.10,     // mm
-            d: 2.0       // m
-        };
-
-        const canvas = document.getElementById('simCanvas');
-        const ctx = canvas.getContext('2d');
-
-        // Éléments UI
-        const vLambda = document.getElementById('val-lambda');
-        const vA = document.getElementById('val-a');
-        const vD = document.getElementById('val-d');
-        const cTheta = document.getElementById('calc-theta');
-        const cL = document.getElementById('calc-L');
-
-        function resizeCanvas() {
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
-            draw();
-        }
-        window.addEventListener('resize', resizeCanvas);
-
-        // Conversion Longueur d'onde -> Couleur RGB
-        function getLaserColor(lambda) {
-            let R, G, B, alpha = 1.0;
-            if (lambda >= 380 && lambda < 440) { R = -(lambda - 440) / (440 - 380); G = 0.0; B = 1.0; } 
-            else if (lambda >= 440 && lambda < 490) { R = 0.0; G = (lambda - 440) / (490 - 440); B = 1.0; } 
-            else if (lambda >= 490 && lambda < 510) { R = 0.0; G = 1.0; B = -(lambda - 510) / (510 - 490); } 
-            else if (lambda >= 510 && lambda < 580) { R = (lambda - 510) / (580 - 510); G = 1.0; B = 0.0; } 
-            else if (lambda >= 580 && lambda < 645) { R = 1.0; G = -(lambda - 645) / (645 - 580); B = 0.0; } 
-            else if (lambda >= 645 && lambda <= 780) { R = 1.0; G = 0.0; B = 0.0; } 
-            else { R = 0; G = 0; B = 0; }
-            
-            if (lambda >= 380 && lambda < 420) alpha = 0.3 + 0.7 * (lambda - 380) / (420 - 380);
-            else if (lambda >= 701 && lambda <= 780) alpha = 0.3 + 0.7 * (780 - lambda) / (780 - 700);
-
-            return {
-                r: Math.round(R * 255), g: Math.round(G * 255), b: Math.round(B * 255),
-                rgba: `rgba(${Math.round(R*255)}, ${Math.round(G*255)}, ${Math.round(B*255)}, ${alpha})`
-            };
-        }
-
-        // Fonction d'intensité de diffraction (Sinc²)
-        function getIntensity(y_meters, D_meters, a_meters, lambda_meters) {
-            if (y_meters === 0) return 1.0;
-            let sinTheta = y_meters / D_meters;
-            let phi = (Math.PI * a_meters * sinTheta) / lambda_meters;
-            let sinc = Math.sin(phi) / phi;
-            return sinc * sinc;
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const w = canvas.width;
-            const h = canvas.height;
-            const cy = h / 2;
-
-            // Unités SI pour calculs
-            let l_m = state.lambda * 1e-9;
-            let a_m = state.a * 1e-3;
-            let d_m = state.d;
-
-            let colorObj = getLaserColor(state.lambda);
-
-            // Calculs physiques
-            let theta = l_m / a_m; // en rad
-            let L_meters = (2 * l_m * d_m) / a_m;
-            let L_mm = L_meters * 1000;
-
-            // Mise à jour interface textuelle
-            cTheta.innerText = theta.toExponential(2);
-            cL.innerText = L_mm.toFixed(2);
-
-            // --- RECOPIE DU SCHEMA DU TABLEAU ---
-            // 1. Source Laser (à gauche)
-            const laserX = 80;
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(laserX - 40, cy - 25, 90, 50);
-            ctx.strokeStyle = '#475569';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(laserX - 40, cy - 25, 90, 50);
-            
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.fillText('Source lumineuse', laserX - 45, cy - 35);
-
-            // 2. Obstacle / Fente 'a' (au milieu)
-            const slitX = w * 0.35;
-            ctx.fillStyle = '#334155';
-            // Mur supérieur et inférieur
-            let gap_px = Math.max(4, state.a * 80); // échelle visuelle
-            ctx.fillRect(slitX - 6, 40, 12, cy - gap_px/2 - 40);
-            ctx.fillRect(slitX - 6, cy + gap_px/2, 12, h - 40 - (cy + gap_px/2));
-
-            // Annotation fente 'a'
-            ctx.fillStyle = '#f0abfc'; // fuchsia
-            ctx.fillText('fente a', slitX - 25, cy - gap_px/2 - 10);
-
-            // 3. Écran (à droite)
-            const screenX = w * 0.75;
-            ctx.fillStyle = '#334155';
-            ctx.fillRect(screenX - 4, 40, 8, h - 80);
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillText('Écran', screenX - 15, h - 20);
-
-            // 4. Rayon Laser incident
-            ctx.beginPath();
-            ctx.moveTo(laserX + 50, cy);
-            ctx.lineTo(slitX - 6, cy);
-            ctx.strokeStyle = colorObj.rgba;
-            ctx.lineWidth = 3;
-            ctx.shadowBlur = 12;
-            ctx.shadowColor = colorObj.rgba;
-            ctx.stroke();
-
-            // 5. Faisceau diffracté conique (entre fente et écran)
-            let halfL_px = (L_mm * 1.5); // Échelle visuelle de la tache sur l'écran
-            ctx.beginPath();
-            ctx.moveTo(slitX + 6, cy);
-            ctx.lineTo(screenX, cy - halfL_px);
-            ctx.lineTo(screenX, cy + halfL_px);
-            ctx.closePath();
-            ctx.fillStyle = colorObj.rgba;
-            ctx.globalAlpha = 0.2;
-            ctx.fill();
-            ctx.globalAlpha = 1.0;
-            ctx.shadowBlur = 0;
-
-            // 6. Ligne de cote D (Distance fente-écran)
-            ctx.beginPath();
-            ctx.moveTo(slitX, h - 60);
-            ctx.lineTo(screenX, h - 60);
-            ctx.strokeStyle = '#34d399'; // vert émeraude
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            // Flèches D
-            ctx.fillStyle = '#34d399';
-            ctx.fillText('Distance D', (slitX + screenX)/2 - 35, h - 70);
-
-            // 7. Dessin de l'Écart Angulaire θ et de la Tache L sur l'écran
-            // Ligne de l'écart angulaire θ (du centre vers le haut de la tache centrale)
-            ctx.beginPath();
-            ctx.moveTo(slitX, cy);
-            ctx.lineTo(screenX, cy - halfL_px);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([4, 4]);
-            ctx.stroke();
-            ctx.setLineDash([]); // reset
-
-            // Arc pour l'angle θ
-            ctx.beginPath();
-            ctx.arc(slitX, cy, 70, -Math.atan(halfL_px / (screenX - slitX)), 0, false);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillText('θ (Écart angulaire)', slitX + 80, cy - 25);
-
-            // Dessin de la figure de diffraction (Taches lumineuses réelles sur l'écran)
-            const spotH = h - 80;
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = colorObj.rgba;
-            
-            // Boucle verticale sur l'écran pour tracer l'intensité lumineuse
-            for (let py = 40; py <= h - 40; py++) {
-                let distFromCenter = py - cy;
-                let y_meters = (distFromCenter / 150) * 0.01; // Échelle de conversion pixels -> mètres
-                let I = getIntensity(y_meters, d_m, a_m, l_m);
-                
-                if (I > 0.01) {
-                    ctx.globalAlpha = Math.min(1.0, I * 1.2);
-                    ctx.fillStyle = colorObj.rgba;
-                    ctx.fillRect(screenX - 15, py, 30, 1);
-                }
-            }
-            ctx.globalAlpha = 1.0;
-            ctx.shadowBlur = 0;
-
-            // Cote L (Largeur de la tache centrale)
-            ctx.beginPath();
-            ctx.moveTo(screenX + 35, cy - halfL_px);
-            ctx.lineTo(screenX + 35, cy + halfL_px);
-            ctx.strokeStyle = '#f0abfc';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            
-            ctx.fillStyle = '#f0abfc';
-            ctx.fillText(`L = ${L_mm.toFixed(1)} mm`, screenX + 45, cy + 5);
-        }
-
-        // Écouteurs d'événements pour les curseurs (Boucle for classique stricte)
-        const sliders = document.querySelectorAll('input[type=range]');
-        for (let i = 0; i < sliders.length; i++) {
-            sliders[i].addEventListener('input', function(e) {
-                let key = e.target.getAttribute('data-key');
-                let val = parseFloat(e.target.value);
-                state[key] = val;
-
-                if (key === 'lambda') vLambda.innerText = val + ' nm';
-                if (key === 'a') vA.innerText = val.toFixed(2) + ' mm';
-                if (key === 'd') vD.innerText = val.toFixed(1) + ' m';
-
-                draw();
-            });
-        }
-
-        // Lancement initial
-        resizeCanvas();
-    </script>
-
-<script id="darrssy-lab-helper">
-function darrssyToggleFS() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function(){});
-  } else {
-    document.exitFullscreen && document.exitFullscreen().catch(function(){});
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
   }
-}
-(function() {
-  var back = document.getElementById('darrssyBackSims');
-  if (!back) return;
-  if (window.self !== window.top) back.style.display = 'none';
-  else if (location.hostname.indexOf('supabase') !== -1) back.href = 'https://darrssy.com/simulations.html';
+
+  function renderMath(el, tex, displayMode = false) {
+    if (!el) return;
+    if (window.katex) {
+      window.katex.render(tex, el, { throwOnError: false, displayMode });
+    } else {
+      el.textContent = tex;
+    }
+  }
+
+  function wavelengthToRGB(nm) {
+    let r = 0, g = 0, b = 0;
+    if (nm >= 380 && nm < 440) {
+      r = -(nm - 440) / 60; b = 1;
+    } else if (nm >= 440 && nm < 490) {
+      g = (nm - 440) / 50; b = 1;
+    } else if (nm >= 490 && nm < 510) {
+      g = 1; b = -(nm - 510) / 20;
+    } else if (nm >= 510 && nm < 580) {
+      r = (nm - 510) / 70; g = 1;
+    } else if (nm >= 580 && nm < 645) {
+      r = 1; g = -(nm - 645) / 65;
+    } else if (nm >= 645 && nm <= 780) {
+      r = 1;
+    }
+    let factor = 1;
+    if (nm >= 380 && nm < 420) factor = 0.35 + 0.65 * (nm - 380) / 40;
+    else if (nm > 700) factor = 0.35 + 0.65 * (780 - nm) / 80;
+    const R = Math.round(255 * Math.pow(r * factor, 0.85));
+    const G = Math.round(255 * Math.pow(g * factor, 0.85));
+    const B = Math.round(255 * Math.pow(b * factor, 0.85));
+    return { r: R, g: G, b: B, css: `rgb(${R},${G},${B})` };
+  }
+
+  function getColorName(nm) {
+    const isAr = state.lang === 'ar';
+    if (nm < 450) return isAr ? 'بنفسجي' : 'Violet';
+    if (nm < 495) return isAr ? 'أزرق' : 'Bleu';
+    if (nm < 520) return isAr ? 'أزرق مخضر' : 'Cyan';
+    if (nm < 565) return isAr ? 'أخضر' : 'Vert';
+    if (nm < 590) return isAr ? 'أصفر' : 'Jaune';
+    if (nm < 625) return isAr ? 'برتقالي' : 'Orange';
+    return isAr ? 'أحمر' : 'Rouge';
+  }
+
+  function getParams() {
+    const lambdaM = state.lambdaNm * 1e-9;
+    const aM = state.aMm * 1e-3;
+    const thetaRad = lambdaM / aM;
+    const thetaMrad = thetaRad * 1e3;
+    const thetaDeg = (thetaRad * 180) / Math.PI;
+    const Lm = (2 * lambdaM * state.Dm) / aM;
+    const Lmm = Lm * 1e3;
+    const dxMm = Lmm * 0.5;
+    const invA_mm = 1 / state.aMm;
+    const freq = C_LIGHT / lambdaM;
+    return { lambdaM, aM, thetaRad, thetaMrad, thetaDeg, Lmm, dxMm, invA_mm, freq };
+  }
+
+  function intensityAtMm(xMm) {
+    const { dxMm } = getParams();
+    if (Math.abs(xMm) < 1e-6) return 1;
+    const beta = (Math.PI * xMm) / dxMm;
+    const s = Math.sin(beta) / beta;
+    return s * s;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    const isAr = lang === 'ar';
+    dom.htmlRoot.lang = lang;
+    dom.htmlRoot.dir = isAr ? 'rtl' : 'ltr';
+    dom.backArrow.className = isAr ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const val = tr(el.dataset.i18n);
+      if (val.includes('\n')) el.innerHTML = val.replace(/\n/g, '<br>');
+      else el.textContent = val;
+    });
+    updateUI();
+  }
+
+  function renderFormulaChips() {
+    renderMath(dom.tfTheta, '\\theta = \\frac{\\lambda}{a}');
+    renderMath(dom.tfL, 'L = \\frac{2\\lambda D}{a}');
+    renderMath(dom.tfDx, '\\Delta x = \\frac{\\lambda D}{a}');
+  }
+
+  function renderEquations() {
+    const isAr = state.lang === 'ar';
+    const { thetaMrad, Lmm } = getParams();
+    const tab = state.eqVar;
+    const badgeMap = { cond: 'a ~ λ', theta: 'θ = λ/a', width: 'L = 2λD/a', intensity: 'I(x)' };
+    dom.eqVarBadge.textContent = badgeMap[tab] || tab;
+
+    if (tab === 'cond') {
+      dom.eqTitle1.textContent = isAr ? 'شرط حدوث ظاهرة الحيود' : 'Condition de diffraction';
+      dom.eqTitle2.textContent = isAr ? 'النسبة a / λ' : 'Ordre de grandeur a / λ';
+      dom.eqTitle3.textContent = isAr ? 'تأثير التردد والوسط' : 'Conservation de ν';
+      renderMath(dom.eqMath1, 'a \\le 100\\,\\lambda \\quad (\\text{fente fine})', true);
+      renderMath(dom.eqMath2, `\\frac{a}{\\lambda} = ${((state.aMm * 1e6) / state.lambdaNm).toFixed(1)}`, true);
+      renderMath(dom.eqMath3, '\\nu = \\frac{c}{\\lambda} = \\text{Cte}', true);
+    } else if (tab === 'theta') {
+      dom.eqTitle1.textContent = isAr ? 'الفرق الزاوي للحيود' : 'Écart angulaire θ';
+      dom.eqTitle2.textContent = isAr ? 'العلاقة الهندسية (θ صغيرة)' : 'Approximation des petits angles';
+      dom.eqTitle3.textContent = isAr ? 'التطبيق العددي' : 'Application numérique';
+      renderMath(dom.eqMath1, '\\theta = \\frac{\\lambda}{a}\\;(\\text{rad})', true);
+      renderMath(dom.eqMath2, '\\tan\\theta \\approx \\theta = \\frac{L}{2D}', true);
+      renderMath(dom.eqMath3, `\\theta = \\frac{${state.lambdaNm}\\times 10^{-9}}{${state.aMm}\\times 10^{-3}} = ${thetaMrad.toFixed(2)}\\text{ mrad}`, true);
+    } else if (tab === 'width') {
+      dom.eqTitle1.textContent = isAr ? 'عرض البقعة المركزية' : 'Largeur de la tache centrale';
+      dom.eqTitle2.textContent = isAr ? 'التناسب مع 1/a و D و λ' : 'Proportionnalité';
+      dom.eqTitle3.textContent = isAr ? 'التطبيق العددي' : 'Application numérique';
+      renderMath(dom.eqMath1, 'L = 2D\\theta = \\frac{2\\lambda D}{a}', true);
+      renderMath(dom.eqMath2, '\\Delta x = \\frac{L}{2} = \\frac{\\lambda D}{a}', true);
+      renderMath(dom.eqMath3, `L = \\frac{2\\times ${state.lambdaNm}\\times 10^{-9}\\times ${state.Dm.toFixed(1)}}{${state.aMm}\\times 10^{-3}} = ${Lmm.toFixed(2)}\\text{ mm}`, true);
+    } else {
+      dom.eqTitle1.textContent = isAr ? 'شدة الإضاءة على الشاشة' : 'Distribution d’intensité';
+      dom.eqTitle2.textContent = isAr ? 'موضع الانعدامات (البقع المظلمة)' : 'Positions des extinctions';
+      dom.eqTitle3.textContent = isAr ? 'شدة القمة الثانوية الأولى' : '1er maximum secondaire';
+      renderMath(dom.eqMath1, 'I(x) = I_0 \\left(\\frac{\\sin\\beta}{\\beta}\\right)^2,\\; \\beta = \\frac{\\pi a x}{\\lambda D}', true);
+      renderMath(dom.eqMath2, 'x_k = k\\frac{\\lambda D}{a}\\; (k \\in \\mathbb{Z}^*)', true);
+      renderMath(dom.eqMath3, 'I_1 \\approx 0.047\\,I_0\\; (4.7\\%)', true);
+    }
+  }
+
+  function renderBenchCanvas(canvas = dom.benchCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 320;
+    ctx.save();
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
+
+    const col = wavelengthToRGB(state.lambdaNm);
+    const { thetaMrad, Lmm } = getParams();
+
+    // Layout: optical axis at cy = 128; magnified diffraction strip at bottom (y=246..300)
+    const cy = 128;
+    const xLaser = 42;
+    const xSlit = 215;
+    const xScreen = 420 + (state.Dm - 0.5) / 3.5 * 225; // maps D=0.5..4.0m cleanly
+
+    // Optical axis
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xLaser, cy); ctx.lineTo(xScreen + 24, cy); ctx.stroke();
+    ctx.restore();
+
+    // Incident laser beam + animated wavefronts
+    const beamH = 18;
+    const beamGrad = ctx.createLinearGradient(xLaser, cy - beamH, xLaser, cy + beamH);
+    beamGrad.addColorStop(0, `rgba(${col.r},${col.g},${col.b}, 0.05)`);
+    beamGrad.addColorStop(0.5, `rgba(${col.r},${col.g},${col.b}, 0.45)`);
+    beamGrad.addColorStop(1, `rgba(${col.r},${col.g},${col.b}, 0.05)`);
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(xLaser + 52, cy - beamH, xSlit - (xLaser + 52), beamH * 2);
+
+    if (state.showWaves) {
+      ctx.strokeStyle = `rgba(${col.r},${col.g},${col.b}, 0.72)`;
+      ctx.lineWidth = 1.5;
+      const step = 16;
+      const offset = (state.phase * step) % step;
+      for (let x = xLaser + 60 + offset; x < xSlit - 4; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, cy - beamH + 2); ctx.lineTo(x, cy + beamH - 2); ctx.stroke();
+      }
+    }
+
+    // Laser emitter box
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(xLaser, cy - 18, 56, 36);
+    ctx.strokeRect(xLaser, cy - 18, 56, 36);
+    ctx.fillStyle = col.css;
+    ctx.fillRect(xLaser + 52, cy - 6, 6, 12);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('LASER', xLaser + 27, cy + 4);
+
+    // Diffracted cone & waves
+    const visualHalfL = Math.min(92, Math.max(12, Lmm * 1.15));
+    const slitGap = Math.max(4, Math.min(20, (state.aMm / 0.30) * 18));
+
+    const coneGrad = ctx.createLinearGradient(xSlit, cy, xScreen, cy);
+    coneGrad.addColorStop(0, `rgba(${col.r},${col.g},${col.b}, 0.42)`);
+    coneGrad.addColorStop(1, `rgba(${col.r},${col.g},${col.b}, 0.14)`);
+    ctx.fillStyle = coneGrad;
+    ctx.beginPath();
+    ctx.moveTo(xSlit, cy - slitGap * 0.5);
+    ctx.lineTo(xScreen, cy - visualHalfL);
+    ctx.lineTo(xScreen, cy + visualHalfL);
+    ctx.lineTo(xSlit, cy + slitGap * 0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    if (state.showWaves) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(xSlit, cy - slitGap * 0.5);
+      ctx.lineTo(xScreen, cy - visualHalfL);
+      ctx.lineTo(xScreen, cy + visualHalfL);
+      ctx.lineTo(xSlit, cy + slitGap * 0.5);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.strokeStyle = `rgba(${col.r},${col.g},${col.b}, 0.48)`;
+      ctx.lineWidth = 1.3;
+      const rStep = 18;
+      const rOff = (state.phase * rStep) % rStep;
+      const maxR = xScreen - xSlit + 30;
+      for (let rad = rOff; rad < maxR; rad += rStep) {
+        ctx.beginPath();
+        ctx.arc(xSlit, cy, rad, -0.7, 0.7);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Slit plate
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(xSlit - 3, 28, 6, cy - slitGap * 0.5 - 28);
+    ctx.fillRect(xSlit - 3, cy + slitGap * 0.5, 6, 212 - (cy + slitGap * 0.5));
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.fillText(`a=${state.aMm.toFixed(2)}mm`, xSlit, 20);
+
+    // Observation screen vertical bar + live fringe glow
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(xScreen, 26, 12, 188);
+    ctx.strokeStyle = '#64748b';
+    ctx.strokeRect(xScreen, 26, 12, 188);
+
+    // Draw vertical diffraction intensity on screen edge
+    for (let dy = -88; dy <= 88; dy++) {
+      const xPhysMm = (dy / visualHalfL) * (Lmm * 0.5);
+      const I = intensityAtMm(xPhysMm);
+      ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${Math.min(1, Math.pow(I, 0.45))})`;
+      ctx.fillRect(xScreen + 1, cy + dy, 10, 1.5);
+    }
+
+    // Angular deviation theta rays + D bracket
+    if (state.showRays) {
+      ctx.strokeStyle = '#e8a33d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(xSlit, cy); ctx.lineTo(xScreen, cy - visualHalfL);
+      ctx.moveTo(xSlit, cy); ctx.lineTo(xScreen, cy + visualHalfL);
+      ctx.stroke();
+
+      // Arc for theta
+      const arcR = 62;
+      const ang = Math.atan2(visualHalfL, xScreen - xSlit);
+      ctx.beginPath();
+      ctx.arc(xSlit, cy, arcR, -ang, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`θ=${thetaMrad.toFixed(1)} mrad`, xSlit + arcR + 6, cy - 10);
+
+      // L bracket on screen
+      const bx = xScreen + 24;
+      ctx.strokeStyle = '#52d1c0';
+      ctx.beginPath();
+      ctx.moveTo(bx, cy - visualHalfL); ctx.lineTo(bx, cy + visualHalfL);
+      ctx.moveTo(bx - 4, cy - visualHalfL); ctx.lineTo(bx + 4, cy - visualHalfL);
+      ctx.moveTo(bx - 4, cy + visualHalfL); ctx.lineTo(bx + 4, cy + visualHalfL);
+      ctx.stroke();
+      ctx.fillStyle = '#52d1c0';
+      ctx.fillText(`L=${Lmm.toFixed(1)}mm`, bx + 7, cy + 4);
+
+      // Distance D bracket
+      const dyB = 224;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(xSlit, dyB); ctx.lineTo(xScreen, dyB);
+      ctx.moveTo(xSlit, dyB - 4); ctx.lineTo(xSlit, dyB + 4);
+      ctx.moveTo(xScreen, dyB - 4); ctx.lineTo(xScreen, dyB + 4);
+      ctx.stroke();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'center';
+      ctx.fillText(`D = ${state.Dm.toFixed(2)} m`, (xSlit + xScreen) * 0.5, dyB - 6);
+    }
+
+    // Bottom horizontal magnified diffraction pattern strip (true screen view!)
+    const stripX = 42, stripY = 250, stripW = W - 84, stripH = 44;
+    ctx.fillStyle = '#050912';
+    ctx.fillRect(stripX, stripY, stripW, stripH);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(stripX, stripY, stripW, stripH);
+
+    const spanMm = 90; // -45mm to +45mm
+    for (let px = 0; px < stripW; px += 2) {
+      const xMm = ((px / stripW) - 0.5) * spanMm;
+      const I = intensityAtMm(xMm);
+      const bright = Math.pow(I, 0.42);
+      ctx.fillStyle = `rgba(${col.r},${col.g},${col.b},${bright})`;
+      ctx.fillRect(stripX + px, stripY + 4, 2.5, stripH - 8);
+    }
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.lang === 'ar' ? 'صورة بقعة الحيود على الشاشة (±45 mm)' : 'Aspect réel sur l’écran (±45 mm)', W * 0.5, stripY - 6);
+
+    ctx.restore();
+  }
+
+  function renderIntensityCanvas(canvas = dom.intensityCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 285;
+    ctx.save();
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 52, padR = 20, padT = 22, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const spanMm = 90; // -45 to +45 mm
+    const col = wavelengthToRGB(state.lambdaNm);
+    const { dxMm } = getParams();
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    }
+    for (let i = 0; i <= 6; i++) {
+      const x = padL + (plotW * i) / 6;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    const toX = xMm => padL + ((xMm + spanMm * 0.5) / spanMm) * plotW;
+    const toY = I => padT + plotH - I * (plotH * 0.9);
+
+    // Extinction vertical lines ±L/2
+    if (dom.showMinima.checked) {
+      [-dxMm, dxMm].forEach(xm => {
+        if (Math.abs(xm) <= spanMm * 0.5) {
+          const px = toX(xm);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#3dd9c5';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+
+    // Envelope 1/beta^2
+    if (dom.showEnv.checked) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#e8a33d';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 360; i++) {
+        const xMm = ((i / 360) - 0.5) * spanMm;
+        const beta = (Math.PI * xMm) / dxMm;
+        if (Math.abs(beta) < 0.7) { started = false; continue; }
+        const env = Math.min(1.05, 1 / (beta * beta));
+        const px = toX(xMm);
+        const py = toY(env);
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Intensity curve I(x)
+    if (dom.showI.checked) {
+      ctx.save();
+      ctx.strokeStyle = col.css;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 400; i++) {
+        const xMm = ((i / 400) - 0.5) * spanMm;
+        const px = toX(xMm);
+        const py = toY(intensityAtMm(xMm));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(${col.r},${col.g},${col.b}, 0.16)`;
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Secondary maxima markers
+    if (dom.showSecMax.checked) {
+      [1.43, -1.43, 2.46, -2.46].forEach(k => {
+        const xm = k * dxMm;
+        if (Math.abs(xm) <= spanMm * 0.5) {
+          ctx.fillStyle = '#a78bfa';
+          ctx.beginPath(); ctx.arc(toX(xm), toY(intensityAtMm(xm)), 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('I₀', 18, toY(1) + 4);
+    ctx.fillText('0', 22, toY(0));
+    ctx.textAlign = 'center';
+    ctx.fillText(state.lang === 'ar' ? 'الموضع على الشاشة x (mm)' : 'Position sur l’écran x (mm)', padL + plotW * 0.5, H - 10);
+    ctx.restore();
+  }
+
+  function renderRelationCanvas(canvas = dom.relationCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 215;
+    ctx.save();
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 56, padR = 24, padT = 18, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const { lambdaM, invA_mm, thetaMrad, Lmm } = getParams();
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    // x-axis: 1/a from 0 to 55 mm^-1
+    const maxInvA = 55;
+    const maxY = state.linearLMode ? 180 : 42; // mm or mrad
+    const toX = inv => padL + (inv / maxInvA) * plotW;
+    const toY = val => padT + plotH - (val / maxY) * plotH;
+
+    // Linear theoretical curve from 0 to 50 mm^-1
+    ctx.strokeStyle = '#3dd9c5';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0));
+    const endInv = 50; // mm^-1 = 50000 m^-1
+    const endVal = state.linearLMode
+      ? (2 * lambdaM * state.Dm * (endInv * 1e3)) * 1e3
+      : (lambdaM * (endInv * 1e3)) * 1e3;
+    ctx.lineTo(toX(endInv), Math.max(padT, toY(endVal)));
+    ctx.stroke();
+
+    // Current operating point
+    const curVal = state.linearLMode ? Lmm : thetaMrad;
+    const cx = toX(invA_mm);
+    const cy = Math.max(padT + 4, Math.min(padT + plotH - 4, toY(curVal)));
+
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(232, 163, 61, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(cx, padT + plotH); ctx.lineTo(cx, cy); ctx.lineTo(padL, cy);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#e8a33d';
+    ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fffdf7';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`(${invA_mm.toFixed(1)} mm⁻¹, ${curVal.toFixed(1)} ${state.linearLMode ? 'mm' : 'mrad'})`, Math.min(W - 180, cx + 10), Math.max(padT + 14, cy - 8));
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'center';
+    ctx.fillText('1 / a (mm⁻¹)', padL + plotW * 0.5, H - 8);
+    ctx.textAlign = 'left';
+    ctx.fillText(state.linearLMode ? 'L(mm)' : 'θ(mrad)', 8, padT + 14);
+    ctx.restore();
+  }
+
+  function renderZoom() {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const map = {
+      bench: [dom.benchCanvas, 'center.benchTitle', renderBenchCanvas],
+      intensity: [dom.intensityCanvas, 'center.intensityTitle', renderIntensityCanvas],
+      relation: [dom.relationCanvas, state.linearLMode ? 'center.relationTitleL' : 'center.relationTitle', renderRelationCanvas]
+    };
+    const [src, titleKey, fn] = map[state.zoomTarget];
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    dom.zoomTitle.textContent = tr(titleKey);
+    fn(dom.zoomCanvas, scale);
+  }
+
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function updatePlayButtonUI() {
+    dom.playIcon.className = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.zoomPlayIcon.className = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playLabel.textContent = tr(state.playing ? 'ctrl.pause' : 'ctrl.play');
+  }
+
+  function updateUI() {
+    const { thetaMrad, thetaDeg, Lmm, dxMm, invA_mm, freq } = getParams();
+    const col = wavelengthToRGB(state.lambdaNm);
+    const colName = getColorName(state.lambdaNm);
+
+    dom.valLambda.textContent = `${state.lambdaNm} nm`;
+    dom.valA.textContent = `${state.aMm.toFixed(2)} mm`;
+    dom.valD.textContent = `${state.Dm.toFixed(2)} m`;
+    dom.specMarker.style.left = `${((state.lambdaNm - 400) / 350) * 100}%`;
+
+    dom.swatchLaser.style.background = col.css;
+    dom.swatchCurveI.style.background = col.css;
+    dom.segCentral.style.background = col.css;
+    dom.segCentral.style.width = `${Math.min(100, (Lmm / 150) * 100)}%`;
+
+    dom.diffBadge.textContent = `a = ${state.aMm.toFixed(2)} mm`;
+    dom.lWidthBadge.textContent = `L = ${Lmm.toFixed(1)} mm`;
+    dom.slopeBadge.textContent = state.linearLMode ? 'Pente k = 2λD' : 'Pente k = λ';
+    dom.teleColorBadge.textContent = colName;
+
+    dom.teleTheta.textContent = `${thetaMrad.toFixed(2)} mrad`;
+    dom.teleL.textContent = `${Lmm.toFixed(2)} mm`;
+    dom.teleDx.textContent = `${dxMm.toFixed(2)} mm`;
+    dom.teleInvA.textContent = `${invA_mm.toFixed(1)} mm⁻¹`;
+    dom.teleFreq.textContent = `${(freq / 1e14).toFixed(2)}×10¹⁴ Hz`;
+    dom.teleThetaDeg.textContent = `${thetaDeg.toFixed(3)}°`;
+    dom.teleRatioAL.textContent = `L / D = ${(Lmm / state.Dm).toFixed(1)} mm/m`;
+
+    const net = state.aMm <= 0.15;
+    dom.diffNote.textContent = state.lang === 'ar'
+      ? `λ = ${state.lambdaNm} nm · a = ${state.aMm.toFixed(2)} mm → ${net ? 'حيود واضح جداً' : 'حيود ضعيف'}`
+      : `λ = ${state.lambdaNm} nm · a = ${state.aMm.toFixed(2)} mm → ${net ? 'Diffraction nette' : 'Diffraction faible'}`;
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      const match = (btn.dataset.preset === 'red' && state.lambdaNm === 632)
+        || (btn.dataset.preset === 'green' && state.lambdaNm === 532)
+        || (btn.dataset.preset === 'blue' && state.lambdaNm === 450);
+      btn.classList.toggle('active', match);
+    });
+
+    renderFormulaChips();
+    renderEquations();
+    renderBenchCanvas();
+    renderIntensityCanvas();
+    renderRelationCanvas();
+    renderZoom();
+  }
+
+  function applyPreset(presetKey) {
+    state.preset = presetKey;
+    state.lambdaNm = presetKey === 'red' ? 632 : (presetKey === 'green' ? 532 : 450);
+    dom.sliderLambda.value = state.lambdaNm;
+    updateUI();
+  }
+
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+
+    if (state.playing && state.showWaves) {
+      state.phase += dtReal * 2.2;
+      renderBenchCanvas();
+      renderZoom();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+    document.querySelectorAll('.eq-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.eq-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.eqVar = btn.dataset.var;
+        renderEquations();
+      });
+    });
+
+    dom.sliderLambda.addEventListener('input', e => { state.lambdaNm = parseInt(e.target.value, 10); updateUI(); });
+    dom.sliderA.addEventListener('input', e => { state.aMm = parseFloat(e.target.value); updateUI(); });
+    dom.sliderD.addEventListener('input', e => { state.Dm = parseFloat(e.target.value); updateUI(); });
+
+    dom.chkRays.addEventListener('change', e => { state.showRays = e.target.checked; renderBenchCanvas(); renderZoom(); });
+    dom.chkWaves.addEventListener('change', e => { state.showWaves = e.target.checked; renderBenchCanvas(); renderZoom(); });
+    dom.chkLinearMode.addEventListener('change', e => { state.linearLMode = e.target.checked; updateUI(); });
+
+    [dom.showI, dom.showEnv, dom.showMinima, dom.showSecMax].forEach(el => {
+      el.addEventListener('change', () => { renderIntensityCanvas(); renderZoom(); });
+    });
+
+    dom.btnPlayPause.addEventListener('click', () => {
+      state.playing = !state.playing;
+      updatePlayButtonUI();
+    });
+    dom.btnReset.addEventListener('click', () => {
+      state.lambdaNm = 632; state.aMm = 0.08; state.Dm = 2.0;
+      dom.sliderLambda.value = 632; dom.sliderA.value = 0.08; dom.sliderD.value = 2.0;
+      state.playing = true;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(wrap => {
+      wrap.addEventListener('click', () => openZoom(wrap.dataset.zoom));
+    });
+    document.querySelectorAll('.zoom-trigger').forEach(btn => {
+      btn.addEventListener('click', e => { e.stopPropagation(); openZoom(btn.dataset.zoom); });
+    });
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
 })();
 </script>
 <script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
