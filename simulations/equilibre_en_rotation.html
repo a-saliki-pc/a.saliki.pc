@@ -1,439 +1,1401 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Théorème des Moments - Tronc Commun</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            background-color: #f8fafc; /* Fond très clair pour projection */
-            color: #0f172a;
-            font-family: 'Inter', system-ui, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Équilibre en Rotation — Théorème des Moments | DARRSSY</title>
+<meta name="description" content="Simulation interactive du théorème des moments : barre articulée autour d'un axe Δ, forces F1, F2, F3, bras de levier, moments algébriques et dynamique de rotation.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-        .glass-panel {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-            border-radius: 12px;
-        }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
 
-        #canvas-wrapper {
-            position: relative;
-            background-color: #ffffff;
-            background-image: 
-                linear-gradient(#f1f5f9 2px, transparent 2px),
-                linear-gradient(90deg, #f1f5f9 2px, transparent 2px);
-            background-size: 50px 50px;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
-            overflow: hidden;
-        }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 10% 25%, rgba(124, 111, 186, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 75%, rgba(42, 157, 143, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
 
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #241f44 100%);
+  color: #fffdf7; border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(124, 111, 186, 0.2); border: 2px solid #a78bfa; color: #c4b5fd;
+  display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.24rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p { font-size: 0.78rem; color: #a7f3d0; font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600; }
 
-        /* Personnalisation des sliders */
-        input[type=range] {
-            -webkit-appearance: none; width: 100%; background: transparent;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; height: 18px; width: 18px;
-            border-radius: 50%; cursor: pointer;
-            margin-top: -7px; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%; height: 5px; cursor: pointer;
-            background: #cbd5e1; border-radius: 3px;
-        }
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.regime-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 3px; gap: 4px; flex-wrap: wrap;
+}
+.regime-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.regime-btn.active[data-preset="equil"] { background: var(--teal); color: #ffffff; }
+.regime-btn.active[data-preset="ccw"] { background: var(--accent); color: var(--ink); }
+.regime-btn.active[data-preset="cw"] { background: var(--danger); color: #ffffff; }
 
-        /* Couleurs spécifiques par slider */
-        #f1_val::-webkit-slider-thumb { background: #ef4444; } /* Rouge F1 */
-        #d1_val::-webkit-slider-thumb { background: #f87171; } /* Rouge clair d1 */
-        
-        #f2_val::-webkit-slider-thumb { background: #3b82f6; } /* Bleu F2 */
-        #d2_val::-webkit-slider-thumb { background: #60a5fa; } /* Bleu clair d2 */
+.lang-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  border: none; background: transparent; color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 800;
+  padding: 8px 14px; cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink); }
+.back-link {
+  display: inline-flex; align-items: center; gap: 7px; color: #fffdf7;
+  text-decoration: none; font-size: 0.84rem; font-weight: 600; padding: 8px 13px;
+  border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06); transition: var(--transition);
+}
+.back-link:hover { background: #fffdf7; color: var(--ink); }
 
-        .math-symbol {
-            font-family: 'Times New Roman', serif;
-            font-style: italic;
-            font-weight: bold;
-        }
-    </style>
+.workspace {
+  max-width: 1520px; width: 100%; margin: 0 auto; padding: 22px;
+  display: grid; grid-template-columns: 325px minmax(0, 1.35fr) 395px;
+  gap: 20px; align-items: start; flex: 1;
+}
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
+
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+  border-bottom: 2px dashed var(--border);
+}
+.panel-title h2 { font-size: 1.05rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.panel-title h2 i { color: var(--violet); }
+.panel-badge {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.7rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  background: rgba(232, 163, 61, 0.18); border: 1px solid var(--accent-dark); color: var(--ink);
+}
+.panel-badge.is-equil { background: rgba(42, 157, 143, 0.18); border-color: var(--teal); color: #145b53; }
+.panel-badge.is-rot { background: rgba(192, 72, 63, 0.18); border-color: var(--danger); color: #8c261f; }
+
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.78rem; font-weight: 700; color: var(--ink); margin-bottom: 4px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(42, 157, 143, 0.35); padding: 1px 6px; border-radius: 5px;
+  direction: ltr; unicode-bidi: isolate;
+}
+
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.case-btn {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 7px 4px; border-radius: var(--radius-sm); font-size: 0.73rem; font-weight: 700;
+  cursor: pointer; transition: var(--transition); text-align: center; line-height: 1.25;
+}
+.case-btn:hover { border-color: var(--ink); background: #ffffff; }
+.case-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+
+.regime-note {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.74rem;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--violet); padding: 7px 10px;
+  border-radius: var(--radius-sm); color: var(--ink); margin-bottom: 10px;
+}
+[dir="rtl"] .regime-note { border-left: 1.5px solid var(--border); border-right: 4px solid var(--violet); }
+
+.force-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm);
+  padding: 7px 9px; margin-bottom: 8px;
+}
+.force-box.f2 { border-left-color: var(--accent); }
+.force-box.f3 { border-left-color: var(--violet); }
+[dir="rtl"] .force-box { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+[dir="rtl"] .force-box.f2 { border-right-color: var(--accent); }
+[dir="rtl"] .force-box.f3 { border-right-color: var(--violet); }
+
+.two-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.slider-group { margin-bottom: 5px; }
+.slider-group:last-child { margin-bottom: 0; }
+.slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+  border-radius: 4px; background: #e4decb; outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 15px; height: 15px;
+  border-radius: 50%; background: #ffffff; border: 3px solid var(--ink);
+  box-shadow: 0 2px 5px rgba(22, 33, 62, 0.25); cursor: pointer;
+}
+.slider-input::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 50%; background: #ffffff;
+  border: 3px solid var(--ink); cursor: pointer;
+}
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 11px; margin-top: 6px; margin-bottom: 10px;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--gray); margin-top: 4px;
+}
+
+.auto-btn {
+  width: 100%; border: 2px solid var(--teal); background: rgba(42, 157, 143, 0.12);
+  color: #145b53; border-radius: var(--radius-sm); padding: 7px 10px;
+  font-size: 0.78rem; font-weight: 800; cursor: pointer; margin-bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition);
+}
+.auto-btn:hover { background: var(--teal); color: #ffffff; }
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 9px 12px;
+  font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--ink); color: #ffffff; }
+.ctrl-btn.primary:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-2px); }
+.ctrl-btn.secondary { background: #ffffff; color: var(--ink); }
+.ctrl-btn.secondary:hover { background: var(--cream); transform: translateY(-2px); }
+
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999; background: rgba(11, 18, 36, 0.82);
+  backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh; background: #0d1626;
+  border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28); color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7; padding: 6px 12px; border-radius: 7px; font-size: 0.78rem;
+  font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body { padding: 14px; background: #0b1422; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.78rem; color: var(--gray);
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed var(--accent); height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--cream);
+  border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 11px;
+  font-size: 0.78rem; font-weight: 700; color: var(--ink);
+  cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 11px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.98rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px; background: #ffffff;
+  border: 1px solid var(--border); border-radius: 6px; font-size: 0.76rem;
+  color: var(--ink); direction: ltr;
+}
+
+.energy-panel {
+  margin-top: 12px; background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.energy-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px; }
+.energy-stacked { height: 10px; background: #e2dcc9; border-radius: 5px; overflow: hidden; display: flex; }
+.seg-pos { background: var(--teal); transition: width 0.12s linear; }
+.seg-neg { background: var(--danger); transition: width 0.12s linear; }
+.energy-legend {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--gray);
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); }
+.eq-tab.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--violet); }
+
+.eq-card {
+  background: #fbf8ef; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.eq-block {
+  background: #ffffff; border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm); padding: 9px 11px;
+}
+[dir="rtl"] .eq-block { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+.eq-block.gold { border-left-color: var(--accent); }
+[dir="rtl"] .eq-block.gold { border-left-color: var(--border); border-right-color: var(--accent); }
+.eq-block.violet { border-left-color: var(--violet); }
+[dir="rtl"] .eq-block.violet { border-left-color: var(--border); border-right-color: var(--violet); }
+.eq-block-title {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--gray); margin-bottom: 5px;
+}
+[dir="rtl"] .eq-block-title { letter-spacing: 0; }
+.eq-math { overflow-x: auto; padding: 2px 0; direction: ltr; text-align: center; font-size: 0.92rem; }
+
+@media (max-width: 1240px) {
+  .workspace { grid-template-columns: 300px minmax(0, 1fr); }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-column: auto; grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
+</style>
 </head>
-<body class="flex flex-col h-screen p-4 md:p-6 gap-4">
+<body>
 
-    <!-- En-tête -->
-    <header class="flex justify-between items-end pb-3 border-b-2 border-slate-200 shrink-0">
-        <div>
-            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Équilibre d'un corps en rotation</h1>
-            <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mt-1">Théorème des moments • Axe Fixe (Δ)</p>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-sync"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Équilibre en Rotation — Théorème des Moments</h1>
+      <p data-i18n="header.sub">Tronc Commun · Axe fixe Δ &amp; Bras de levier · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="regime-switcher" role="group" aria-label="Rotation Presets">
+      <button type="button" class="regime-btn active" data-preset="equil">
+        <i class="fas fa-balance-scale"></i> <span data-i18n="preset.equilShort">ΣM = 0</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="ccw">
+        <i class="fas fa-undo"></i> <span data-i18n="preset.ccwShort">Sens + (CCW)</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="cw">
+        <i class="fas fa-redo"></i> <span data-i18n="preset.cwShort">Sens − (CW)</span>
+      </button>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Forces &amp; Bras de levier</span></h2>
+        <span class="panel-badge" data-i18n="left.badge">Moments</span>
+      </div>
+
+      <div class="field-label"><span data-i18n="left.cases">Régimes de rotation</span></div>
+      <div class="case-grid" id="caseGrid">
+        <button type="button" class="case-btn active" data-preset="equil" data-i18n="case.equil">Équilibre<br>ΣM = 0</button>
+        <button type="button" class="case-btn" data-preset="ccw" data-i18n="case.ccw">Rotation +<br>ΣM &gt; 0</button>
+        <button type="button" class="case-btn" data-preset="cw" data-i18n="case.cw">Rotation −<br>ΣM &lt; 0</button>
+      </div>
+
+      <div class="regime-note" id="regimeNote">ΣMΔ = 0.0 N·m → Équilibre en rotation</div>
+
+      <div class="force-box">
+        <div class="slider-group">
+          <div class="field-label"><span>F₁ (N)</span><span class="field-val" id="valF1">30 N</span></div>
+          <input type="range" class="slider-input" id="sliderF1" min="0" max="60" step="1" value="30">
         </div>
-    </header>
-
-    <!-- Zone principale -->
-    <main class="flex flex-col xl:flex-row flex-1 gap-4 min-h-0">
-        
-        <!-- Espace Simulation (Canvas) au centre/gauche -->
-        <div id="canvas-wrapper" class="flex-1 w-full relative min-h-[300px]">
-            <canvas id="simCanvas"></canvas>
-            
-            <!-- Légende -->
-            <div class="absolute bottom-4 left-4 bg-white/90 border border-slate-200 p-3 rounded shadow-sm text-sm font-semibold text-slate-700 backdrop-blur-sm">
-                <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 bg-red-500 rounded-full"></span> Force F₁ (gauche)</div>
-                <div class="flex items-center gap-2 mb-1"><span class="w-3 h-3 bg-blue-500 rounded-full"></span> Force F₂ (droite)</div>
-                <div class="flex items-center gap-2 mt-2 pt-2 border-t border-slate-200 text-xs text-slate-500">
-                    Sens Trigonométrique (+) : Anti-horaire
-                </div>
-            </div>
+        <div class="two-sliders">
+          <div class="slider-group">
+            <div class="field-label"><span>x₁ (m)</span><span class="field-val" id="valX1">-1.5 m</span></div>
+            <input type="range" class="slider-input" id="sliderX1" min="-2.0" max="2.0" step="0.1" value="-1.5">
+          </div>
+          <div class="slider-group">
+            <div class="field-label"><span>α₁ (°)</span><span class="field-val" id="valA1">-90°</span></div>
+            <input type="range" class="slider-input" id="sliderA1" min="-180" max="180" step="5" value="-90">
+          </div>
         </div>
+      </div>
 
-        <!-- Panneau Droite : Contrôles & Calculs -->
-        <div class="glass-panel p-5 w-full xl:w-[450px] flex flex-col shrink-0 overflow-y-auto">
-            
-            <!-- Contrôles des forces -->
-            <h2 class="text-base font-bold mb-4 text-slate-800 border-b-2 border-slate-100 pb-2">Paramètres du système</h2>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4 mb-6">
-                
-                <!-- Bloc Gauche (F1) -->
-                <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
-                    <h3 class="font-bold text-red-800 mb-3 flex items-center justify-between">
-                        <span>Côté Gauche (Sens +)</span>
-                        <span class="math-symbol">F₁</span>
-                    </h3>
-                    <div class="mb-4">
-                        <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                            <span>Intensité F₁</span>
-                            <span id="disp_f1" class="font-mono text-red-700 font-bold">20 N</span>
-                        </label>
-                        <input type="range" id="f1_val" class="ctrl-slider" min="0" max="50" step="1" value="20">
-                    </div>
-                    <div>
-                        <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                            <span>Distance d₁</span>
-                            <span id="disp_d1" class="font-mono text-red-700 font-bold">2.0 m</span>
-                        </label>
-                        <input type="range" id="d1_val" class="ctrl-slider" min="0.1" max="5.0" step="0.1" value="2.0">
-                    </div>
-                </div>
-
-                <!-- Bloc Droit (F2) -->
-                <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                    <h3 class="font-bold text-blue-800 mb-3 flex items-center justify-between">
-                        <span>Côté Droit (Sens -)</span>
-                        <span class="math-symbol">F₂</span>
-                    </h3>
-                    <div class="mb-4">
-                        <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                            <span>Intensité F₂</span>
-                            <span id="disp_f2" class="font-mono text-blue-700 font-bold">10 N</span>
-                        </label>
-                        <input type="range" id="f2_val" class="ctrl-slider" min="0" max="50" step="1" value="10">
-                    </div>
-                    <div>
-                        <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                            <span>Distance d₂</span>
-                            <span id="disp_d2" class="font-mono text-blue-700 font-bold">4.0 m</span>
-                        </label>
-                        <input type="range" id="d2_val" class="ctrl-slider" min="0.1" max="5.0" step="0.1" value="4.0">
-                    </div>
-                </div>
-            </div>
-
-            <button id="btnEquilibre" class="w-full mb-6 py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-bold transition-colors shadow-md flex justify-center items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                Forcer l'équilibre automatique (Calcul F₂)
-            </button>
-
-            <!-- Calculs en temps réel -->
-            <h2 class="text-base font-bold mb-3 text-slate-800 border-b-2 border-slate-100 pb-2">Bilan des Moments</h2>
-            
-            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm flex flex-col gap-3">
-                <div class="text-slate-500 font-semibold mb-1">Formule : <span class="math-symbol text-slate-700">M<sub>Δ</sub>(F) = ± F × d</span></div>
-                
-                <div class="flex justify-between items-center bg-white p-2 border border-slate-100 rounded">
-                    <span class="font-semibold text-slate-700"><span class="math-symbol">M<sub>Δ</sub>(F₁)</span> = + F₁ × d₁</span>
-                    <span id="calc_m1" class="font-mono font-bold text-red-600">+ 40.0 N.m</span>
-                </div>
-                
-                <div class="flex justify-between items-center bg-white p-2 border border-slate-100 rounded">
-                    <span class="font-semibold text-slate-700"><span class="math-symbol">M<sub>Δ</sub>(F₂)</span> = - F₂ × d₂</span>
-                    <span id="calc_m2" class="font-mono font-bold text-blue-600">- 40.0 N.m</span>
-                </div>
-                
-                <div class="h-px w-full bg-slate-300 my-1"></div>
-                
-                <div class="flex justify-between items-center">
-                    <span class="font-bold text-slate-800 text-base">Σ <span class="math-symbol">M<sub>Δ</sub></span> = </span>
-                    <span id="calc_sum" class="font-mono font-extrabold text-lg text-slate-800">0.0 N.m</span>
-                </div>
-            </div>
-
-            <!-- Conclusion dynamique -->
-            <div id="conclusionBox" class="mt-4 p-4 rounded-lg border-2 font-bold text-center text-lg transition-colors">
-                ÉQUILIBRE VÉRIFIÉ (ΣM = 0)
-            </div>
-
+      <div class="force-box f2">
+        <div class="slider-group">
+          <div class="field-label"><span>F₂ (N)</span><span class="field-val" id="valF2">45 N</span></div>
+          <input type="range" class="slider-input" id="sliderF2" min="0" max="60" step="1" value="45">
         </div>
-    </main>
+        <div class="two-sliders">
+          <div class="slider-group">
+            <div class="field-label"><span>x₂ (m)</span><span class="field-val" id="valX2">+1.0 m</span></div>
+            <input type="range" class="slider-input" id="sliderX2" min="-2.0" max="2.0" step="0.1" value="1.0">
+          </div>
+          <div class="slider-group">
+            <div class="field-label"><span>α₂ (°)</span><span class="field-val" id="valA2">-90°</span></div>
+            <input type="range" class="slider-input" id="sliderA2" min="-180" max="180" step="5" value="-90">
+          </div>
+        </div>
+      </div>
 
-    <script>
-        const canvas = document.getElementById('simCanvas');
-        const ctx = canvas.getContext('2d');
-        const wrapper = document.getElementById('canvas-wrapper');
+      <div class="force-box f3">
+        <div class="slider-group">
+          <div class="field-label"><span>F₃ (N)</span><span class="field-val" id="valF3">0 N</span></div>
+          <input type="range" class="slider-input" id="sliderF3" min="0" max="60" step="1" value="0">
+        </div>
+        <div class="two-sliders">
+          <div class="slider-group">
+            <div class="field-label"><span>x₃ (m)</span><span class="field-val" id="valX3">+1.5 m</span></div>
+            <input type="range" class="slider-input" id="sliderX3" min="-2.0" max="2.0" step="0.1" value="1.5">
+          </div>
+          <div class="slider-group">
+            <div class="field-label"><span>α₃ (°)</span><span class="field-val" id="valA3">+90°</span></div>
+            <input type="range" class="slider-input" id="sliderA3" min="-180" max="180" step="5" value="90">
+          </div>
+        </div>
+      </div>
 
-        // Éléments du DOM (Inputs)
-        const inF1 = document.getElementById('f1_val');
-        const inD1 = document.getElementById('d1_val');
-        const inF2 = document.getElementById('f2_val');
-        const inD2 = document.getElementById('d2_val');
-        
-        // Éléments du DOM (Affichages)
-        const dispF1 = document.getElementById('disp_f1');
-        const dispD1 = document.getElementById('disp_d1');
-        const dispF2 = document.getElementById('disp_f2');
-        const dispD2 = document.getElementById('disp_d2');
-        
-        const calcM1 = document.getElementById('calc_m1');
-        const calcM2 = document.getElementById('calc_m2');
-        const calcSum = document.getElementById('calc_sum');
-        const concBox = document.getElementById('conclusionBox');
-        
-        const btnEq = document.getElementById('btnEquilibre');
+      <button type="button" class="auto-btn" id="btnAutoEquil">
+        <i class="fas fa-magic"></i> <span data-i18n="left.autoEq">Auto-équilibrer F₂</span>
+      </button>
 
-        // État du système
-        let state = {
-            f1: 20, d1: 2.0,
-            f2: 10, d2: 4.0,
-            m1: 0, m2: 0, sumM: 0,
-            currentAngle: 0, // Angle actuel pour l'animation (radians)
-            targetAngle: 0   // Angle cible basé sur la somme des moments
-        };
+      <div class="time-scrub-box">
+        <div class="field-label" style="margin-bottom:4px;">
+          <span data-i18n="left.time">Temps manuel t (0 → 4 s)</span>
+          <span class="field-val" id="valTime">0.00 s</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderTime" min="0" max="400" step="1" value="0">
+        <div class="time-ticks"><span>0</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span></div>
+      </div>
 
-        // Constantes de dessin
-        const pixelsPerMeter = 60; // 1m = 60px sur le canvas
-        const pixelsPerNewton = 3; // 1N = 3px de longueur de flèche
-        const barThickness = 16;
-        const maxAngle = 0.45; // Rotation max en radians (~25 degrés)
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+          <i class="fas fa-pause" id="playIcon"></i>
+          <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn secondary" id="btnReset">
+          <i class="fas fa-redo"></i>
+          <span data-i18n="ctrl.reset">Réinitialiser</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
-        function resizeCanvas() {
-            canvas.width = wrapper.clientWidth;
-            canvas.height = wrapper.clientHeight;
-        }
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-cogs"></i> <span data-i18n="center.barTitle">Barre articulée autour de Δ &amp; Bras de levier</span></h2>
+        <span class="panel-badge is-equil" id="rotBadge">Équilibre</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="bar">
+        <button type="button" class="zoom-trigger" data-zoom="bar"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="barCanvas" width="720" height="305"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> F⃗₁ (h₁)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> F⃗₂ (h₂)</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> F⃗₃ (h₃)</span>
+          <span class="legend-item"><span class="swatch dashed"></span> <span data-i18n="legend.lever">Droite d'action &amp; bras hᵢ</span></span>
+        </div>
+      </div>
+    </div>
 
-        window.addEventListener('resize', resizeCanvas);
-        setTimeout(resizeCanvas, 50);
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-wave-square"></i> <span data-i18n="center.graphTitle">Dynamique angulaire : θ(t), ω(t)</span></h2>
+        <span class="panel-badge">0 → 4.0 s</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showTheta" checked><span class="swatch" style="background:#3dd9c5;"></span> θ(t) (°)</label>
+        <label class="curve-pill"><input type="checkbox" id="showOmega" checked><span class="swatch" style="background:#a78bfa;"></span> ω(t) (rad/s)</label>
+        <label class="curve-pill"><input type="checkbox" id="showNetM" checked><span class="swatch" style="background:#e8a33d;"></span> ΣMΔ (N·m)</label>
+      </div>
+      <div class="canvas-wrap" data-zoom="graph">
+        <button type="button" class="zoom-trigger" data-zoom="graph"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="graphCanvas" width="720" height="305"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> θ(t) (°)</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> ω(t) (rad/s)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> ΣMΔ (N·m)</span>
+        </div>
+      </div>
+    </div>
 
-        function updateMath() {
-            // Lecture des valeurs
-            state.f1 = parseFloat(inF1.value);
-            state.d1 = parseFloat(inD1.value);
-            state.f2 = parseFloat(inF2.value);
-            state.d2 = parseFloat(inD2.value);
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-bar"></i> <span data-i18n="center.momentsTitle">Diagramme des moments algébriques MΔ(F⃗ᵢ)</span></h2>
+        <span class="panel-badge" id="sumMBadge">ΣMΔ = 0.0 N·m</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="moments">
+        <button type="button" class="zoom-trigger" data-zoom="moments"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="momentsCanvas" width="720" height="210"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> MΔ(F⃗₁)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> MΔ(F⃗₂)</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> MΔ(F⃗₃)</span>
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> ΣMΔ</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            // Mise à jour des labels
-            dispF1.innerText = state.f1 + " N";
-            dispD1.innerText = state.d1.toFixed(1) + " m";
-            dispF2.innerText = state.f2 + " N";
-            dispD2.innerText = state.d2.toFixed(1) + " m";
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie des moments</span></h2>
+        <span class="panel-badge" id="teleAngleBadge">θ = 0.0°</span>
+      </div>
 
-            // Calcul des moments
-            state.m1 = state.f1 * state.d1;      // Positif (fait tourner vers la gauche/anti-horaire)
-            state.m2 = -(state.f2 * state.d2);   // Négatif (fait tourner vers la droite/horaire)
-            state.sumM = state.m1 + state.m2;
+      <div class="telemetry-grid">
+        <div class="tele-box teal">
+          <span class="tele-lbl">MΔ(F⃗₁)</span>
+          <span class="tele-val" id="teleM1">+45.0 N·m</span>
+          <span class="tele-formula" id="teleH1"></span>
+        </div>
+        <div class="tele-box gold">
+          <span class="tele-lbl">MΔ(F⃗₂)</span>
+          <span class="tele-val" id="teleM2">-45.0 N·m</span>
+          <span class="tele-formula" id="teleH2"></span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl">MΔ(F⃗₃)</span>
+          <span class="tele-val" id="teleM3">0.0 N·m</span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.sumM">Somme ΣMΔ</span>
+          <span class="tele-val" id="teleSumM">0.00 N·m</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl" data-i18n="tele.theta">Inclinaison θ(t)</span>
+          <span class="tele-val" id="teleTheta">0.0°</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl" data-i18n="tele.omega">Vitesse angulaire ω</span>
+          <span class="tele-val" id="teleOmega">0.00 rad/s</span>
+        </div>
+      </div>
 
-            // Mise à jour panneau mathématique
-            calcM1.innerText = "+ " + state.m1.toFixed(1) + " N.m";
-            calcM2.innerText = "- " + Math.abs(state.m2).toFixed(1) + " N.m";
-            calcSum.innerText = state.sumM.toFixed(1) + " N.m";
+      <div class="energy-panel">
+        <div class="energy-head">
+          <span data-i18n="tele.balance">Moments positifs (+) vs négatifs (−)</span>
+          <span id="telePosNegVal">+45.0 / -45.0</span>
+        </div>
+        <div class="energy-stacked">
+          <div class="seg-pos" id="segPos" style="width:50%"></div>
+          <div class="seg-neg" id="segNeg" style="width:50%"></div>
+        </div>
+        <div class="energy-legend">
+          <span id="legPosM">■ ΣM⁺: 45.0 N·m</span>
+          <span id="legNegM">■ |ΣM⁻|: 45.0 N·m</span>
+        </div>
+      </div>
+    </div>
 
-            // Détermination de l'angle cible pour l'animation (Clampé entre -maxAngle et +maxAngle)
-            // Un moment positif fait tourner dans le sens anti-horaire (angle négatif en canvas JS)
-            let rotationFactor = -state.sumM * 0.015; 
-            if (rotationFactor > maxAngle) rotationFactor = maxAngle;
-            if (rotationFactor < -maxAngle) rotationFactor = -maxAngle;
-            state.targetAngle = rotationFactor;
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Théorème des Moments</span></h2>
+        <span class="panel-badge" id="eqVarBadge">ΣMΔ=0</span>
+      </div>
 
-            // Conclusion visuelle
-            if (Math.abs(state.sumM) < 0.1) {
-                concBox.className = "mt-4 p-4 rounded-lg border-2 font-bold text-center text-lg bg-green-100 border-green-400 text-green-800";
-                concBox.innerText = "ÉQUILIBRE VÉRIFIÉ (ΣM = 0)";
-                calcSum.className = "font-mono font-extrabold text-lg text-green-600";
-            } else {
-                concBox.className = "mt-4 p-4 rounded-lg border-2 font-bold text-center text-lg bg-red-100 border-red-400 text-red-800 animate-pulse";
-                concBox.innerText = "ROTATION (ΣM ≠ 0)";
-                calcSum.className = "font-mono font-extrabold text-lg text-red-600";
-            }
-        }
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="thm">Thm</button>
+        <button type="button" class="eq-tab" data-var="mi">MΔ(Fᵢ)</button>
+        <button type="button" class="eq-tab" data-var="bras">Bras hᵢ</button>
+        <button type="button" class="eq-tab" data-var="dyn">JΔ·θ̈</button>
+      </div>
 
-        // Auto équilibre (Calcule F2 pour que somme des moments = 0)
-        btnEq.addEventListener('click', function() {
-            // M1 + M2 = 0 => F1*d1 - F2*d2 = 0 => F2 = (F1*d1)/d2
-            let neededF2 = (state.f1 * state.d1) / state.d2;
-            
-            // On limite à 50 N (max du slider)
-            if (neededF2 > 50) neededF2 = 50; 
-            
-            inF2.value = Math.round(neededF2);
-            updateMath();
-        });
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-block-title" data-i18n="eq.lawTitle">Énoncé / Formule</div>
+          <div class="eq-math" id="eqMath1"></div>
+        </div>
+        <div class="eq-block gold">
+          <div class="eq-block-title" data-i18n="eq.expTitle">Expression détaillée</div>
+          <div class="eq-math" id="eqMath2"></div>
+        </div>
+        <div class="eq-block violet">
+          <div class="eq-block-title" data-i18n="eq.numTitle">Application numérique</div>
+          <div class="eq-math" id="eqMath3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
-        // Attacher les événements avec une boucle FOR classique (Règle stricte)
-        const sliders = document.getElementsByClassName('ctrl-slider');
-        for (let i = 0; i < sliders.length; i++) {
-            sliders[i].addEventListener('input', updateMath);
-        }
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1440" height="610"></canvas>
+    </div>
+  </div>
+</div>
 
-        // Boucle d'animation (Canvas)
-        function animate() {
-            // Lissage de la rotation (Easing)
-            state.currentAngle += (state.targetAngle - state.currentAngle) * 0.1;
+<script>
+(() => {
+  const T_MAX = 4.0;
+  const J_DELTA = 12.0; // Moment of inertia (kg.m^2) for smooth classroom visualization
 
-            if (ctx && canvas.width > 0) {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    preset: 'equil',
+    eqVar: 'thm',
+    f1: 30, x1: -1.5, a1: -90,
+    f2: 45, x2: 1.0, a2: -90,
+    f3: 0, x3: 1.5, a3: 90,
+    t: 0,
+    playing: true,
+    lastFrameMs: null,
+    zoomTarget: null
+  };
 
-                const cx = canvas.width / 2;
-                const cy = canvas.height / 2;
+  const I18N = {
+    fr: {
+      'header.title': 'Équilibre en Rotation — Théorème des Moments',
+      'header.sub': 'Tronc Commun · Axe fixe Δ & Bras de levier · DARRSSY',
+      'header.back': 'Simulations',
+      'preset.equilShort': 'ΣM = 0',
+      'preset.ccwShort': 'Sens + (CCW)',
+      'preset.cwShort': 'Sens − (CW)',
+      'left.title': 'Forces & Bras de levier',
+      'left.badge': 'Moments',
+      'left.cases': 'Régimes de rotation',
+      'case.equil': 'Équilibre\nΣM = 0',
+      'case.ccw': 'Rotation +\nΣM > 0',
+      'case.cw': 'Rotation −\nΣM < 0',
+      'left.autoEq': 'Auto-équilibrer F₂',
+      'left.time': 'Temps manuel t (0 → 4 s)',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.barTitle': 'Barre articulée autour de Δ & Bras de levier',
+      'center.graphTitle': 'Dynamique angulaire : θ(t), ω(t)',
+      'center.momentsTitle': 'Diagramme des moments algébriques MΔ(F⃗ᵢ)',
+      'legend.lever': "Droite d'action & bras hᵢ",
+      'right.teleTitle': 'Télémétrie des moments',
+      'tele.sumM': 'Somme ΣMΔ',
+      'tele.theta': 'Inclinaison θ(t)',
+      'tele.omega': 'Vitesse angulaire ω',
+      'tele.balance': 'Moments positifs (+) vs négatifs (−)',
+      'right.eqTitle': 'Théorème des Moments',
+      'eq.lawTitle': 'Énoncé / Formule',
+      'eq.expTitle': 'Expression détaillée',
+      'eq.numTitle': 'Application numérique',
+      'status.equil': 'Équilibre en rotation (ΣMΔ = 0)',
+      'status.ccw': 'Rotation sens positif (+)',
+      'status.cw': 'Rotation sens négatif (−)',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'توازن جسم في دوران — مبرهنة العزوم',
+      'header.sub': 'الجذع المشترك · محور ثابت Δ وذراع القوة · DARRSSY',
+      'header.back': 'المحاكاة',
+      'preset.equilShort': 'ΣM = 0',
+      'preset.ccwShort': 'منحى + (موجب)',
+      'preset.cwShort': 'منحى − (سالب)',
+      'left.title': 'القوى وذراع القوة',
+      'left.badge': 'العزوم',
+      'left.cases': 'أنظمة الدوران',
+      'case.equil': 'توازن\nΣM = 0',
+      'case.ccw': 'دوران +\nΣM > 0',
+      'case.cw': 'دوران −\nΣM < 0',
+      'left.autoEq': 'ضبط التوازن بواسطة F₂',
+      'left.time': 'الزمن اليدوي t (0 ← 4 s)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.barTitle': 'عارضة قابلة للدوران حول Δ وذراع القوة',
+      'center.graphTitle': 'تطور الزاوية θ(t) والسرعة الزاوية ω(t)',
+      'center.momentsTitle': 'مخطط العزوم الجبرية MΔ(F⃗ᵢ)',
+      'legend.lever': 'خط التأثير وذراع القوة hᵢ',
+      'right.teleTitle': 'قياسات العزوم',
+      'tele.sumM': 'مجموع العزوم ΣMΔ',
+      'tele.theta': 'زاوية الميلان θ(t)',
+      'tele.omega': 'السرعة الزاوية ω',
+      'tele.balance': 'العزوم الموجبة (+) مقابل السالبة (−)',
+      'right.eqTitle': 'مبرهنة العزوم',
+      'eq.lawTitle': 'النص / الصيغة',
+      'eq.expTitle': 'التعبير المفصل',
+      'eq.numTitle': 'التطبيق العددي',
+      'status.equil': 'توازن في الدوران (ΣMΔ = 0)',
+      'status.ccw': 'دوران في المنحى الموجب (+)',
+      'status.cw': 'دوران في المنحى السالب (−)',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
 
-                // 1. Dessiner le Pivot (Axe)
-                ctx.beginPath();
-                ctx.moveTo(cx, cy + barThickness/2);
-                ctx.lineTo(cx - 20, cy + 50);
-                ctx.lineTo(cx + 20, cy + 50);
-                ctx.closePath();
-                ctx.fillStyle = '#94a3b8'; // Gris
-                ctx.fill();
-                ctx.strokeStyle = '#475569';
-                ctx.lineWidth = 2;
-                ctx.stroke();
+  function getMoments() {
+    const r1 = (state.a1 * Math.PI) / 180;
+    const r2 = (state.a2 * Math.PI) / 180;
+    const r3 = (state.a3 * Math.PI) / 180;
 
-                // Point central (Axe Delta)
-                ctx.beginPath();
-                ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-                ctx.fillStyle = '#1e293b';
-                ctx.fill();
+    // Algebraic moment in bar-local frame: M = x * F * sin(alpha)
+    const M1 = state.x1 * state.f1 * Math.sin(r1);
+    const M2 = state.x2 * state.f2 * Math.sin(r2);
+    const M3 = state.x3 * state.f3 * Math.sin(r3);
+    const sumM = M1 + M2 + M3;
 
-                // ==========================================
-                // Début de l'espace en rotation
-                // ==========================================
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(state.currentAngle);
+    const h1 = Math.abs(state.x1 * Math.sin(r1));
+    const h2 = Math.abs(state.x2 * Math.sin(r2));
+    const h3 = Math.abs(state.x3 * Math.sin(r3));
 
-                // 2. Dessiner la barre
-                const barLength = Math.max(5.5 * pixelsPerMeter * 2, 600); // Assez long pour d=5m
-                ctx.fillStyle = '#e2e8f0'; // Bleu très clair / gris
-                ctx.strokeStyle = '#64748b';
-                ctx.lineWidth = 3;
-                
-                // Dessin avec coins arrondis
-                ctx.beginPath();
-                ctx.roundRect(-barLength/2, -barThickness/2, barLength, barThickness, 8);
-                ctx.fill();
-                ctx.stroke();
+    const sumPos = Math.max(0, M1) + Math.max(0, M2) + Math.max(0, M3);
+    const sumNegAbs = Math.abs(Math.min(0, M1)) + Math.abs(Math.min(0, M2)) + Math.abs(Math.min(0, M3));
+    const isEquil = Math.abs(sumM) < 0.5;
+    const alphaAcc = isEquil ? 0 : sumM / J_DELTA;
 
-                // 3. Lignes de cotes (d1 et d2) SUR la barre
-                const pxD1 = -state.d1 * pixelsPerMeter;
-                const pxD2 = state.d2 * pixelsPerMeter;
-                
-                ctx.lineWidth = 2;
-                ctx.font = 'bold 14px sans-serif';
-                ctx.textAlign = 'center';
+    return { r1, r2, r3, M1, M2, M3, sumM, h1, h2, h3, sumPos, sumNegAbs, isEquil, alphaAcc };
+  }
 
-                // Cote d1 (Rouge)
-                ctx.strokeStyle = '#ef4444';
-                ctx.fillStyle = '#ef4444';
-                ctx.beginPath();
-                ctx.moveTo(0, 20); ctx.lineTo(pxD1, 20);
-                ctx.moveTo(0, 15); ctx.lineTo(0, 25);
-                ctx.moveTo(pxD1, 15); ctx.lineTo(pxD1, 25);
-                ctx.stroke();
-                ctx.fillText('d₁', pxD1 / 2, 40);
+  function evalAt(tRaw) {
+    const m = getMoments();
+    const t = Math.max(0, Math.min(T_MAX, tRaw));
+    const omega = m.alphaAcc * t;
+    const thetaRad = 0.5 * m.alphaAcc * t * t;
+    const thetaDeg = (thetaRad * 180) / Math.PI;
+    return { t, omega, thetaRad, thetaDeg, m };
+  }
 
-                // Cote d2 (Bleu)
-                ctx.strokeStyle = '#3b82f6';
-                ctx.fillStyle = '#3b82f6';
-                ctx.beginPath();
-                ctx.moveTo(0, 20); ctx.lineTo(pxD2, 20);
-                ctx.moveTo(pxD2, 15); ctx.lineTo(pxD2, 25);
-                ctx.stroke();
-                ctx.fillText('d₂', pxD2 / 2, 40);
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    regimeNote: document.getElementById('regimeNote'),
+    rotBadge: document.getElementById('rotBadge'),
+    sumMBadge: document.getElementById('sumMBadge'),
+    teleAngleBadge: document.getElementById('teleAngleBadge'),
+    sliderF1: document.getElementById('sliderF1'),
+    sliderX1: document.getElementById('sliderX1'),
+    sliderA1: document.getElementById('sliderA1'),
+    sliderF2: document.getElementById('sliderF2'),
+    sliderX2: document.getElementById('sliderX2'),
+    sliderA2: document.getElementById('sliderA2'),
+    sliderF3: document.getElementById('sliderF3'),
+    sliderX3: document.getElementById('sliderX3'),
+    sliderA3: document.getElementById('sliderA3'),
+    sliderTime: document.getElementById('sliderTime'),
+    valF1: document.getElementById('valF1'), valX1: document.getElementById('valX1'), valA1: document.getElementById('valA1'),
+    valF2: document.getElementById('valF2'), valX2: document.getElementById('valX2'), valA2: document.getElementById('valA2'),
+    valF3: document.getElementById('valF3'), valX3: document.getElementById('valX3'), valA3: document.getElementById('valA3'),
+    valTime: document.getElementById('valTime'),
+    btnAutoEquil: document.getElementById('btnAutoEquil'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    teleM1: document.getElementById('teleM1'), teleH1: document.getElementById('teleH1'),
+    teleM2: document.getElementById('teleM2'), teleH2: document.getElementById('teleH2'),
+    teleM3: document.getElementById('teleM3'),
+    teleSumM: document.getElementById('teleSumM'),
+    teleTheta: document.getElementById('teleTheta'),
+    teleOmega: document.getElementById('teleOmega'),
+    telePosNegVal: document.getElementById('telePosNegVal'),
+    segPos: document.getElementById('segPos'),
+    segNeg: document.getElementById('segNeg'),
+    legPosM: document.getElementById('legPosM'),
+    legNegM: document.getElementById('legNegM'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqMath1: document.getElementById('eqMath1'),
+    eqMath2: document.getElementById('eqMath2'),
+    eqMath3: document.getElementById('eqMath3'),
+    barCanvas: document.getElementById('barCanvas'),
+    graphCanvas: document.getElementById('graphCanvas'),
+    momentsCanvas: document.getElementById('momentsCanvas'),
+    showTheta: document.getElementById('showTheta'),
+    showOmega: document.getElementById('showOmega'),
+    showNetM: document.getElementById('showNetM'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
 
-                // Points d'application
-                ctx.fillStyle = '#ef4444';
-                ctx.beginPath(); ctx.arc(pxD1, 0, 5, 0, Math.PI*2); ctx.fill();
-                
-                ctx.fillStyle = '#3b82f6';
-                ctx.beginPath(); ctx.arc(pxD2, 0, 5, 0, Math.PI*2); ctx.fill();
+  function tr(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
+  function renderTex(el, tex, displayMode = false) {
+    if (!el) return;
+    if (window.katex) window.katex.render(tex, el, { throwOnError: false, displayMode });
+    else el.textContent = tex;
+  }
 
-                ctx.restore();
-                // ==========================================
-                // Fin de l'espace en rotation
-                // ==========================================
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.6, label = '') {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    const ang = Math.atan2(dy, dx);
+    const head = Math.min(11, Math.max(7, len * 0.22));
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    if (label) {
+      ctx.font = 'bold 12px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x2 + 14 * Math.cos(ang), y2 + 14 * Math.sin(ang) + 4);
+    }
+    ctx.restore();
+  }
 
-                // 4. Dessiner les vecteurs Force (toujours vers le bas : gravité)
-                // Il faut calculer la position globale des points d'application après rotation
-                const p1_x = cx + (-state.d1 * pixelsPerMeter) * Math.cos(state.currentAngle);
-                const p1_y = cy + (-state.d1 * pixelsPerMeter) * Math.sin(state.currentAngle);
+  function renderBarCanvas(targetCanvas = dom.barCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.barCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-                const p2_x = cx + (state.d2 * pixelsPerMeter) * Math.cos(state.currentAngle);
-                const p2_y = cy + (state.d2 * pixelsPerMeter) * Math.sin(state.currentAngle);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
 
-                // F1 (Rouge)
-                if (state.f1 > 0) {
-                    drawVerticalArrow(p1_x, p1_y, state.f1 * pixelsPerNewton, '#ef4444', 'F₁');
-                }
-                
-                // F2 (Bleu)
-                if (state.f2 > 0) {
-                    drawVerticalArrow(p2_x, p2_y, state.f2 * pixelsPerNewton, '#3b82f6', 'F₂');
-                }
-            }
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.08)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
 
-            requestAnimationFrame(animate);
-        }
+    const now = evalAt(state.t);
+    const m = now.m;
+    const cx = w * 0.5, cy = h * 0.50;
+    const pxPerM = 115;
 
-        // Dessine une flèche verticale vers le bas
-        function drawVerticalArrow(x, y, length, color, label) {
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x, y + length);
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 4;
-            ctx.lineCap = 'round';
-            ctx.stroke();
+    // Positive sense (+) indicator top-left
+    ctx.strokeStyle = '#52d1c0';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(46, 44, 18, 0.3, Math.PI * 1.45); ctx.stroke();
+    ctx.fillStyle = '#52d1c0';
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    ctx.fillText('+', 41, 49);
 
-            // Tête de flèche
-            ctx.beginPath();
-            ctx.moveTo(x, y + length + 2);
-            ctx.lineTo(x - 8, y + length - 12);
-            ctx.lineTo(x + 8, y + length - 12);
-            ctx.fillStyle = color;
-            ctx.fill();
+    // Support stand
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 22, h - 22);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + 22, h - 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-            // Label
-            ctx.fillStyle = color;
-            ctx.font = 'italic bold 18px "Times New Roman", serif';
-            ctx.textAlign = 'left';
-            
-            // Halo blanc sous le texte pour lisibilité
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = 'white';
-            ctx.strokeText(label, x + 12, y + length/2 + 5);
-            ctx.fillText(label, x + 12, y + length/2 + 5);
-        }
+    // Horizontal reference dashed line
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(cx - 260, cy); ctx.lineTo(cx + 260, cy); ctx.stroke();
+    ctx.setLineDash([]);
 
-        // Initialisation
-        updateMath();
-        requestAnimationFrame(animate);
+    // Rotate bar by -thetaRad (positive thetaRad is CCW, canvas y is down)
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-now.thetaRad);
 
-    </script>
+    // Rigid bar (-2.1m to +2.1m)
+    const halfLen = 2.1 * pxPerM;
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-halfLen, -9, halfLen * 2, 18, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Graduation ticks every 0.5m
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    for (let xm = -2.0; xm <= 2.01; xm += 0.5) {
+      const tx = xm * pxPerM;
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+      ctx.beginPath(); ctx.moveTo(tx, -9); ctx.lineTo(tx, 9); ctx.stroke();
+      if (Math.abs(xm) > 0.1 && Math.abs(xm % 1) < 0.05) {
+        ctx.fillText(`${xm.toFixed(0)}m`, tx, 22);
+      }
+    }
+
+    // Forces & Lever arms
+    const fMax = Math.max(30, state.f1, state.f2, state.f3);
+    const fScale = 86 / fMax;
+    const forcesList = [
+      { F: state.f1, x: state.x1, rad: m.r1, col: '#3dd9c5', lbl: 'F⃗₁' },
+      { F: state.f2, x: state.x2, rad: m.r2, col: '#e8a33d', lbl: 'F⃗₂' },
+      { F: state.f3, x: state.x3, rad: m.r3, col: '#a78bfa', lbl: 'F⃗₃' }
+    ];
+
+    forcesList.forEach(item => {
+      if (item.F < 0.5) return;
+      const ax = item.x * pxPerM;
+      const ay = 0;
+      const ux = Math.cos(item.rad);
+      const uy = -Math.sin(item.rad); // canvas y down
+      const ex = ax + ux * item.F * fScale;
+      const ey = ay + uy * item.F * fScale;
+
+      // Extended line of action
+      ctx.save();
+      ctx.strokeStyle = item.col;
+      ctx.globalAlpha = 0.3;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(ax - ux * 130, ay - uy * 130);
+      ctx.lineTo(ax + ux * 130, ay + uy * 130);
+      ctx.stroke();
+
+      // Perpendicular lever arm from (0,0) to line of action
+      // Point on line: A + t * u. Closest point to O(0,0): t = -(A·u) = -ax * ux
+      const tProj = -(ax * ux);
+      const px = ax + tProj * ux;
+      const py = ay + tProj * uy;
+      ctx.globalAlpha = 0.7;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(px, py); ctx.stroke();
+      ctx.restore();
+
+      drawArrow(ctx, ax, ay, ex, ey, item.col, 2.7, item.lbl);
+    });
+
+    // Pivot Delta pin
+    ctx.fillStyle = '#e8a33d';
+    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#0d1626'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.fillText('Δ', 0, -14);
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function renderGraphCanvas(targetCanvas = dom.graphCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.graphCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 56, padR = 24, padT = 20, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const samples = 100;
+
+    const series = [
+      { on: dom.showTheta.checked, fn: d => d.thetaDeg, col: '#3dd9c5' },
+      { on: dom.showOmega.checked, fn: d => d.omega, col: '#a78bfa' },
+      { on: dom.showNetM.checked, fn: d => d.m.sumM, col: '#e8a33d' }
+    ];
+
+    let minY = -10, maxY = 10;
+    for (let s = 0; s <= samples; s++) {
+      const ev = evalAt((s / samples) * T_MAX);
+      series.forEach(sr => {
+        if (!sr.on) return;
+        const val = sr.fn(ev);
+        if (val < minY) minY = val;
+        if (val > maxY) maxY = val;
+      });
+    }
+    const span = Math.max(10, maxY - minY);
+    minY -= span * 0.1;
+    maxY += span * 0.1;
+
+    const toX = tVal => padL + (tVal / T_MAX) * plotW;
+    const toY = vVal => padT + ((maxY - vVal) / (maxY - minY)) * plotH;
+
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.12)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) {
+      const gx = toX(k);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${k}.0s`, gx, padT + plotH + 16);
+    }
+    for (let k = 0; k <= 4; k++) {
+      const val = minY + (k / 4) * (maxY - minY);
+      const gy = toY(val);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(0), padL - 6, gy + 4);
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(padL + plotW, toY(0)); ctx.stroke();
+
+    const drawC = (fn, col, alpha, lw, maxT) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      for (let s = 0; s <= samples; s++) {
+        const ts = (s / samples) * maxT;
+        const val = fn(evalAt(ts));
+        if (s === 0) ctx.moveTo(toX(ts), toY(val));
+        else ctx.lineTo(toX(ts), toY(val));
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    series.forEach(sr => {
+      if (!sr.on) return;
+      drawC(sr.fn, sr.col, 0.25, 1.6, T_MAX);
+      if (state.t > 0) drawC(sr.fn, sr.col, 1, 2.6, state.t);
+    });
+
+    const cx = toX(state.t);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+    const now = evalAt(state.t);
+    series.forEach(sr => {
+      if (!sr.on) return;
+      ctx.fillStyle = sr.col;
+      ctx.beginPath(); ctx.arc(cx, toY(sr.fn(now)), 4.3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  function renderMomentsCanvas(targetCanvas = dom.momentsCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.momentsCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    const m = getMoments();
+    const items = [
+      { lbl: 'MΔ(F₁)', val: m.M1, col: '#3dd9c5' },
+      { lbl: 'MΔ(F₂)', val: m.M2, col: '#e8a33d' },
+      { lbl: 'MΔ(F₃)', val: m.M3, col: '#a78bfa' },
+      { lbl: 'ΣMΔ', val: m.sumM, col: '#f43f5e' }
+    ];
+
+    const maxAbs = Math.max(20, ...items.map(it => Math.abs(it.val)));
+    const midY = h * 0.52;
+    const barMaxH = h * 0.35;
+    const padL = 56, padR = 36;
+    const colW = (w - padL - padR) / items.length;
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(padL - 10, midY); ctx.lineTo(w - padR, midY); ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`+${maxAbs.toFixed(0)}`, padL - 14, midY - barMaxH + 4);
+    ctx.fillText('0', padL - 14, midY + 4);
+    ctx.fillText(`-${maxAbs.toFixed(0)}`, padL - 14, midY + barMaxH + 4);
+
+    items.forEach((it, idx) => {
+      const cx = padL + (idx + 0.5) * colW;
+      const barH = (it.val / maxAbs) * barMaxH;
+      const bw = Math.min(54, colW * 0.5);
+      ctx.fillStyle = it.col;
+      if (barH >= 0) ctx.fillRect(cx - bw / 2, midY - barH, bw, barH);
+      else ctx.fillRect(cx - bw / 2, midY, bw, -barH);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(it.lbl, cx, h - 10);
+
+      ctx.fillStyle = it.col;
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      const vy = barH >= 0 ? Math.max(20, midY - barH - 6) : Math.min(h - 24, midY - barH + 13);
+      ctx.fillText(`${it.val >= 0 ? '+' : ''}${it.val.toFixed(1)} N·m`, cx, vy);
+    });
+
+    ctx.restore();
+  }
+
+  function renderEquations() {
+    const now = evalAt(state.t);
+    const m = now.m;
+    let t1 = '', t2 = '', t3 = '';
+
+    if (state.eqVar === 'thm') {
+      t1 = String.raw`\sum \mathcal{M}_\Delta(\vec{F}_i) = \mathcal{M}_\Delta(\vec{F}_1) + \mathcal{M}_\Delta(\vec{F}_2) + \mathcal{M}_\Delta(\vec{F}_3) = 0`;
+      t2 = String.raw`\sum \mathcal{M}_\Delta^+ = \sum |\mathcal{M}_\Delta^-|`;
+      t3 = String.raw`(${m.M1.toFixed(1)}) + (${m.M2.toFixed(1)}) + (${m.M3.toFixed(1)}) = ${m.sumM.toFixed(2)}\text{ N}\cdot\text{m}`;
+    } else if (state.eqVar === 'mi') {
+      t1 = String.raw`\mathcal{M}_\Delta(\vec{F}_i) = \pm F_i \cdot h_i = x_i \cdot F_i \sin\alpha_i`;
+      t2 = String.raw`\mathcal{M}_1 = ${m.M1.toFixed(1)},\;\mathcal{M}_2 = ${m.M2.toFixed(1)},\;\mathcal{M}_3 = ${m.M3.toFixed(1)}`;
+      t3 = String.raw`\sum \mathcal{M}_\Delta = ${m.sumM.toFixed(2)}\text{ N}\cdot\text{m}`;
+    } else if (state.eqVar === 'bras') {
+      t1 = String.raw`h_i = d_i \cdot |\sin\alpha_i|`;
+      t2 = String.raw`h_1 = |${state.x1.toFixed(1)}|\sin|${state.a1}^\circ|,\quad h_2 = |${state.x2.toFixed(1)}|\sin|${state.a2}^\circ|`;
+      t3 = String.raw`h_1 = ${m.h1.toFixed(2)}\text{ m},\;\; h_2 = ${m.h2.toFixed(2)}\text{ m},\;\; h_3 = ${m.h3.toFixed(2)}\text{ m}`;
+    } else {
+      t1 = String.raw`\sum \mathcal{M}_\Delta(\vec{F}_i) = J_\Delta \cdot \ddot{\theta}`;
+      t2 = String.raw`\theta(t) = \frac{1}{2}\ddot{\theta}\,t^2,\quad \omega(t) = \ddot{\theta}\,t`;
+      t3 = String.raw`\ddot{\theta} = \frac{${m.sumM.toFixed(2)}}{${J_DELTA.toFixed(1)}} = ${m.alphaAcc.toFixed(2)}\text{ rad/s}^2`;
+    }
+
+    dom.eqVarBadge.textContent = state.eqVar;
+    renderTex(dom.eqMath1, t1, true);
+    renderTex(dom.eqMath2, t2, true);
+    renderTex(dom.eqMath3, t3, true);
+  }
+
+  function renderZoom() {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const src = state.zoomTarget === 'bar'
+      ? dom.barCanvas
+      : (state.zoomTarget === 'graph' ? dom.graphCanvas : dom.momentsCanvas);
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    if (state.zoomTarget === 'bar') {
+      dom.zoomTitle.textContent = tr('center.barTitle');
+      renderBarCanvas(dom.zoomCanvas, scale);
+    } else if (state.zoomTarget === 'graph') {
+      dom.zoomTitle.textContent = tr('center.graphTitle');
+      renderGraphCanvas(dom.zoomCanvas, scale);
+    } else {
+      dom.zoomTitle.textContent = tr('center.momentsTitle');
+      renderMomentsCanvas(dom.zoomCanvas, scale);
+    }
+  }
+
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function updatePlayButtonUI() {
+    const cls = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playIcon.className = cls;
+    if (dom.zoomPlayIcon) dom.zoomPlayIcon.className = cls;
+    dom.playLabel.textContent = state.playing ? tr('ctrl.pause') : tr('ctrl.play');
+  }
+
+  function updateUI() {
+    const now = evalAt(state.t);
+    const m = now.m;
+
+    dom.valF1.textContent = `${state.f1} N`; dom.valX1.textContent = `${state.x1.toFixed(1)} m`; dom.valA1.textContent = `${state.a1}°`;
+    dom.valF2.textContent = `${state.f2} N`; dom.valX2.textContent = `${state.x2.toFixed(1)} m`; dom.valA2.textContent = `${state.a2}°`;
+    dom.valF3.textContent = `${state.f3} N`; dom.valX3.textContent = `${state.x3.toFixed(1)} m`; dom.valA3.textContent = `${state.a3}°`;
+    dom.valTime.textContent = `${now.t.toFixed(2)} s`;
+    dom.sliderTime.value = Math.round((now.t / T_MAX) * 400);
+
+    dom.teleM1.textContent = `${m.M1 >= 0 ? '+' : ''}${m.M1.toFixed(1)} N·m`;
+    dom.teleM2.textContent = `${m.M2 >= 0 ? '+' : ''}${m.M2.toFixed(1)} N·m`;
+    dom.teleM3.textContent = `${m.M3 >= 0 ? '+' : ''}${m.M3.toFixed(1)} N·m`;
+    dom.teleSumM.textContent = `${m.sumM >= 0 ? '+' : ''}${m.sumM.toFixed(2)} N·m`;
+    dom.teleTheta.textContent = `${now.thetaDeg.toFixed(1)}°`;
+    dom.teleOmega.textContent = `${now.omega.toFixed(2)} rad/s`;
+    dom.teleAngleBadge.textContent = `θ = ${now.thetaDeg.toFixed(1)}°`;
+    dom.sumMBadge.textContent = `ΣMΔ = ${m.sumM.toFixed(1)} N·m`;
+
+    renderTex(dom.teleH1, String.raw`h_1 = ${m.h1.toFixed(2)}\text{ m}`);
+    renderTex(dom.teleH2, String.raw`h_2 = ${m.h2.toFixed(2)}\text{ m}`);
+
+    const totM = Math.max(0.1, m.sumPos + m.sumNegAbs);
+    dom.segPos.style.width = `${(m.sumPos / totM) * 100}%`;
+    dom.segNeg.style.width = `${(m.sumNegAbs / totM) * 100}%`;
+    dom.telePosNegVal.textContent = `+${m.sumPos.toFixed(1)} / -${m.sumNegAbs.toFixed(1)}`;
+    dom.legPosM.textContent = `■ ΣM⁺: ${m.sumPos.toFixed(1)} N·m`;
+    dom.legNegM.textContent = `■ |ΣM⁻|: ${m.sumNegAbs.toFixed(1)} N·m`;
+
+    const stKey = m.isEquil ? 'status.equil' : (m.sumM > 0 ? 'status.ccw' : 'status.cw');
+    const stText = tr(stKey);
+    dom.rotBadge.textContent = stText;
+    dom.rotBadge.className = `panel-badge ${m.isEquil ? 'is-equil' : 'is-rot'}`;
+    dom.regimeNote.textContent = stText;
+
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === state.preset));
+
+    renderEquations();
+    renderBarCanvas();
+    renderGraphCanvas();
+    renderMomentsCanvas();
+    renderZoom();
+  }
+
+  function applyPreset(preset) {
+    state.preset = preset;
+    if (preset === 'equil') {
+      state.f1 = 30; state.x1 = -1.5; state.a1 = -90;
+      state.f2 = 45; state.x2 = 1.0; state.a2 = -90;
+      state.f3 = 0; state.x3 = 1.5; state.a3 = 90;
+    } else if (preset === 'ccw') {
+      state.f1 = 45; state.x1 = -1.6; state.a1 = -90;
+      state.f2 = 25; state.x2 = 1.0; state.a2 = -90;
+      state.f3 = 15; state.x3 = 1.5; state.a3 = 90;
+    } else {
+      state.f1 = 20; state.x1 = -1.0; state.a1 = -90;
+      state.f2 = 50; state.x2 = 1.5; state.a2 = -90;
+      state.f3 = 0; state.x3 = 1.5; state.a3 = 90;
+    }
+    dom.sliderF1.value = state.f1; dom.sliderX1.value = state.x1; dom.sliderA1.value = state.a1;
+    dom.sliderF2.value = state.f2; dom.sliderX2.value = state.x2; dom.sliderA2.value = state.a2;
+    dom.sliderF3.value = state.f3; dom.sliderX3.value = state.x3; dom.sliderA3.value = state.a3;
+    state.t = 0; state.playing = true; updatePlayButtonUI(); updateUI();
+  }
+
+  function autoBalanceF2() {
+    const m = getMoments();
+    const otherM = m.M1 + m.M3;
+    const denom = state.x2 * Math.sin(m.r2);
+    if (Math.abs(denom) > 0.05) {
+      const f2Req = -otherM / denom;
+      if (f2Req >= 0 && f2Req <= 60) {
+        state.f2 = Math.round(f2Req);
+      } else {
+        state.a2 = -state.a2;
+        state.f2 = Math.min(60, Math.round(Math.abs(otherM / denom)));
+      }
+      dom.sliderF2.value = state.f2;
+      dom.sliderA2.value = state.a2;
+      state.t = 0;
+      updateUI();
+    }
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    dom.htmlRoot.setAttribute('lang', lang);
+    dom.htmlRoot.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+    dom.backArrow.className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+    if (state.playing) {
+      state.t = Math.min(T_MAX, state.t + dtReal);
+      if (state.t >= T_MAX) {
+        state.playing = false;
+        updatePlayButtonUI();
+      }
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+    document.querySelectorAll('.eq-tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.eq-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.eqVar = btn.dataset.var;
+      renderEquations();
+    }));
+
+    const sliders = [
+      ['sliderF1', 'f1'], ['sliderX1', 'x1'], ['sliderA1', 'a1'],
+      ['sliderF2', 'f2'], ['sliderX2', 'x2'], ['sliderA2', 'a2'],
+      ['sliderF3', 'f3'], ['sliderX3', 'x3'], ['sliderA3', 'a3']
+    ];
+    sliders.forEach(([id, prop]) => {
+      dom[id].addEventListener('input', e => {
+        state[prop] = parseFloat(e.target.value);
+        state.t = 0;
+        updateUI();
+      });
+    });
+
+    dom.sliderTime.addEventListener('input', e => {
+      state.playing = false;
+      state.t = (parseFloat(e.target.value) / 400) * T_MAX;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    dom.btnAutoEquil.addEventListener('click', autoBalanceF2);
+    dom.btnPlayPause.addEventListener('click', () => {
+      if (!state.playing && state.t >= T_MAX) state.t = 0;
+      state.playing = !state.playing;
+      updatePlayButtonUI();
+    });
+    dom.btnReset.addEventListener('click', () => {
+      state.t = 0; state.playing = true; updatePlayButtonUI(); updateUI();
+    });
+
+    [dom.showTheta, dom.showOmega, dom.showNetM].forEach(el => el.addEventListener('change', () => { renderGraphCanvas(); renderZoom(); }));
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(w => w.addEventListener('click', () => openZoom(w.dataset.zoom)));
+    document.querySelectorAll('.zoom-trigger').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openZoom(b.dataset.zoom); }));
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
