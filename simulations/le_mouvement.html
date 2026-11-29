@@ -1,486 +1,1628 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Le Mouvement - Simulation Pédagogique</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            background-color: #f8fafc; /* Fond très clair, idéal projection */
-            color: #0f172a;
-            font-family: 'Inter', system-ui, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Mouvement &amp; Référentiels — Cinématique | DARRSSY</title>
+<meta name="description" content="Simulation interactive de cinématique : référentiel terrestre et mobile, trajectoire rectiligne, circulaire et parabolique, chronophotographie, vecteurs vitesse et accélération, bilans énergétiques.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-        .control-panel {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            border-radius: 12px;
-        }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
 
-        #canvas-wrapper {
-            position: relative;
-            background-color: #ffffff;
-            background-image: 
-                linear-gradient(#f1f5f9 2px, transparent 2px),
-                linear-gradient(90deg, #f1f5f9 2px, transparent 2px);
-            background-size: 50px 50px; /* Quadrillage représentant 1 mètre */
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
-            overflow: hidden;
-        }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 10% 25%, rgba(124, 111, 186, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 75%, rgba(42, 157, 143, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
 
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
+/* TOP DARK HEADER BAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #241f44 100%);
+  color: #fffdf7;
+  border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
 
-        /* Personnalisation propre des sliders */
-        input[type=range] {
-            -webkit-appearance: none; width: 100%; background: transparent;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; height: 16px; width: 16px;
-            border-radius: 50%; background: #3b82f6; cursor: pointer;
-            margin-top: -6px;
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%; height: 4px; cursor: pointer;
-            background: #cbd5e1; border-radius: 2px;
-        }
-        
-        .data-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 0.5rem 1rem;
-        }
-    </style>
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(82, 209, 192, 0.18);
+  border: 2px solid var(--mint);
+  color: var(--mint);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.25rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p {
+  font-size: 0.78rem; color: #a7f3d0;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600;
+}
+
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.regime-switcher {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px; padding: 3px; gap: 4px; flex-wrap: wrap;
+}
+.regime-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  transition: var(--transition);
+}
+.regime-btn.active[data-preset="rect"] { background: var(--teal); color: #ffffff; box-shadow: 0 2px 10px rgba(42, 157, 143, 0.45); }
+.regime-btn.active[data-preset="circ"] { background: var(--accent); color: var(--ink); box-shadow: 0 2px 10px rgba(232, 163, 61, 0.45); }
+.regime-btn.active[data-preset="para"] { background: var(--violet); color: #ffffff; box-shadow: 0 2px 10px rgba(124, 111, 186, 0.45); }
+
+.lang-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  border: none; background: transparent; color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 800;
+  padding: 8px 14px; cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink); }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 7px; color: #fffdf7;
+  text-decoration: none; font-size: 0.84rem; font-weight: 600;
+  padding: 8px 13px; border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06); transition: var(--transition);
+}
+.back-link:hover { background: #fffdf7; color: var(--ink); }
+
+/* MAIN 3-COLUMN WORKSPACE */
+.workspace {
+  max-width: 1520px; width: 100%; margin: 0 auto; padding: 22px;
+  display: grid; grid-template-columns: 325px minmax(0, 1.35fr) 395px;
+  gap: 20px; align-items: start; flex: 1;
+}
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
+
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+  border-bottom: 2px dashed var(--border);
+}
+.panel-title h2 { font-size: 1.05rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.panel-title h2 i { color: var(--violet); }
+.panel-badge {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.7rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  background: rgba(232, 163, 61, 0.18); border: 1px solid var(--accent-dark); color: var(--ink);
+}
+.panel-badge.mode-rect { background: rgba(42, 157, 143, 0.18); border-color: var(--teal); color: #145b53; }
+.panel-badge.mode-circ { background: rgba(232, 163, 61, 0.22); border-color: var(--accent-dark); color: #7c4c07; }
+.panel-badge.mode-para { background: rgba(124, 111, 186, 0.18); border-color: var(--violet); color: #3c2f7a; }
+
+/* LEFT PANEL CONTROLS */
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 7px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(42, 157, 143, 0.35); padding: 2px 8px; border-radius: 5px;
+  direction: ltr; unicode-bidi: isolate;
+}
+
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.case-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+.case-btn {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 5px; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 700;
+  cursor: pointer; transition: var(--transition); text-align: center; line-height: 1.25;
+}
+.case-btn:hover { border-color: var(--ink); background: #ffffff; }
+.case-btn.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+.regime-note {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.75rem;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--violet); padding: 8px 10px;
+  border-radius: var(--radius-sm); color: var(--ink); margin-bottom: 13px;
+}
+[dir="rtl"] .regime-note { border-left: 1.5px solid var(--border); border-right: 4px solid var(--violet); }
+
+.slider-group { margin-bottom: 11px; }
+.slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 7px;
+  border-radius: 4px; background: #e4decb; outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: #ffffff; border: 3px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(22, 33, 62, 0.25); cursor: pointer; transition: transform 0.15s;
+}
+.slider-input::-webkit-slider-thumb:hover { transform: scale(1.12); border-color: var(--teal); }
+.slider-input::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: #ffffff;
+  border: 3px solid var(--ink); cursor: pointer;
+}
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 11px 12px; margin-top: 6px; margin-bottom: 14px;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--gray); margin-top: 4px;
+}
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 12px;
+  font-size: 0.84rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--ink); color: #ffffff; }
+.ctrl-btn.primary:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-2px); }
+.ctrl-btn.secondary { background: #ffffff; color: var(--ink); }
+.ctrl-btn.secondary:hover { background: var(--cream); transform: translateY(-2px); }
+
+/* CENTER PANEL CANVASES */
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999; background: rgba(11, 18, 36, 0.82);
+  backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh; background: #0d1626;
+  border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28); color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7; padding: 6px 12px; border-radius: 7px; font-size: 0.78rem;
+  font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body { padding: 14px; background: #0b1422; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.78rem; color: var(--gray);
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed var(--accent); height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--cream);
+  border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 11px;
+  font-size: 0.78rem; font-weight: 700; color: var(--ink);
+  cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+/* RIGHT PANEL TELEMETRY & EQUATIONS */
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 11px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 1.0rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px; background: #ffffff;
+  border: 1px solid var(--border); border-radius: 6px; font-size: 0.76rem;
+  color: var(--ink); direction: ltr;
+}
+
+.energy-panel {
+  margin-top: 12px; background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.energy-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px; }
+.energy-stacked { height: 10px; background: #e2dcc9; border-radius: 5px; overflow: hidden; display: flex; }
+.seg-ec { background: var(--teal); transition: width 0.08s linear; }
+.seg-ep { background: var(--violet); transition: width 0.08s linear; }
+.energy-legend {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--gray);
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); }
+.eq-tab.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--violet); }
+
+.eq-card {
+  background: #fbf8ef; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.eq-block {
+  background: #ffffff; border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm); padding: 9px 11px;
+}
+[dir="rtl"] .eq-block { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+.eq-block.gold { border-left-color: var(--accent); }
+[dir="rtl"] .eq-block.gold { border-left-color: var(--border); border-right-color: var(--accent); }
+.eq-block.violet { border-left-color: var(--violet); }
+[dir="rtl"] .eq-block.violet { border-left-color: var(--border); border-right-color: var(--violet); }
+
+.eq-block-title {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--gray); margin-bottom: 5px;
+}
+[dir="rtl"] .eq-block-title { letter-spacing: 0; }
+.eq-math { overflow-x: auto; padding: 2px 0; direction: ltr; text-align: center; font-size: 0.92rem; }
+
+@media (max-width: 1240px) {
+  .workspace { grid-template-columns: 300px minmax(0, 1fr); }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-column: auto; grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
+</style>
 </head>
-<body class="flex flex-col h-screen p-4 md:p-6 gap-4">
+<body>
 
-    <!-- En-tête -->
-    <header class="flex justify-between items-end pb-3 border-b-2 border-slate-200 shrink-0">
-        <div>
-            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Le Mouvement</h1>
-            <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mt-1">Physique • Tronc Commun • Simulation Interactive</p>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-route"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Le Mouvement &amp; Référentiels</h1>
+      <p data-i18n="header.sub">Tronc Commun &amp; Bac · Cinématique · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="regime-switcher" role="group" aria-label="Trajectory Presets">
+      <button type="button" class="regime-btn active" data-preset="rect">
+        <i class="fas fa-arrows-alt-h"></i> <span data-i18n="preset.rectShort">Rectiligne</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="circ">
+        <i class="fas fa-sync-alt"></i> <span data-i18n="preset.circShort">Circulaire</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="para">
+        <i class="fas fa-project-diagram"></i> <span data-i18n="preset.paraShort">Parabolique</span>
+      </button>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Paramètres du mouvement</span></h2>
+        <span class="panel-badge" data-i18n="left.badge">Cinématique</span>
+      </div>
+
+      <div class="field-label"><span data-i18n="left.cases">Type de trajectoire</span></div>
+      <div class="case-grid" id="caseGrid">
+        <button type="button" class="case-btn active" data-preset="rect" data-i18n="case.rect">Rectiligne</button>
+        <button type="button" class="case-btn" data-preset="circ" data-i18n="case.circ">Circulaire</button>
+        <button type="button" class="case-btn" data-preset="para" data-i18n="case.para">Parabolique</button>
+      </div>
+
+      <div class="field-label"><span data-i18n="left.refTitle">Référentiel d'observation</span></div>
+      <div class="case-grid two-col" id="refGrid">
+        <button type="button" class="case-btn active" data-ref="terre" data-i18n="ref.terre">Terrestre (R₀)</button>
+        <button type="button" class="case-btn" data-ref="mobile" data-i18n="ref.mobile">Mobile (R')</button>
+      </div>
+
+      <div class="regime-note" id="regimeNote">Mouvement rectiligne uniformément varié</div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.v0">Vitesse initiale v₀</span>
+          <span class="field-val" id="valV0">8.0 m/s</span>
         </div>
-    </header>
+        <input type="range" class="slider-input" id="sliderV0" min="2" max="20" step="0.5" value="8">
+      </div>
 
-    <!-- Zone principale -->
-    <main class="flex flex-col lg:flex-row flex-1 gap-4 min-h-0">
-        
-        <!-- Panneau Gauche : Contrôles -->
-        <div class="control-panel p-5 w-full lg:w-[340px] flex flex-col shrink-0 overflow-y-auto">
-            <h2 class="text-base font-bold mb-4 text-slate-800 border-b-2 border-slate-100 pb-2">Configuration du système</h2>
-            
-            <!-- Type de mouvement -->
-            <div class="mb-5">
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Type de trajectoire et vitesse</label>
-                <select id="mvtType" class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 font-medium cursor-pointer">
-                    <option value="ru">Rectiligne Uniforme</option>
-                    <option value="ra">Rectiligne Accéléré</option>
-                    <option value="rr">Rectiligne Ralenti</option>
-                    <option value="cu">Circulaire Uniforme</option>
-                </select>
-            </div>
-
-            <h2 class="text-base font-bold mt-2 mb-3 text-slate-800 border-b-2 border-slate-100 pb-2">Options d'affichage</h2>
-            
-            <!-- Checkboxes -->
-            <div class="space-y-3 mb-6">
-                <label class="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 rounded-lg border border-transparent hover:border-slate-200 transition-colors">
-                    <input type="checkbox" id="showV" checked class="w-5 h-5 text-red-600 bg-gray-100 border-gray-300 rounded focus:ring-red-500 focus:ring-2">
-                    <div class="flex flex-col">
-                        <span class="text-slate-800 font-semibold text-sm">Vecteur Vitesse (<span class="italic text-red-600 font-bold">V</span>)</span>
-                    </div>
-                </label>
-                
-                <label class="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 rounded-lg border border-transparent hover:border-slate-200 transition-colors">
-                    <input type="checkbox" id="showChrono" checked class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2">
-                    <div class="flex flex-col">
-                        <span class="text-slate-800 font-semibold text-sm">Chronophotographie</span>
-                        <span class="text-slate-500 text-xs">Intervalle régulier Δt = 0.5s</span>
-                    </div>
-                </label>
-            </div>
-
-            <h2 class="text-base font-bold mt-auto mb-3 text-slate-800 border-b-2 border-slate-100 pb-2">Contrôle de l'expérience</h2>
-            
-            <div class="mb-5">
-                <label class="flex justify-between items-end mb-2 text-sm font-semibold text-slate-700">
-                    <span>Vitesse de la simulation</span>
-                    <span id="simSpeedDisplay" class="font-mono bg-slate-100 px-2 rounded border border-slate-200">1.0x</span>
-                </label>
-                <input type="range" id="simSpeed" min="0.1" max="2" step="0.1" value="1">
-            </div>
-
-            <div class="flex gap-2">
-                <button id="playBtn" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold transition-colors flex items-center justify-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
-                    Play
-                </button>
-                <button id="resetBtn" class="py-3 px-4 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-semibold transition-colors border border-slate-300">
-                    Reset
-                </button>
-            </div>
+      <div class="slider-group" id="grpAccel">
+        <div class="field-label">
+          <span data-i18n="left.accel">Accélération aₓ</span>
+          <span class="field-val" id="valAccel">2.0 m/s²</span>
         </div>
+        <input type="range" class="slider-input" id="sliderAccel" min="-3" max="6" step="0.5" value="2">
+      </div>
 
-        <!-- Espace Simulation & Télémétrie -->
-        <div class="flex-1 flex flex-col gap-4 min-w-0">
-            <!-- Canvas -->
-            <div id="canvas-wrapper" class="flex-1 w-full relative">
-                <canvas id="simCanvas"></canvas>
-                <!-- Indication d'échelle -->
-                <div class="absolute bottom-3 right-3 bg-white/90 border border-slate-300 p-1.5 rounded text-xs font-semibold text-slate-600 shadow-sm flex items-center gap-2">
-                    <span>Échelle : 1 carreau = 1m</span>
-                    <div class="w-[50px] h-1 bg-slate-800"></div>
-                </div>
-            </div>
-
-            <!-- Télémétrie (Données en temps réel) -->
-            <div class="control-panel p-4 flex flex-wrap md:flex-nowrap justify-between gap-4 shrink-0">
-                <div class="data-box flex-1 flex flex-col items-center justify-center">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Temps (t)</span>
-                    <span id="timeData" class="font-mono text-2xl font-bold text-slate-800">0.00 <span class="text-sm font-semibold text-slate-500">s</span></span>
-                </div>
-                <div class="data-box flex-1 flex flex-col items-center justify-center border-l-4 border-l-red-500">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Vitesse (v)</span>
-                    <span id="velData" class="font-mono text-2xl font-bold text-red-600">0.00 <span class="text-sm font-semibold text-red-400">m/s</span></span>
-                </div>
-                <div class="data-box flex-1 flex flex-col items-center justify-center border-l-4 border-l-emerald-500">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Position (x, y)</span>
-                    <span id="posData" class="font-mono text-2xl font-bold text-emerald-600">0.00 <span class="text-sm font-semibold text-emerald-400">m</span></span>
-                </div>
-            </div>
+      <div class="slider-group" id="grpRadius" style="display:none;">
+        <div class="field-label">
+          <span data-i18n="left.radius">Rayon R de la trajectoire</span>
+          <span class="field-val" id="valRadius">3.0 m</span>
         </div>
-    </main>
+        <input type="range" class="slider-input" id="sliderRadius" min="1.5" max="5.0" step="0.25" value="3">
+      </div>
 
-    <script>
-        const canvas = document.getElementById('simCanvas');
-        const ctx = canvas.getContext('2d');
-        const wrapper = document.getElementById('canvas-wrapper');
+      <div class="slider-group" id="grpAngle" style="display:none;">
+        <div class="field-label">
+          <span data-i18n="left.angle">Angle de tir α</span>
+          <span class="field-val" id="valAngle">45°</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderAngle" min="15" max="80" step="1" value="45">
+      </div>
 
-        // UI Elements
-        const selectMvt = document.getElementById('mvtType');
-        const showVCheck = document.getElementById('showV');
-        const showChronoCheck = document.getElementById('showChrono');
-        const simSpeedSlider = document.getElementById('simSpeed');
-        const playBtn = document.getElementById('playBtn');
-        const resetBtn = document.getElementById('resetBtn');
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.tau">Intervalle chrono τ</span>
+          <span class="field-val" id="valTau">0.25 s</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderTau" min="0.10" max="0.60" step="0.05" value="0.25">
+      </div>
 
-        const outTime = document.getElementById('timeData');
-        const outVel = document.getElementById('velData');
-        const outPos = document.getElementById('posData');
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.speed">Vitesse d'animation</span>
+          <span class="field-val" id="valSpeed">1.00×</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderSpeed" min="0.25" max="2.5" step="0.25" value="1">
+      </div>
 
-        // Constantes visuelles
-        const pxPerMeter = 50; // 50 pixels = 1 mètre (taille du quadrillage)
-        const dtChrono = 0.5; // Intervalle de temps pour la chronophotographie (secondes)
+      <div class="time-scrub-box">
+        <div class="field-label" style="margin-bottom:4px;">
+          <span data-i18n="left.time">Temps manuel t</span>
+          <span class="field-val" id="valTime">0.00 s</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderTime" min="0" max="500" step="1" value="0">
+        <div class="time-ticks">
+          <span>0</span><span>25%</span><span>50%</span><span>75%</span><span id="tickTmax">t_max</span>
+        </div>
+      </div>
 
-        // État de la simulation
-        let state = {
-            t: 0,
-            x: 0, y: 0,
-            vx: 0, vy: 0,
-            ax: 0, ay: 0,
-            isPlaying: false,
-            speedScale: 1,
-            mvt: 'ru', // ru, ra, rr, cu
-            
-            // Pour la chronophotographie
-            chronoMarks: [],
-            lastMarkTime: -dtChrono, // Pour placer une marque à t=0 immédiatement
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+          <i class="fas fa-pause" id="playIcon"></i>
+          <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn secondary" id="btnReset">
+          <i class="fas fa-redo"></i>
+          <span data-i18n="ctrl.reset">Réinitialiser</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
-            // Centre de la trajectoire circulaire
-            cx: 0, cy: 0, radius: 3, omega: Math.PI / 2
-        };
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-crosshairs"></i> <span data-i18n="center.motionTitle">Trajectoire &amp; Chronophotographie</span></h2>
+        <span class="panel-badge mode-rect" id="modeBadge">Rectiligne</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="motion">
+        <button type="button" class="zoom-trigger" data-zoom="motion"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="motionCanvas" width="720" height="305"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="legend.vel">Vecteur vitesse v⃗</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.acc">Vecteur accélération a⃗</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> <span data-i18n="legend.chrono">Positions Mᵢ (τ)</span></span>
+          <span class="legend-item"><span class="swatch dashed"></span> <span data-i18n="legend.traj">Trajectoire</span></span>
+        </div>
+      </div>
+    </div>
 
-        // Redimensionnement du canvas
-        function resizeCanvas() {
-            canvas.width = wrapper.clientWidth;
-            canvas.height = wrapper.clientHeight;
-            resetSim(); // Réinitialise pour bien se centrer si redimensionnement
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-line"></i> <span data-i18n="center.graphTitle">Évolution temporelle : x(t), y(t), v(t)</span></h2>
+        <span class="panel-badge" id="graphTmaxBadge">0 → 3.0 s</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showX" checked><span class="swatch" style="background:#3dd9c5;"></span> x(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showY" checked><span class="swatch" style="background:#a78bfa;"></span> y(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showV" checked><span class="swatch" style="background:#e8a33d;"></span> v(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showVx"><span class="swatch" style="background:#38bdf8;"></span> vₓ(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showVy"><span class="swatch" style="background:#f43f5e;"></span> vᵧ(t)</label>
+      </div>
+      <div class="canvas-wrap" data-zoom="graph">
+        <button type="button" class="zoom-trigger" data-zoom="graph"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="graphCanvas" width="720" height="305"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> x(t) (m)</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> y(t) (m)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> v(t) (m/s)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-bolt"></i> <span data-i18n="center.energyTitle">Diagramme d'énergie (m = 1 kg)</span></h2>
+        <span class="panel-badge" id="energyEmBadge">Em = Ec + Epp</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="energy">
+        <button type="button" class="zoom-trigger" data-zoom="energy"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="energyCanvas" width="720" height="210"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> Ec = ½·m·v²</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> Epp = m·g·y</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> Em = Ec + Epp</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie en direct</span></h2>
+        <span class="panel-badge" id="teleRefBadge">R₀</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.pos">Position (x ; y)</span>
+          <span class="tele-val" id="telePos">(0.00 ; 0.00) m</span>
+          <span class="tele-formula" id="telePosF"></span>
+        </div>
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.vel">Norme vitesse v(t)</span>
+          <span class="tele-val" id="teleVel">8.00 m/s</span>
+          <span class="tele-formula" id="teleVelF"></span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl" data-i18n="tele.compV">Composantes (vₓ ; vᵧ)</span>
+          <span class="tele-val" id="teleCompV">(8.00 ; 0.00)</span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.acc">Accélération a(t)</span>
+          <span class="tele-val" id="teleAcc">2.00 m/s²</span>
+        </div>
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.ec">Énergie cinétique Ec</span>
+          <span class="tele-val" id="teleEc">32.0 J</span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl" data-i18n="tele.ep">Énergie potentielle Epp</span>
+          <span class="tele-val" id="teleEp">0.0 J</span>
+        </div>
+      </div>
+
+      <div class="energy-panel">
+        <div class="energy-head">
+          <span data-i18n="tele.energyBar">Répartition Ec / Epp</span>
+          <span id="teleEmVal">Em = 32.0 J</span>
+        </div>
+        <div class="energy-stacked">
+          <div class="seg-ec" id="segEc" style="width:100%"></div>
+          <div class="seg-ep" id="segEp" style="width:0%"></div>
+        </div>
+        <div class="energy-legend">
+          <span id="legEcPct">■ Ec: 100%</span>
+          <span id="legEpPct">■ Epp: 0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Équations horaires</span></h2>
+        <span class="panel-badge" id="eqVarBadge">OM(t)</span>
+      </div>
+
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="pos">OM(t)</button>
+        <button type="button" class="eq-tab" data-var="vel">v(t)</button>
+        <button type="button" class="eq-tab" data-var="acc">a(t)</button>
+        <button type="button" class="eq-tab" data-var="traj">y(x)</button>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-block-title" id="eqTitle1" data-i18n="eq.defTitle">Expression vectorielle</div>
+          <div class="eq-math" id="eqMath1"></div>
+        </div>
+        <div class="eq-block gold">
+          <div class="eq-block-title" id="eqTitle2" data-i18n="eq.coordTitle">Équations paramétriques</div>
+          <div class="eq-math" id="eqMath2"></div>
+        </div>
+        <div class="eq-block violet">
+          <div class="eq-block-title" id="eqTitle3" data-i18n="eq.numTitle">Application numérique</div>
+          <div class="eq-math" id="eqMath3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1440" height="610"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const G = 9.81;
+
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    mode: 'rect',       // 'rect' | 'circ' | 'para'
+    ref: 'terre',       // 'terre' | 'mobile'
+    eqVar: 'pos',       // 'pos' | 'vel' | 'acc' | 'traj'
+    v0: 8,
+    accel: 2,
+    radius: 3,
+    angleDeg: 45,
+    tau: 0.25,
+    speed: 1,
+    t: 0,
+    playing: true,
+    lastFrameMs: null,
+    zoomTarget: null
+  };
+
+  const I18N = {
+    fr: {
+      'header.title': 'Le Mouvement & Référentiels',
+      'header.sub': 'Tronc Commun & Bac · Cinématique · DARRSSY',
+      'header.back': 'Simulations',
+      'preset.rectShort': 'Rectiligne',
+      'preset.circShort': 'Circulaire',
+      'preset.paraShort': 'Parabolique',
+      'left.title': 'Paramètres du mouvement',
+      'left.badge': 'Cinématique',
+      'left.cases': 'Type de trajectoire',
+      'case.rect': 'Rectiligne',
+      'case.circ': 'Circulaire',
+      'case.para': 'Parabolique',
+      'left.refTitle': "Référentiel d'observation",
+      'ref.terre': 'Terrestre (R₀)',
+      'ref.mobile': "Mobile (R')",
+      'left.v0': 'Vitesse initiale v₀',
+      'left.accel': 'Accélération aₓ',
+      'left.radius': 'Rayon R de la trajectoire',
+      'left.angle': 'Angle de tir α',
+      'left.tau': 'Intervalle chrono τ',
+      'left.speed': "Vitesse d'animation",
+      'left.time': 'Temps manuel t',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.motionTitle': 'Trajectoire & Chronophotographie',
+      'center.graphTitle': 'Évolution temporelle : x(t), y(t), v(t)',
+      'center.energyTitle': "Diagramme d'énergie (m = 1 kg)",
+      'legend.vel': 'Vecteur vitesse v⃗',
+      'legend.acc': 'Vecteur accélération a⃗',
+      'legend.chrono': 'Positions Mᵢ (τ)',
+      'legend.traj': 'Trajectoire',
+      'right.teleTitle': 'Télémétrie en direct',
+      'tele.pos': 'Position (x ; y)',
+      'tele.vel': 'Norme vitesse v(t)',
+      'tele.compV': 'Composantes (vₓ ; vᵧ)',
+      'tele.acc': 'Accélération a(t)',
+      'tele.ec': 'Énergie cinétique Ec',
+      'tele.ep': 'Énergie potentielle Epp',
+      'tele.energyBar': 'Répartition Ec / Epp',
+      'right.eqTitle': 'Équations horaires',
+      'eq.defTitle': 'Expression vectorielle',
+      'eq.coordTitle': 'Équations paramétriques',
+      'eq.numTitle': 'Application numérique',
+      'note.rect.terre': 'R₀ (Terrestre) : MRUV selon Ox',
+      'note.rect.mobile': "R' (Mobile à v₀) : mouvement purement accéléré x' = ½·a·t²",
+      'note.circ.terre': 'R₀ (Terrestre) : MCU de rayon R et vitesse angulaire ω = v₀/R',
+      'note.circ.mobile': "R' (Tournant avec M) : le mobile paraît immobile en x' = R",
+      'note.para.terre': 'R₀ (Terrestre) : chute libre avec vitesse initiale (parabole)',
+      'note.para.mobile': "R' (Chariot à v₀ₓ) : chute verticale rectiligne x' = 0",
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'الحركة والمراجع (الكينماتيك)',
+      'header.sub': 'الجذع المشترك والبكالوريا · الميكانيك · DARRSSY',
+      'header.back': 'المحاكاة',
+      'preset.rectShort': 'مستقيمية',
+      'preset.circShort': 'دائرية',
+      'preset.paraShort': 'شلجمية',
+      'left.title': 'إعدادات الحركة',
+      'left.badge': 'الكينماتيك',
+      'left.cases': 'طبيعة المسار',
+      'case.rect': 'مستقيمية',
+      'case.circ': 'دائرية',
+      'case.para': 'شلجمية',
+      'left.refTitle': 'المرجع المختار',
+      'ref.terre': 'أرضي (R₀)',
+      'ref.mobile': "متحرك (R')",
+      'left.v0': 'السرعة البدئية v₀',
+      'left.accel': 'التسارع aₓ',
+      'left.radius': 'شعاع المسار R',
+      'left.angle': 'زاوية القذف α',
+      'left.tau': 'المدة الزمنية τ',
+      'left.speed': 'سرعة المحاكاة',
+      'left.time': 'الزمن اليدوي t',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.motionTitle': 'المسار والتصوير المتتالي',
+      'center.graphTitle': 'التطور الزمني: x(t) و y(t) و v(t)',
+      'center.energyTitle': 'مخطط الطاقة (m = 1 kg)',
+      'legend.vel': 'متجهة السرعة v⃗',
+      'legend.acc': 'متجهة التسارع a⃗',
+      'legend.chrono': 'المواضع Mᵢ (τ)',
+      'legend.traj': 'المسار',
+      'right.teleTitle': 'القياسات المباشرة',
+      'tele.pos': 'الموضع (x ; y)',
+      'tele.vel': 'منظم السرعة v(t)',
+      'tele.compV': 'المركبتان (vₓ ; vᵧ)',
+      'tele.acc': 'التسارع a(t)',
+      'tele.ec': 'الطاقة الحركية Ec',
+      'tele.ep': 'طاقة الوضع الثقالية Epp',
+      'tele.energyBar': 'توزيع الطاقة Ec / Epp',
+      'right.eqTitle': 'المعادلات الزمنية',
+      'eq.defTitle': 'التعبير المتجهي',
+      'eq.coordTitle': 'المعادلات البارامترية',
+      'eq.numTitle': 'التطبيق العددي',
+      'note.rect.terre': 'المرجع الأرضي R₀ : حركة مستقيمية متغيرة بانتظام',
+      'note.rect.mobile': "المرجع المتحرك R' (بسرعة v₀) : حركة بتسارع دون سرعة بدئية",
+      'note.circ.terre': 'المرجع الأرضي R₀ : حركة دائرية منتظمة بشعاع R و ω = v₀/R',
+      'note.circ.mobile': "المرجع الدوار R' : يبدو المتحرك ساكناً في الموضع x' = R",
+      'note.para.terre': 'المرجع الأرضي R₀ : قذيفة في مجال الثقالة (مسار شلجمي)',
+      'note.para.mobile': "المرجع المتحرك R' (بسرعة v₀ₓ) : سقوط رأسي مستقيمي x' = 0",
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
+
+  function getMotionParams() {
+    if (state.mode === 'rect') {
+      const tMax = 3.0;
+      return { tMax, omega: 0, v0x: state.v0, v0y: 0 };
+    }
+    if (state.mode === 'circ') {
+      const omega = state.v0 / state.radius;
+      const T = (2 * Math.PI) / omega;
+      return { tMax: Math.max(2.0, T * 1.5), omega, T, v0x: 0, v0y: 0 };
+    }
+    const rad = (state.angleDeg * Math.PI) / 180;
+    const v0x = state.v0 * Math.cos(rad);
+    const v0y = state.v0 * Math.sin(rad);
+    const tFlight = Math.max(0.6, (2 * v0y) / G);
+    return { tMax: tFlight, omega: 0, v0x, v0y, rad };
+  }
+
+  function evalAt(tRaw) {
+    const p = getMotionParams();
+    const t = Math.max(0, Math.min(p.tMax, tRaw));
+    let x = 0, y = 0, vx = 0, vy = 0, ax = 0, ay = 0;
+    let xr = 0, yr = 0, vxr = 0, vyr = 0, axr = 0, ayr = 0;
+
+    if (state.mode === 'rect') {
+      x = state.v0 * t + 0.5 * state.accel * t * t;
+      y = 0;
+      vx = state.v0 + state.accel * t;
+      vy = 0;
+      ax = state.accel;
+      ay = 0;
+
+      if (state.ref === 'mobile') {
+        xr = 0.5 * state.accel * t * t;
+        yr = 0;
+        vxr = state.accel * t;
+        vyr = 0;
+        axr = state.accel;
+        ayr = 0;
+      } else {
+        xr = x; yr = y; vxr = vx; vyr = vy; axr = ax; ayr = ay;
+      }
+    } else if (state.mode === 'circ') {
+      const ang = p.omega * t;
+      const R = state.radius;
+      x = R * Math.cos(ang);
+      y = R * Math.sin(ang);
+      vx = -R * p.omega * Math.sin(ang);
+      vy = R * p.omega * Math.cos(ang);
+      ax = -R * p.omega * p.omega * Math.cos(ang);
+      ay = -R * p.omega * p.omega * Math.sin(ang);
+
+      if (state.ref === 'mobile') {
+        xr = R; yr = 0; vxr = 0; vyr = 0; axr = 0; ayr = 0;
+      } else {
+        xr = x; yr = y; vxr = vx; vyr = vy; axr = ax; ayr = ay;
+      }
+    } else {
+      x = p.v0x * t;
+      y = Math.max(0, p.v0y * t - 0.5 * G * t * t);
+      vx = p.v0x;
+      vy = p.v0y - G * t;
+      ax = 0;
+      ay = -G;
+
+      if (state.ref === 'mobile') {
+        xr = 0; yr = y; vxr = 0; vyr = vy; axr = 0; ayr = ay;
+      } else {
+        xr = x; yr = y; vxr = vx; vyr = vy; axr = ax; ayr = ay;
+      }
+    }
+
+    const v = Math.hypot(vxr, vyr);
+    const a = Math.hypot(axr, ayr);
+    const m = 1.0;
+    const Ec = 0.5 * m * v * v;
+    const yRef = state.mode === 'circ' ? (yr + state.radius) : Math.max(0, yr);
+    const Epp = m * G * yRef;
+    const Em = Ec + Epp;
+
+    return { t, x: xr, y: yr, vx: vxr, vy: vyr, ax: axr, ay: ayr, xLab: x, yLab: y, v, a, Ec, Epp, Em, p };
+  }
+
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    regimeNote: document.getElementById('regimeNote'),
+    modeBadge: document.getElementById('modeBadge'),
+    teleRefBadge: document.getElementById('teleRefBadge'),
+    graphTmaxBadge: document.getElementById('graphTmaxBadge'),
+    energyEmBadge: document.getElementById('energyEmBadge'),
+    sliderV0: document.getElementById('sliderV0'),
+    sliderAccel: document.getElementById('sliderAccel'),
+    sliderRadius: document.getElementById('sliderRadius'),
+    sliderAngle: document.getElementById('sliderAngle'),
+    sliderTau: document.getElementById('sliderTau'),
+    sliderSpeed: document.getElementById('sliderSpeed'),
+    sliderTime: document.getElementById('sliderTime'),
+    grpAccel: document.getElementById('grpAccel'),
+    grpRadius: document.getElementById('grpRadius'),
+    grpAngle: document.getElementById('grpAngle'),
+    valV0: document.getElementById('valV0'),
+    valAccel: document.getElementById('valAccel'),
+    valRadius: document.getElementById('valRadius'),
+    valAngle: document.getElementById('valAngle'),
+    valTau: document.getElementById('valTau'),
+    valSpeed: document.getElementById('valSpeed'),
+    valTime: document.getElementById('valTime'),
+    tickTmax: document.getElementById('tickTmax'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    telePos: document.getElementById('telePos'),
+    telePosF: document.getElementById('telePosF'),
+    teleVel: document.getElementById('teleVel'),
+    teleVelF: document.getElementById('teleVelF'),
+    teleCompV: document.getElementById('teleCompV'),
+    teleAcc: document.getElementById('teleAcc'),
+    teleEc: document.getElementById('teleEc'),
+    teleEp: document.getElementById('teleEp'),
+    teleEmVal: document.getElementById('teleEmVal'),
+    segEc: document.getElementById('segEc'),
+    segEp: document.getElementById('segEp'),
+    legEcPct: document.getElementById('legEcPct'),
+    legEpPct: document.getElementById('legEpPct'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqMath1: document.getElementById('eqMath1'),
+    eqMath2: document.getElementById('eqMath2'),
+    eqMath3: document.getElementById('eqMath3'),
+    motionCanvas: document.getElementById('motionCanvas'),
+    graphCanvas: document.getElementById('graphCanvas'),
+    energyCanvas: document.getElementById('energyCanvas'),
+    showX: document.getElementById('showX'),
+    showY: document.getElementById('showY'),
+    showV: document.getElementById('showV'),
+    showVx: document.getElementById('showVx'),
+    showVy: document.getElementById('showVy'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
+
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || key;
+  }
+
+  function renderTex(el, tex, displayMode = false) {
+    if (!el) return;
+    if (window.katex) {
+      window.katex.render(tex, el, { throwOnError: false, displayMode });
+    } else {
+      el.textContent = tex;
+    }
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '') {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    const ang = Math.atan2(dy, dx);
+    const head = Math.min(11, Math.max(7, len * 0.25));
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = 'bold 12px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x2 + 13 * Math.cos(ang), y2 + 13 * Math.sin(ang) + 4);
+    }
+    ctx.restore();
+  }
+
+  function renderMotionCanvas(targetCanvas = dom.motionCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.motionCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle blueprint grid
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.08)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+    const p = getMotionParams();
+    const now = evalAt(state.t);
+
+    // Determine coordinate mapping to keep trajectory centered cleanly
+    let mapX, mapY, xMin = 0, xMax = 10, yMin = -2, yMax = 2;
+    if (state.mode === 'rect') {
+      const endPos = evalAt(p.tMax).x;
+      const vals = [0, endPos];
+      for (let s = 0; s <= 20; s++) vals.push(evalAt((s / 20) * p.tMax).x);
+      xMin = Math.min(...vals) - 2;
+      xMax = Math.max(...vals) + 2;
+      if (xMax - xMin < 8) { xMin -= 2; xMax += 4; }
+      const padX = 56;
+      mapX = xv => padX + ((xv - xMin) / (xMax - xMin)) * (w - 2 * padX);
+      mapY = () => h * 0.56;
+    } else if (state.mode === 'circ') {
+      const R = state.radius;
+      const pxPerM = Math.min((w - 140) / (2.4 * R), (h - 70) / (2.4 * R));
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      mapX = xv => cx + xv * pxPerM;
+      mapY = yv => cy - yv * pxPerM;
+    } else {
+      const xRange = state.ref === 'mobile' ? 4 : Math.max(4, p.v0x * p.tMax);
+      const yPeak = Math.max(1.5, (p.v0y * p.v0y) / (2 * G));
+      const padL = 62, padR = 44, padT = 36, padB = 46;
+      const pxPerM = Math.min((w - padL - padR) / xRange, (h - padT - padB) / (yPeak * 1.15));
+      const originX = state.ref === 'mobile' ? w * 0.5 : padL;
+      const originY = h - padB;
+      mapX = xv => originX + xv * pxPerM;
+      mapY = yv => originY - yv * pxPerM;
+    }
+
+    // Draw reference axes
+    const ox = mapX(0);
+    const oy = mapY(0);
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(26, oy); ctx.lineTo(w - 24, oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, h - 22); ctx.lineTo(ox, 22); ctx.stroke();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.ref === 'mobile' ? "O'" : 'O', ox + 6, oy + 14);
+    ctx.fillText(state.ref === 'mobile' ? "x'" : 'x', w - 34, oy - 6);
+    ctx.fillText(state.ref === 'mobile' ? "y'" : 'y', ox + 8, 28);
+
+    // Draw full dashed trajectory
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(232, 163, 61, 0.55)';
+    ctx.lineWidth = 2;
+    if (state.mode === 'circ' && state.ref === 'terre') {
+      const rPx = Math.abs(mapX(state.radius) - mapX(0));
+      ctx.beginPath(); ctx.arc(ox, oy, rPx, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      ctx.beginPath();
+      for (let s = 0; s <= 120; s++) {
+        const pt = evalAt((s / 120) * p.tMax);
+        const px = mapX(pt.x);
+        const py = mapY(pt.y);
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Draw solid traversed path up to state.t
+    if (state.t > 0 && !(state.mode === 'circ' && state.ref === 'mobile')) {
+      ctx.strokeStyle = '#3dd9c5';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const nSteps = 90;
+      for (let s = 0; s <= nSteps; s++) {
+        const pt = evalAt((s / nSteps) * state.t);
+        const px = mapX(pt.x);
+        const py = mapY(pt.y);
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Chronophotographie markers every tau
+    const maxIdx = Math.floor(state.t / state.tau + 1e-6);
+    for (let k = 0; k <= maxIdx; k++) {
+      const tk = k * state.tau;
+      const mk = evalAt(tk);
+      const px = mapX(mk.x);
+      const py = mapY(mk.y);
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0d1626'; ctx.lineWidth = 1.2; ctx.stroke();
+      if (k % 2 === 0 || maxIdx <= 7) {
+        ctx.fillStyle = '#c4b5fd';
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`M${k}`, px, py - 10);
+      }
+    }
+
+    // Draw radius vector for circular
+    const curX = mapX(now.x);
+    const curY = mapY(now.y);
+    if (state.mode === 'circ') {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(curX, curY); ctx.stroke();
+    }
+
+    // Moving frame indicator in mobile reference
+    if (state.ref === 'mobile') {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(14, 14, 178, 26);
+      ctx.strokeRect(14, 14, 178, 26);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(state.mode === 'circ' ? "R' (référentiel tournant)" : "R' (référentiel mobile)", 22, 31);
+    }
+
+    // Mobile sphere
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(curX, curY, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e8a33d'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Velocity & Acceleration vectors
+    const vScale = 4.2;
+    const aScale = 6.0;
+    if (now.v > 0.05) {
+      drawArrow(ctx, curX, curY, curX + now.vx * vScale, curY - now.vy * vScale, '#3dd9c5', 2.6, 'v⃗');
+    }
+    if (now.a > 0.05) {
+      drawArrow(ctx, curX, curY, curX + now.ax * aScale, curY - now.ay * aScale, '#e8a33d', 2.4, 'a⃗');
+    }
+
+    ctx.restore();
+  }
+
+  function renderGraphCanvas(targetCanvas = dom.graphCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.graphCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    const p = getMotionParams();
+    const tMax = p.tMax;
+    const padL = 56, padR = 24, padT = 20, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    // Sample all values to determine symmetric/auto range
+    let minVal = 0, maxVal = 5;
+    const samples = 160;
+    const seriesList = [
+      { on: dom.showX.checked, fn: d => d.x, col: '#3dd9c5' },
+      { on: dom.showY.checked, fn: d => d.y, col: '#a78bfa' },
+      { on: dom.showV.checked, fn: d => d.v, col: '#e8a33d' },
+      { on: dom.showVx.checked, fn: d => d.vx, col: '#38bdf8' },
+      { on: dom.showVy.checked, fn: d => d.vy, col: '#f43f5e' }
+    ];
+
+    for (let s = 0; s <= samples; s++) {
+      const d = evalAt((s / samples) * tMax);
+      seriesList.forEach(sr => {
+        if (!sr.on) return;
+        const val = sr.fn(d);
+        if (val < minVal) minVal = val;
+        if (val > maxVal) maxVal = val;
+      });
+    }
+    const span = Math.max(4, maxVal - minVal);
+    minVal -= span * 0.1;
+    maxVal += span * 0.1;
+
+    const toX = tVal => padL + (tVal / tMax) * plotW;
+    const toY = vVal => padT + ((maxVal - vVal) / (maxVal - minVal)) * plotH;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.12)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 5; k++) {
+      const tk = (k / 5) * tMax;
+      const gx = toX(tk);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${tk.toFixed(1)}s`, gx, padT + plotH + 16);
+    }
+    for (let k = 0; k <= 4; k++) {
+      const val = minVal + (k / 4) * (maxVal - minVal);
+      const gy = toY(val);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(1), padL - 6, gy + 4);
+    }
+
+    // Zero line
+    if (minVal <= 0 && maxVal >= 0) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(padL + plotW, toY(0)); ctx.stroke();
+    }
+
+    const drawCurve = (fn, color, alpha, lw, maxT) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      for (let s = 0; s <= samples; s++) {
+        const ts = (s / samples) * maxT;
+        const val = fn(evalAt(ts));
+        if (s === 0) ctx.moveTo(toX(ts), toY(val));
+        else ctx.lineTo(toX(ts), toY(val));
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    seriesList.forEach(sr => {
+      if (!sr.on) return;
+      drawCurve(sr.fn, sr.col, 0.25, 1.6, tMax);
+      if (state.t > 0) drawCurve(sr.fn, sr.col, 1, 2.5, state.t);
+    });
+
+    const cx = toX(state.t);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+
+    const now = evalAt(state.t);
+    seriesList.forEach(sr => {
+      if (!sr.on) return;
+      ctx.fillStyle = sr.col;
+      ctx.beginPath(); ctx.arc(cx, toY(sr.fn(now)), 4.3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  function renderEnergyCanvas(targetCanvas = dom.energyCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.energyCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    const { tMax } = getMotionParams();
+    const padL = 56, padR = 24, padT = 18, padB = 32;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    let eMax = 10;
+    const samples = 140;
+    for (let s = 0; s <= samples; s++) {
+      const ev = evalAt((s / samples) * tMax);
+      if (ev.Em > eMax) eMax = ev.Em;
+    }
+    eMax *= 1.15;
+
+    const toX = tVal => padL + (tVal / tMax) * plotW;
+    const toY = eVal => padT + ((eMax - eVal) / eMax) * plotH;
+
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.14)';
+    ctx.lineWidth = 1;
+    for (let k = 0; k <= 5; k++) {
+      const tk = (k / 5) * tMax;
+      const gx = toX(tk);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${tk.toFixed(1)}s`, gx, padT + plotH + 15);
+    }
+    [0, 0.5 * eMax, eMax].forEach(val => {
+      const gy = toY(val);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#c4b5fd';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${val.toFixed(0)} J`, padL - 6, gy + 4);
+    });
+
+    const drawE = (fn, col, alpha, lw, maxT) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      for (let s = 0; s <= samples; s++) {
+        const ts = (s / samples) * maxT;
+        const val = fn(evalAt(ts));
+        if (s === 0) ctx.moveTo(toX(ts), toY(val));
+        else ctx.lineTo(toX(ts), toY(val));
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawE(e => e.Ec, '#3dd9c5', 0.25, 1.6, tMax);
+    drawE(e => e.Epp, '#a78bfa', 0.25, 1.6, tMax);
+    drawE(e => e.Em, '#e8a33d', 0.28, 1.8, tMax);
+    if (state.t > 0) {
+      drawE(e => e.Ec, '#3dd9c5', 1, 2.5, state.t);
+      drawE(e => e.Epp, '#a78bfa', 1, 2.5, state.t);
+      drawE(e => e.Em, '#e8a33d', 1, 2.8, state.t);
+    }
+
+    const now = evalAt(state.t);
+    const cx = toX(state.t);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+    [[now.Ec, '#3dd9c5'], [now.Epp, '#a78bfa'], [now.Em, '#e8a33d']].forEach(([val, col]) => {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(cx, toY(val), 4.3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  function renderEquations() {
+    const now = evalAt(state.t);
+    const p = now.p;
+    let t1 = '', t2 = '', t3 = '';
+
+    if (state.mode === 'rect') {
+      const v0eff = state.ref === 'mobile' ? 0 : state.v0;
+      if (state.eqVar === 'pos') {
+        t1 = String.raw`\overrightarrow{OM}(t) = x(t)\,\vec{i}`;
+        t2 = String.raw`x(t) = \frac{1}{2}a_x t^2 + v_{0}\,t`;
+        t3 = String.raw`x(${now.t.toFixed(2)}) = \frac{1}{2}(${state.accel.toFixed(1)})(${now.t.toFixed(2)})^2 + ${v0eff.toFixed(1)}(${now.t.toFixed(2)}) = ${now.x.toFixed(2)}\text{ m}`;
+      } else if (state.eqVar === 'vel') {
+        t1 = String.raw`\vec{v}(t) = \frac{d\overrightarrow{OM}}{dt} = v_x(t)\,\vec{i}`;
+        t2 = String.raw`v_x(t) = a_x t + v_{0}`;
+        t3 = String.raw`v_x(${now.t.toFixed(2)}) = ${state.accel.toFixed(1)} \times ${now.t.toFixed(2)} + ${v0eff.toFixed(1)} = ${now.vx.toFixed(2)}\text{ m/s}`;
+      } else if (state.eqVar === 'acc') {
+        t1 = String.raw`\vec{a}(t) = \frac{d\vec{v}}{dt} = a_x\,\vec{i}`;
+        t2 = String.raw`a_x = \text{cte} = ${state.accel.toFixed(2)}\text{ m/s}^2`;
+        t3 = String.raw`\|\vec{a}\| = ${now.a.toFixed(2)}\text{ m/s}^2`;
+      } else {
+        t1 = String.raw`\text{Trajectoire rectiligne}`;
+        t2 = String.raw`y(x) = 0 \quad (\text{axe } Ox)`;
+        t3 = String.raw`s(t) = |x(t)| = ${Math.abs(now.x).toFixed(2)}\text{ m}`;
+      }
+    } else if (state.mode === 'circ') {
+      const om = p.omega;
+      const ac = (state.v0 * state.v0) / state.radius;
+      if (state.eqVar === 'pos') {
+        t1 = String.raw`\overrightarrow{OM}(t) = R\cos(\omega t)\,\vec{i} + R\sin(\omega t)\,\vec{j}`;
+        t2 = String.raw`s(t) = R\theta(t) = v_0 t,\quad \omega = \frac{v_0}{R} = ${om.toFixed(2)}\text{ rad/s}`;
+        t3 = String.raw`M(${now.x.toFixed(2)}\text{ m}\,;\,${now.y.toFixed(2)}\text{ m})`;
+      } else if (state.eqVar === 'vel') {
+        t1 = String.raw`\vec{v}(t) = v_0\,\vec{u}_\theta \quad (\text{tangente au cercle})`;
+        t2 = String.raw`v = R\omega = \text{cte}`;
+        t3 = String.raw`v = ${state.radius.toFixed(2)} \times ${om.toFixed(2)} = ${now.v.toFixed(2)}\text{ m/s}`;
+      } else if (state.eqVar === 'acc') {
+        t1 = String.raw`\vec{a} = a_t\,\vec{u}_t + a_n\,\vec{u}_n = \frac{v^2}{R}\,\vec{u}_n`;
+        t2 = String.raw`a_t = \frac{dv}{dt} = 0,\quad a_n = \frac{v_0^2}{R} = R\omega^2`;
+        t3 = String.raw`a_n = \frac{${state.v0.toFixed(1)}^2}{${state.radius.toFixed(2)}} = ${ac.toFixed(2)}\text{ m/s}^2`;
+      } else {
+        t1 = String.raw`\text{Équation cartésienne du cercle}`;
+        t2 = String.raw`x^2 + y^2 = R^2`;
+        t3 = String.raw`x^2 + y^2 = ${state.radius.toFixed(2)}^2 = ${(state.radius * state.radius).toFixed(2)}\text{ m}^2`;
+      }
+    } else {
+      const vx0 = state.ref === 'mobile' ? 0 : p.v0x;
+      if (state.eqVar === 'pos') {
+        t1 = String.raw`\overrightarrow{OM}(t) = x(t)\,\vec{i} + y(t)\,\vec{j}`;
+        t2 = String.raw`x(t) = ${vx0.toFixed(2)}\,t,\quad y(t) = -\frac{1}{2}gt^2 + ${p.v0y.toFixed(2)}\,t`;
+        t3 = String.raw`M(${now.x.toFixed(2)}\text{ m}\,;\,${now.y.toFixed(2)}\text{ m})`;
+      } else if (state.eqVar === 'vel') {
+        t1 = String.raw`\vec{v}(t) = v_x\,\vec{i} + v_y(t)\,\vec{j}`;
+        t2 = String.raw`v_x = v_0\cos\alpha,\quad v_y(t) = -gt + v_0\sin\alpha`;
+        t3 = String.raw`v(${now.t.toFixed(2)}) = \sqrt{${now.vx.toFixed(2)}^2 + (${now.vy.toFixed(2)})^2} = ${now.v.toFixed(2)}\text{ m/s}`;
+      } else if (state.eqVar === 'acc') {
+        t1 = String.raw`\vec{a} = \vec{g} = -g\,\vec{j}`;
+        t2 = String.raw`a_x = 0,\quad a_y = -g = -9.81\text{ m/s}^2`;
+        t3 = String.raw`\|\vec{a}\| = 9.81\text{ m/s}^2\;\;(\text{vertical vers le bas})`;
+      } else {
+        t1 = String.raw`\text{Équation de la trajectoire}`;
+        if (state.ref === 'mobile') {
+          t2 = String.raw`x'(t) = 0 \implies \text{chute verticale}`;
+          t3 = String.raw`y'_{\max} = \frac{v_{0y}^2}{2g} = ${((p.v0y * p.v0y) / (2 * G)).toFixed(2)}\text{ m}`;
+        } else {
+          const kCoeff = G / (2 * p.v0x * p.v0x);
+          t2 = String.raw`y(x) = -\frac{g}{2v_0^2\cos^2\alpha}x^2 + (\tan\alpha)\,x`;
+          t3 = String.raw`y(x) = -${kCoeff.toFixed(3)}\,x^2 + ${Math.tan(p.rad).toFixed(2)}\,x`;
         }
-        window.addEventListener('resize', resizeCanvas);
+      }
+    }
 
-        // Initialisation de l'état selon le type de mouvement
-        function resetSim() {
-            state.t = 0;
-            state.chronoMarks = [];
-            state.lastMarkTime = -dtChrono;
-            state.mvt = selectMvt.value;
-            
-            // Calcul du centre vertical du canvas (en mètres)
-            const midY = (canvas.height / 2) / pxPerMeter;
-            const startX = 1; // Commence à 1 mètre du bord gauche
+    dom.eqVarBadge.textContent = state.eqVar === 'pos' ? 'OM(t)' : state.eqVar === 'vel' ? 'v(t)' : state.eqVar === 'acc' ? 'a(t)' : 'y(x)';
+    renderTex(dom.eqMath1, t1, true);
+    renderTex(dom.eqMath2, t2, true);
+    renderTex(dom.eqMath3, t3, true);
+  }
 
-            switch(state.mvt) {
-                case 'ru': // Rectiligne Uniforme : Vitesse constante, a = 0
-                    state.x = startX; state.y = midY;
-                    state.vx = 4; state.vy = 0; // 4 m/s
-                    state.ax = 0; state.ay = 0;
-                    break;
-                case 'ra': // Rectiligne Accéléré : V_initiale = 0, a > 0
-                    state.x = startX; state.y = midY;
-                    state.vx = 0; state.vy = 0;
-                    state.ax = 2; state.ay = 0; // 2 m/s²
-                    break;
-                case 'rr': // Rectiligne Ralenti : V_initiale forte, a < 0
-                    state.x = startX; state.y = midY;
-                    state.vx = 10; state.vy = 0; // 10 m/s au départ
-                    state.ax = -2; state.ay = 0; // Freine de 2 m/s²
-                    break;
-                case 'cu': // Circulaire Uniforme
-                    state.radius = Math.min((canvas.height/2)/pxPerMeter - 1, 3); // Adapte le rayon
-                    state.cx = (canvas.width / 2) / pxPerMeter;
-                    state.cy = midY;
-                    state.omega = Math.PI / 2; // 90 degrés par seconde
-                    // Position initiale (angle 0)
-                    state.x = state.cx + state.radius;
-                    state.y = state.cy;
-                    // Vitesse tangentielle
-                    state.vx = 0; 
-                    state.vy = state.radius * state.omega;
-                    break;
-            }
+  function renderZoom() {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const src = state.zoomTarget === 'motion'
+      ? dom.motionCanvas
+      : (state.zoomTarget === 'graph' ? dom.graphCanvas : dom.energyCanvas);
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    if (state.zoomTarget === 'motion') {
+      dom.zoomTitle.textContent = tr('center.motionTitle');
+      renderMotionCanvas(dom.zoomCanvas, scale);
+    } else if (state.zoomTarget === 'graph') {
+      dom.zoomTitle.textContent = tr('center.graphTitle');
+      renderGraphCanvas(dom.zoomCanvas, scale);
+    } else {
+      dom.zoomTitle.textContent = tr('center.energyTitle');
+      renderEnergyCanvas(dom.zoomCanvas, scale);
+    }
+  }
 
-            // Pause si on réinitialise manuellement
-            if(state.isPlaying && this === resetBtn) {
-                togglePlay();
-            }
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
 
-            updateUI();
-            drawScene();
-        }
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
 
-        // Boucle Physique Mathématique
-        function updatePhysics(dtReal) {
-            if(!state.isPlaying) return;
+  function updatePlayButtonUI() {
+    const cls = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playIcon.className = cls;
+    if (dom.zoomPlayIcon) dom.zoomPlayIcon.className = cls;
+    dom.playLabel.textContent = state.playing ? tr('ctrl.pause') : tr('ctrl.play');
+  }
 
-            let dt = dtReal * state.speedScale;
-            state.t += dt;
+  function updateUI() {
+    const p = getMotionParams();
+    if (state.t > p.tMax) state.t = p.tMax;
+    const now = evalAt(state.t);
 
-            // Mise à jour cinématique
-            if (state.mvt === 'cu') {
-                // Mouvement circulaire
-                let theta = state.omega * state.t;
-                state.x = state.cx + state.radius * Math.cos(theta);
-                state.y = state.cy + state.radius * Math.sin(theta);
-                
-                // Dérivée pour la vitesse : V = R*omega (tangente)
-                state.vx = -state.radius * state.omega * Math.sin(theta);
-                state.vy = state.radius * state.omega * Math.cos(theta);
-            } 
-            else {
-                // Mouvements rectilignes
-                state.vx += state.ax * dt;
-                state.vy += state.ay * dt;
+    dom.grpAccel.style.display = state.mode === 'rect' ? 'block' : 'none';
+    dom.grpRadius.style.display = state.mode === 'circ' ? 'block' : 'none';
+    dom.grpAngle.style.display = state.mode === 'para' ? 'block' : 'none';
 
-                // Stop pour le rectiligne ralenti quand la vitesse s'annule
-                if (state.mvt === 'rr' && state.vx <= 0) {
-                    state.vx = 0;
-                    state.ax = 0;
-                    togglePlay(); // Arrêt automatique
-                }
+    dom.valV0.textContent = `${state.v0.toFixed(1)} m/s`;
+    dom.valAccel.textContent = `${state.accel.toFixed(1)} m/s²`;
+    dom.valRadius.textContent = `${state.radius.toFixed(2)} m`;
+    dom.valAngle.textContent = `${state.angleDeg}°`;
+    dom.valTau.textContent = `${state.tau.toFixed(2)} s`;
+    dom.valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+    dom.valTime.textContent = `${now.t.toFixed(2)} s`;
+    dom.tickTmax.textContent = `${p.tMax.toFixed(1)}s`;
+    dom.sliderTime.value = Math.round((now.t / p.tMax) * 500);
 
-                state.x += state.vx * dt;
-                state.y += state.vy * dt;
+    dom.graphTmaxBadge.textContent = `0 → ${p.tMax.toFixed(2)} s`;
+    dom.teleRefBadge.textContent = state.ref === 'terre' ? 'R₀' : "R'";
+    dom.modeBadge.textContent = tr(`preset.${state.mode}Short`);
+    dom.modeBadge.className = `panel-badge mode-${state.mode}`;
+    dom.regimeNote.textContent = tr(`note.${state.mode}.${state.ref}`);
 
-                // Wrap around screen pour RU et RA (recommence au début)
-                if (state.x * pxPerMeter > canvas.width + 100 && (state.mvt === 'ru' || state.mvt === 'ra')) {
-                    state.x = -1; // Réapparaît à gauche
-                    // On efface la chrono pour faire propre
-                    state.chronoMarks = [];
-                }
-            }
+    dom.telePos.textContent = `(${now.x.toFixed(2)} ; ${now.y.toFixed(2)}) m`;
+    dom.teleVel.textContent = `${now.v.toFixed(2)} m/s`;
+    dom.teleCompV.textContent = `(${now.vx.toFixed(2)} ; ${now.vy.toFixed(2)})`;
+    dom.teleAcc.textContent = `${now.a.toFixed(2)} m/s²`;
+    dom.teleEc.textContent = `${now.Ec.toFixed(1)} J`;
+    dom.teleEp.textContent = `${now.Epp.toFixed(1)} J`;
+    dom.teleEmVal.textContent = `Em = ${now.Em.toFixed(1)} J`;
+    dom.energyEmBadge.textContent = `Em = ${now.Em.toFixed(1)} J`;
 
-            // Enregistrement Chronophotographie
-            if (state.t - state.lastMarkTime >= dtChrono) {
-                state.chronoMarks.push({x: state.x, y: state.y});
-                state.lastMarkTime += dtChrono;
-            }
+    const emTot = Math.max(0.01, now.Em);
+    const ecPct = Math.round((now.Ec / emTot) * 100);
+    const epPct = 100 - ecPct;
+    dom.segEc.style.width = `${ecPct}%`;
+    dom.segEp.style.width = `${epPct}%`;
+    dom.legEcPct.textContent = `■ Ec: ${ecPct}%`;
+    dom.legEpPct.textContent = `■ Epp: ${epPct}%`;
 
-            updateUI();
-        }
+    renderTex(dom.telePosF, String.raw`r = ${Math.hypot(now.x, now.y).toFixed(2)}\text{ m}`);
+    renderTex(dom.teleVelF, String.raw`v = \sqrt{v_x^2+v_y^2}`);
 
-        // Boucle de rendu
-        let lastTime = performance.now();
-        function animate(time) {
-            const dtReal = (time - lastTime) / 1000;
-            lastTime = time;
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === state.mode));
+    document.querySelectorAll('[data-ref]').forEach(b => b.classList.toggle('active', b.dataset.ref === state.ref));
 
-            // Protection contre les lags si l'onglet était inactif
-            if (dtReal < 0.2) { 
-                updatePhysics(dtReal);
-            }
+    renderEquations();
+    renderMotionCanvas();
+    renderGraphCanvas();
+    renderEnergyCanvas();
+    renderZoom();
+  }
 
-            drawScene();
-            requestAnimationFrame(animate);
-        }
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    dom.htmlRoot.setAttribute('lang', lang);
+    dom.htmlRoot.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
 
-        function drawScene() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+    dom.backArrow.className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    updatePlayButtonUI();
+    updateUI();
+  }
 
-            // Dessin de la trajectoire (Guide visuel léger)
-            ctx.beginPath();
-            if (state.mvt === 'cu') {
-                ctx.arc(state.cx * pxPerMeter, state.cy * pxPerMeter, state.radius * pxPerMeter, 0, Math.PI * 2);
-            } else {
-                ctx.moveTo(0, state.y * pxPerMeter);
-                ctx.lineTo(canvas.width, state.y * pxPerMeter);
-            }
-            ctx.strokeStyle = '#cbd5e1';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([8, 8]);
-            ctx.stroke();
-            ctx.setLineDash([]);
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
 
-            // Dessin de la Chronophotographie
-            if (showChronoCheck.checked) {
-                ctx.fillStyle = '#94a3b8'; // Gris pour les traces fantômes
-                for (let mark of state.chronoMarks) {
-                    ctx.beginPath();
-                    ctx.arc(mark.x * pxPerMeter, mark.y * pxPerMeter, 12, 0, Math.PI*2);
-                    ctx.fill();
-                    // Centre
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.beginPath(); ctx.arc(mark.x * pxPerMeter, mark.y * pxPerMeter, 3, 0, Math.PI*2); ctx.fill();
-                    ctx.fillStyle = '#94a3b8'; // Reset
-                }
-            }
+    if (state.playing) {
+      const { tMax } = getMotionParams();
+      state.t = Math.min(tMax, state.t + dtReal * state.speed);
+      if (state.t >= tMax) {
+        state.playing = false;
+        updatePlayButtonUI();
+      }
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
 
-            const px = state.x * pxPerMeter;
-            const py = state.y * pxPerMeter;
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+      state.mode = btn.dataset.preset;
+      state.t = 0;
+      state.playing = true;
+      updatePlayButtonUI();
+      updateUI();
+    }));
+    document.querySelectorAll('[data-ref]').forEach(btn => btn.addEventListener('click', () => {
+      state.ref = btn.dataset.ref;
+      updateUI();
+    }));
+    document.querySelectorAll('.eq-tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.eq-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.eqVar = btn.dataset.var;
+      renderEquations();
+    }));
 
-            // Dessin du Mobile (Voiture/Bille)
-            ctx.fillStyle = '#1e293b';
-            ctx.shadowBlur = 10;
-            ctx.shadowColor = 'rgba(0,0,0,0.2)';
-            ctx.beginPath();
-            ctx.arc(px, py, 16, 0, Math.PI*2);
-            ctx.fill();
-            
-            // Point central G (Centre de gravité)
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = 'white';
-            ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
+    dom.sliderV0.addEventListener('input', e => { state.v0 = parseFloat(e.target.value); updateUI(); });
+    dom.sliderAccel.addEventListener('input', e => { state.accel = parseFloat(e.target.value); updateUI(); });
+    dom.sliderRadius.addEventListener('input', e => { state.radius = parseFloat(e.target.value); updateUI(); });
+    dom.sliderAngle.addEventListener('input', e => { state.angleDeg = parseFloat(e.target.value); updateUI(); });
+    dom.sliderTau.addEventListener('input', e => { state.tau = parseFloat(e.target.value); updateUI(); });
+    dom.sliderSpeed.addEventListener('input', e => { state.speed = parseFloat(e.target.value); updateUI(); });
 
-            // Dessin du vecteur vitesse V
-            if (showVCheck.checked) {
-                const vNorm = Math.sqrt(state.vx*state.vx + state.vy*state.vy);
-                if (vNorm > 0.1) {
-                    // Échelle du vecteur : 1 m/s = 20 pixels
-                    const vScale = 15; 
-                    const angle = Math.atan2(state.vy, state.vx);
-                    const length = vNorm * vScale;
-                    
-                    drawArrow(px, py, length, angle, '#dc2626', 'V');
-                }
-            }
-        }
+    dom.sliderTime.addEventListener('input', e => {
+      const { tMax } = getMotionParams();
+      state.playing = false;
+      state.t = (parseFloat(e.target.value) / 500) * tMax;
+      updatePlayButtonUI();
+      updateUI();
+    });
 
-        function drawArrow(x, y, length, angle, color, label) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(angle);
+    dom.btnPlayPause.addEventListener('click', () => {
+      const { tMax } = getMotionParams();
+      if (!state.playing && state.t >= tMax) state.t = 0;
+      state.playing = !state.playing;
+      updatePlayButtonUI();
+    });
+    dom.btnReset.addEventListener('click', () => {
+      state.t = 0;
+      state.playing = true;
+      updatePlayButtonUI();
+      updateUI();
+    });
 
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(length, 0);
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 4;
-            ctx.lineCap = 'round';
-            ctx.stroke();
+    [dom.showX, dom.showY, dom.showV, dom.showVx, dom.showVy].forEach(el => {
+      el.addEventListener('change', () => { renderGraphCanvas(); renderZoom(); });
+    });
 
-            // Tête de flèche
-            let headSize = 12;
-            ctx.beginPath();
-            ctx.moveTo(length + 2, 0);
-            ctx.lineTo(length - headSize, -headSize*0.6);
-            ctx.lineTo(length - headSize, headSize*0.6);
-            ctx.fillStyle = color;
-            ctx.fill();
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(wrap => wrap.addEventListener('click', () => openZoom(wrap.dataset.zoom)));
+    document.querySelectorAll('.zoom-trigger').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openZoom(btn.dataset.zoom); }));
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
 
-            // Texte (Label)
-            ctx.rotate(-angle); // Redresser le texte pour qu'il soit toujours lisible
-            ctx.fillStyle = color;
-            ctx.font = 'italic bold 20px "Times New Roman", serif';
-            
-            // Position dynamique du label (décalé)
-            let lx = Math.cos(angle) * (length/2) - 10;
-            let ly = Math.sin(angle) * (length/2) - 15;
-            
-            ctx.fillText(label, lx, ly);
-            
-            // Flèche du vecteur au dessus de la lettre
-            ctx.beginPath();
-            ctx.moveTo(lx, ly - 20);
-            ctx.lineTo(lx + 12, ly - 20);
-            ctx.lineTo(lx + 8, ly - 23);
-            ctx.moveTo(lx + 12, ly - 20);
-            ctx.lineTo(lx + 8, ly - 17);
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        // UI Updates
-        function updateUI() {
-            outTime.innerHTML = state.t.toFixed(2) + ' <span class="text-sm font-semibold text-slate-500">s</span>';
-            
-            const vNorm = Math.sqrt(state.vx*state.vx + state.vy*state.vy);
-            outVel.innerHTML = vNorm.toFixed(1) + ' <span class="text-sm font-semibold text-red-400">m/s</span>';
-
-            if(state.mvt === 'cu') {
-                // Pour le mouvement circulaire on affiche les coordonées (x, y) relatives au centre
-                const relX = (state.x - state.cx);
-                const relY = -(state.y - state.cy); // Y inversé car l'axe du canvas descend
-                outPos.innerHTML = `(${relX.toFixed(1)}, ${relY.toFixed(1)})`;
-            } else {
-                // Pour le mouvement rectiligne on affiche X
-                outPos.innerHTML = state.x.toFixed(2) + ' <span class="text-sm font-semibold text-emerald-400">m</span>';
-            }
-        }
-
-        // Actions
-        function togglePlay() {
-            state.isPlaying = !state.isPlaying;
-            if(state.isPlaying) {
-                playBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Pause`;
-                playBtn.classList.replace('bg-blue-600', 'bg-amber-500');
-                playBtn.classList.replace('hover:bg-blue-700', 'hover:bg-amber-600');
-            } else {
-                playBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg> Play`;
-                playBtn.classList.replace('bg-amber-500', 'bg-blue-600');
-                playBtn.classList.replace('hover:bg-amber-600', 'hover:bg-blue-700');
-            }
-        }
-
-        // Événements
-        playBtn.addEventListener('click', togglePlay);
-        resetBtn.addEventListener('click', resetSim);
-        selectMvt.addEventListener('change', resetSim);
-        
-        simSpeedSlider.addEventListener('input', (e) => {
-            state.speedScale = parseFloat(e.target.value);
-            document.getElementById('simSpeedDisplay').innerText = state.speedScale.toFixed(1) + 'x';
-        });
-
-        // Les checkboxes redessinent directement
-        showVCheck.addEventListener('change', drawScene);
-        showChronoCheck.addEventListener('change', drawScene);
-
-        // Initialisation
-        setTimeout(() => {
-            resizeCanvas();
-            requestAnimationFrame(animate);
-        }, 100);
-
-    </script>
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
