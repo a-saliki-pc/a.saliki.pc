@@ -1,622 +1,1438 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Types de Désintégration Radioactive</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* Slate 900 */
-            color: #f8fafc;
-            overflow-x: hidden;
-        }
-        .font-mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-        
-        /* Effets de lueur */
-        .glow-red { box-shadow: 0 0 15px rgba(255, 71, 87, 0.5); }
-        .glow-orange { box-shadow: 0 0 15px rgba(255, 165, 2, 0.5); }
-        .glow-yellow { box-shadow: 0 0 15px rgba(255, 217, 61, 0.5); }
-        .glow-purple { box-shadow: 0 0 15px rgba(165, 94, 234, 0.5); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Types de Désintégration α, β⁻, β⁺, γ (2ème Bac) | DARRSSY</title>
+<meta name="description" content="Simulation interactive des types de désintégration radioactive α, β⁻, β⁺ et γ (2ème Baccalauréat marocain) : lois de conservation de Soddy, diagramme (N, Z) de Segrè et bilan de masse ΔE = |Δm|c².">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-        /* Animation des particules SVG */
-        .particle-anim {
-            transition: transform 1.5s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 1.5s;
-        }
-        .pulse-glow {
-            animation: pulse-op 1s infinite alternate;
-        }
-        @keyframes pulse-op {
-            from { opacity: 0.5; filter: drop-shadow(0 0 5px yellow); }
-            to { opacity: 1; filter: drop-shadow(0 0 15px yellow); }
-        }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
 
-        /* Scrollbar custom */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 10% 25%, rgba(124, 111, 186, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 75%, rgba(42, 157, 143, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
 
-        /* Style pour les isotopes A, Z */
-        .isotope {
-            display: inline-flex;
-            align-items: center;
-            vertical-align: middle;
-            line-height: 1;
-        }
-        .isotope-indices {
-            display: flex;
-            flex-direction: column;
-            text-align: right;
-            margin-right: 0.1rem;
-            font-size: 0.7em;
-            font-weight: bold;
-        }
-    </style>
+/* TOPBAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #241f44 100%);
+  color: #fffdf7; border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(124, 111, 186, 0.2); border: 2px solid #a78bfa; color: #c4b5fd;
+  display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.22rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p {
+  font-size: 0.78rem; color: #a7f3d0;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600;
+}
+
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.regime-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  padding: 3px; gap: 4px; flex-wrap: wrap;
+}
+.regime-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: var(--transition);
+}
+.regime-btn.active[data-preset="alpha"] { background: var(--accent); color: var(--ink); }
+.regime-btn.active[data-preset="beta-"] { background: var(--teal); color: #ffffff; }
+.regime-btn.active[data-preset="beta+"] { background: var(--danger); color: #ffffff; }
+.regime-btn.active[data-preset="gamma"] { background: var(--violet); color: #ffffff; }
+
+.lang-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  border: none; background: transparent; color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 800;
+  padding: 8px 14px; cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink); }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 7px; color: #fffdf7;
+  text-decoration: none; font-size: 0.84rem; font-weight: 600;
+  padding: 8px 13px; border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06);
+  transition: var(--transition);
+}
+.back-link:hover { background: #fffdf7; color: var(--ink); }
+
+/* WORKSPACE */
+.workspace {
+  max-width: 1520px; width: 100%; margin: 0 auto; padding: 22px;
+  display: grid; grid-template-columns: 325px minmax(0, 1.35fr) 395px;
+  gap: 20px; align-items: start; flex: 1;
+}
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
+
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px dashed var(--border);
+}
+.panel-title h2 {
+  font-size: 1.06rem; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title h2 i { color: var(--violet); }
+.panel-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  background: rgba(232, 163, 61, 0.18); border: 1px solid var(--accent-dark); color: var(--ink);
+}
+
+/* LEFT CONTROLS */
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 7px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(42, 157, 143, 0.35); padding: 2px 8px; border-radius: 5px;
+  direction: ltr; unicode-bidi: isolate;
+}
+.case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+.case-btn {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 9px 5px; border-radius: var(--radius-sm);
+  font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  transition: var(--transition); text-align: center; line-height: 1.25;
+}
+.case-btn:hover { border-color: var(--ink); background: #ffffff; }
+.case-btn.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.regime-note {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.74rem;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--violet); padding: 8px 10px;
+  border-radius: var(--radius-sm); color: var(--ink); margin-bottom: 14px;
+}
+[dir="rtl"] .regime-note { border-left: 1.5px solid var(--border); border-right: 4px solid var(--violet); }
+
+.slider-group { margin-bottom: 12px; }
+.slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 7px;
+  border-radius: 4px; background: #e4decb; outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: #ffffff; border: 3px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(22, 33, 62, 0.25); cursor: pointer; transition: transform 0.15s;
+}
+.slider-input::-webkit-slider-thumb:hover { transform: scale(1.12); border-color: var(--teal); }
+.slider-input::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: #ffffff;
+  border: 3px solid var(--ink); cursor: pointer;
+}
+
+.toggle-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 12px; margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.toggle-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.79rem; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.toggle-item input { accent-color: var(--teal); cursor: pointer; }
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 11px 12px; margin-bottom: 14px;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--gray); margin-top: 4px;
+}
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 10px 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--ink); color: #ffffff; }
+.ctrl-btn.primary:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-2px); }
+.ctrl-btn.secondary { background: #ffffff; color: var(--ink); }
+.ctrl-btn.secondary:hover { background: var(--cream); transform: translateY(-2px); }
+
+/* CANVASES */
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(11, 18, 36, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh; background: #0d1626;
+  border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28); color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7; padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body {
+  padding: 14px; background: #0b1422; display: flex;
+  align-items: center; justify-content: center; overflow: auto;
+}
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.78rem; color: var(--gray);
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed #94a3b8; height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 5px 11px; font-size: 0.78rem; font-weight: 700;
+  color: var(--ink); cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+/* RIGHT PANEL */
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 11px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.96rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px;
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 0.75rem; color: var(--ink); direction: ltr;
+}
+
+.energy-panel {
+  margin-top: 12px; background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.energy-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px; }
+.energy-stacked { height: 10px; background: #e2dcc9; border-radius: 5px; overflow: hidden; display: flex; }
+.seg-daughter { background: var(--teal); transition: width 0.1s linear; }
+.seg-particle { background: var(--accent); transition: width 0.1s linear; }
+.energy-legend {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--gray);
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.78rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); }
+.eq-tab.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--violet);
+}
+
+.eq-card {
+  background: #fbf8ef; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.eq-block {
+  background: #ffffff; border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm); padding: 9px 11px;
+}
+[dir="rtl"] .eq-block { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+.eq-block.gold { border-left-color: var(--accent); }
+[dir="rtl"] .eq-block.gold { border-left-color: var(--border); border-right-color: var(--accent); }
+.eq-block.violet { border-left-color: var(--violet); }
+[dir="rtl"] .eq-block.violet { border-left-color: var(--border); border-right-color: var(--violet); }
+.eq-block-title {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--gray); margin-bottom: 5px;
+}
+[dir="rtl"] .eq-block-title { letter-spacing: 0; }
+.eq-math { overflow-x: auto; padding: 2px 0; direction: ltr; text-align: center; font-size: 0.92rem; }
+
+@media (max-width: 1240px) {
+  .workspace { grid-template-columns: 300px minmax(0, 1fr); }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-column: auto; grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
+</style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
 
-    <!-- En-tête -->
-    <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 py-4 px-6 shadow-lg flex flex-col md:flex-row items-center justify-between z-20 gap-4">
-        <div class="flex items-center gap-3">
-            <span class="text-3xl">☢️</span>
-            <div>
-                <h1 class="text-xl md:text-2xl font-black tracking-wide uppercase text-slate-100">
-                    Les Types de Désintégration
-                </h1>
-                <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold">Physique Nucléaire - 2ème Bac PC/SVT</p>
-            </div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-atom"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Types de Désintégration α, β⁻, β⁺, γ</h1>
+      <p data-i18n="header.sub">2ème Baccalauréat (PC · SM · SVT) · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="regime-switcher" role="group" aria-label="Decay Modes">
+      <button type="button" class="regime-btn active" data-preset="alpha">α (⁴₂He)</button>
+      <button type="button" class="regime-btn" data-preset="beta-">β⁻ (⁰₋₁e)</button>
+      <button type="button" class="regime-btn" data-preset="beta+">β⁺ (⁰₊₁e)</button>
+      <button type="button" class="regime-btn" data-preset="gamma">γ (Photon)</button>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Mode de désintégration</span></h2>
+        <span class="panel-badge" id="modeBadge">α · U-238</span>
+      </div>
+
+      <div class="field-label">
+        <span data-i18n="left.modes">Les 4 radioactivités</span>
+      </div>
+      <div class="case-grid">
+        <button type="button" class="case-btn active" data-preset="alpha">α<br>²³⁸U → ²³⁴Th</button>
+        <button type="button" class="case-btn" data-preset="beta-">β⁻<br>¹⁴C → ¹⁴N</button>
+        <button type="button" class="case-btn" data-preset="beta+">β⁺<br>¹³N → ¹³C</button>
+        <button type="button" class="case-btn" data-preset="gamma">γ<br>⁶⁰Co* → ⁶⁰Co</button>
+      </div>
+      <div class="regime-note" id="reactionNote">²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He</div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.speed">Vitesse de simulation</span>
+          <span class="field-val" id="valSpeed">1.00×</span>
         </div>
-        <div class="text-xs font-bold bg-slate-800 text-slate-300 px-4 py-2 rounded-lg border border-slate-700 shadow-inner text-center">
-            Lois de Soddy :<br>
-            <span class="text-cyan-400">Conservation de A et Z</span>
+        <input type="range" class="slider-input" id="sliderSpeed" min="0.25" max="2.5" step="0.25" value="1.0">
+      </div>
+
+      <div class="toggle-box">
+        <label class="toggle-item"><input type="checkbox" id="chkVectors" checked> <span data-i18n="opt.vectors">Vecteurs recul &amp; impulsion p</span></label>
+        <label class="toggle-item"><input type="checkbox" id="chkNeutrino" checked> <span data-i18n="opt.neutrino">Afficher neutrino / antineutrino (ν, ν̄)</span></label>
+      </div>
+
+      <div class="time-scrub-box">
+        <div class="field-label" style="margin-bottom:4px;">
+          <span data-i18n="left.phase">Phase de la réaction</span>
+          <span class="field-val" id="valPhase">0%</span>
         </div>
-    </header>
+        <input type="range" class="slider-input" id="sliderPhase" min="0" max="100" step="1" value="0">
+        <div class="time-ticks">
+          <span data-i18n="tick.before">Noyau père</span>
+          <span data-i18n="tick.emit">Émission</span>
+          <span data-i18n="tick.after">Noyau fils</span>
+        </div>
+      </div>
 
-    <main class="flex-1 flex flex-col p-4 md:p-6 max-w-[1400px] mx-auto w-full gap-6">
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+          <i class="fas fa-pause" id="playIcon"></i>
+          <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn secondary" id="btnReset">
+          <i class="fas fa-redo"></i>
+          <span data-i18n="ctrl.reset">Redéclencher</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
-        <!-- BOUTONS DE SÉLECTION DU TYPE -->
-        <nav class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <button onclick="selectType('alpha')" id="btn-alpha" class="type-btn glow-red bg-slate-800 border-2 border-[#ff4757] text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-transform transform hover:scale-105">
-                <span class="text-3xl font-black text-[#ff4757]">α</span>
-                <span class="text-sm font-bold uppercase tracking-wider">Alpha</span>
-            </button>
-            <button onclick="selectType('betaminus')" id="btn-betaminus" class="type-btn bg-slate-800 border-2 border-slate-700 text-slate-400 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-transform transform hover:scale-105">
-                <span class="text-3xl font-black text-[#ffa502]">β⁻</span>
-                <span class="text-sm font-bold uppercase tracking-wider">Bêta Moins</span>
-            </button>
-            <button onclick="selectType('betaplus')" id="btn-betaplus" class="type-btn bg-slate-800 border-2 border-slate-700 text-slate-400 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-transform transform hover:scale-105">
-                <span class="text-3xl font-black text-[#ffd93d]">β⁺</span>
-                <span class="text-sm font-bold uppercase tracking-wider">Bêta Plus</span>
-            </button>
-            <button onclick="selectType('gamma')" id="btn-gamma" class="type-btn bg-slate-800 border-2 border-slate-700 text-slate-400 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-transform transform hover:scale-105">
-                <span class="text-3xl font-black text-[#a55eea]">γ</span>
-                <span class="text-sm font-bold uppercase tracking-wider">Gamma</span>
-            </button>
-        </nav>
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-bullseye"></i> <span data-i18n="center.animTitle">Animation nucléaire : Noyau père → Noyau fils + Particule</span></h2>
+        <span class="panel-badge" id="stateBadge">Instable</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="anim">
+        <button type="button" class="zoom-trigger" data-zoom="anim"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="animCanvas" width="720" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> <span data-i18n="legend.proton">Proton (p⁺)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span> <span data-i18n="legend.neutron">Neutron (n⁰)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.particle">Particule émise</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> <span data-i18n="legend.recoil">Recul noyau fils</span></span>
+        </div>
+      </div>
+    </div>
 
-        <!-- ZONE DYNAMIQUE (Change selon le type) -->
-        <section id="dynamic-content" class="grid grid-cols-1 lg:grid-cols-2 gap-6 transition-opacity duration-300">
-            
-            <!-- Colonne Gauche : Théorie & Équation -->
-            <div class="flex flex-col gap-6">
-                <!-- Définition -->
-                <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-                    <div id="card-color-bar" class="absolute top-0 left-0 w-1.5 h-full bg-[#ff4757]"></div>
-                    <h2 class="text-xl font-black text-white mb-2 flex items-center gap-2">
-                        <span id="type-title">Désintégration Alpha (α)</span>
-                    </h2>
-                    <p id="type-desc" class="text-sm text-slate-300 mb-4 leading-relaxed">
-                        Émission d'un noyau d'hélium (2 protons, 2 neutrons). Concerne principalement les noyaux lourds (A > 200).
-                    </p>
-                    
-                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-700 pb-1">Que se passe-t-il dans le noyau ?</h3>
-                    <p id="type-mechanism" class="text-sm text-slate-300 mb-4">
-                        Le noyau père se sépare d'un bloc de 4 nucléons (particule α) pour devenir un noyau fils plus léger et plus stable.
-                    </p>
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-project-diagram"></i> <span data-i18n="center.segreTitle">Diagramme (N, Z) de Segrè</span></h2>
+        <span class="panel-badge" id="segreShiftBadge">(ΔN = −2, ΔZ = −2)</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showValley" checked><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="pill.valley">Vallée de stabilité</span></label>
+        <label class="curve-pill"><input type="checkbox" id="showNZ" checked><span class="swatch dashed"></span> N = Z</label>
+        <label class="curve-pill"><input type="checkbox" id="showVec" checked><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="pill.vec">Déplacement (ΔN, ΔZ)</span></label>
+      </div>
+      <div class="canvas-wrap" data-zoom="segre">
+        <button type="button" class="zoom-trigger" data-zoom="segre"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="segreCanvas" width="720" height="295"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> <span data-i18n="legend.parent">Noyau père (N₁, Z₁)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="legend.daughter">Noyau fils (N₂, Z₂)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.trans">Transition</span></span>
+        </div>
+      </div>
+    </div>
 
-                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 border-b border-slate-700 pb-1">Équation Générale</h3>
-                    <div id="type-eq-gen" class="font-mono text-lg font-bold bg-slate-950 p-4 rounded-xl border border-slate-800 text-center text-white flex justify-center items-center gap-2">
-                        <!-- Rempli par JS -->
-                    </div>
-                </div>
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-balance-scale"></i> <span data-i18n="center.energyTitle">Diagramme énergétique &amp; Bilan de masse ΔE = |Δm|·c²</span></h2>
+        <span class="panel-badge" id="energyBadge">ΔE = 4.27 MeV</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="energy">
+        <button type="button" class="zoom-trigger" data-zoom="energy"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="energyCanvas" width="720" height="215"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> m_avant·c²</span>
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> m_après·c²</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> ΔE = |Δm|·c²</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                <!-- Exemple Réel -->
-                <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl">
-                    <h3 class="text-sm font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2 mb-4">
-                        💡 Exemple concret
-                    </h3>
-                    <div id="type-eq-ex" class="font-mono text-xl font-bold bg-slate-900 p-4 rounded-xl border border-slate-700 text-center text-[#ff4757] flex justify-center items-center gap-2 mb-4 shadow-inner">
-                        <!-- Rempli par JS -->
-                    </div>
-                    <p id="type-context" class="text-sm text-slate-400 leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-800">
-                        <!-- Rempli par JS -->
-                    </p>
-                </div>
-            </div>
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie nucléaire</span></h2>
+        <span class="panel-badge" id="teleModeBadge">Mode α</span>
+      </div>
 
-            <!-- Colonne Droite : Animations -->
-            <div class="flex flex-col gap-6">
-                <!-- Schéma SVG Animé -->
-                <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-sm font-bold text-slate-300 uppercase tracking-widest">🎬 Animation au niveau nucléaire</h3>
-                        <button onclick="playNucleusAnim()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1">
-                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Animer
-                        </button>
-                    </div>
-                    
-                    <div class="relative w-full h-48 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center shadow-inner">
-                        <!-- SVG Container -->
-                        <div id="svg-container" class="w-full h-full"></div>
-                    </div>
-                    
-                    <div class="mt-3 flex justify-center gap-4 text-xs font-bold text-slate-400">
-                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-red-500"></span> Proton</div>
-                        <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Neutron</div>
-                    </div>
-                </div>
+      <div class="telemetry-grid">
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.consA">Conservation de A</span>
+          <span class="tele-val" id="teleConsA">238 = 234 + 4</span>
+          <span class="tele-formula" id="tfConsA"></span>
+        </div>
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.consZ">Conservation de Z</span>
+          <span class="tele-val" id="teleConsZ">92 = 90 + 2</span>
+          <span class="tele-formula" id="tfConsZ"></span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.dm">Perte de masse |Δm|</span>
+          <span class="tele-val" id="teleDm">0.004584 u</span>
+          <span class="tele-formula" id="tfDm"></span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl" data-i18n="tele.dE">Énergie libérée ΔE</span>
+          <span class="tele-val" id="teleDE">4.27 MeV</span>
+          <span class="tele-formula" id="tfDE"></span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl" data-i18n="tele.dEJ">Énergie en Joules</span>
+          <span class="tele-val" id="teleDEJ">6.84×10⁻¹³ J</span>
+        </div>
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.part">Particule émise</span>
+          <span class="tele-val" id="telePart">⁴₂He (α)</span>
+        </div>
+      </div>
 
-                <!-- Test de Pénétration -->
-                <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-sm font-bold text-slate-300 uppercase tracking-widest">🛡️ Pouvoir Pénétrant</h3>
-                        <button onclick="playPenetrationAnim()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center gap-1">
-                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Tester
-                        </button>
-                    </div>
-                    
-                    <div class="relative w-full h-32 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
-                        <canvas id="penCanvas" class="absolute inset-0 w-full h-full block"></canvas>
-                    </div>
-                    <p id="pen-desc" class="text-xs text-slate-400 mt-3 text-center">
-                        La particule α est arrêtée par une simple feuille de papier.
-                    </p>
-                </div>
-            </div>
-        </section>
+      <div class="energy-panel">
+        <div class="energy-head">
+          <span data-i18n="tele.recoilSplit">Répartition énergie cinétique (fils vs particule)</span>
+          <span id="teleSplitRatio">98.3% particule</span>
+        </div>
+        <div class="energy-stacked">
+          <div class="seg-daughter" id="segDaughterE" style="width:1.7%"></div>
+          <div class="seg-particle" id="segPartE" style="width:98.3%"></div>
+        </div>
+        <div class="energy-legend">
+          <span id="teleEcFils">■ Ec(fils): 0.07 MeV</span>
+          <span id="teleEcPart">■ E(part): 4.20 MeV</span>
+        </div>
+      </div>
+    </div>
 
-        <!-- TABLEAU COMPARATIF -->
-        <section class="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-xl mt-4">
-            <h2 class="text-lg font-black text-white mb-4 flex items-center gap-2">
-                📊 Tableau Comparatif
-            </h2>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left text-slate-300">
-                    <thead class="text-xs text-slate-400 uppercase bg-slate-800">
-                        <tr>
-                            <th scope="col" class="px-4 py-3 rounded-tl-lg">Type</th>
-                            <th scope="col" class="px-4 py-3">Particule Émise</th>
-                            <th scope="col" class="px-4 py-3">Variation de A</th>
-                            <th scope="col" class="px-4 py-3">Variation de Z</th>
-                            <th scope="col" class="px-4 py-3 rounded-tr-lg">Pouvoir Pénétrant</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="bg-slate-900 border-b border-slate-800 hover:bg-slate-800/50">
-                            <td class="px-4 py-3 font-bold text-[#ff4757]">α (Alpha)</td>
-                            <td class="px-4 py-3">Noyau d'Hélium (⁴₂He)</td>
-                            <td class="px-4 py-3 font-mono">-4</td>
-                            <td class="px-4 py-3 font-mono">-2</td>
-                            <td class="px-4 py-3">Faible (Papier)</td>
-                        </tr>
-                        <tr class="bg-slate-900 border-b border-slate-800 hover:bg-slate-800/50">
-                            <td class="px-4 py-3 font-bold text-[#ffa502]">β⁻ (Bêta -)</td>
-                            <td class="px-4 py-3">Électron (⁰₋₁e)</td>
-                            <td class="px-4 py-3 font-mono">0</td>
-                            <td class="px-4 py-3 font-mono">+1</td>
-                            <td class="px-4 py-3">Moyen (Aluminium)</td>
-                        </tr>
-                        <tr class="bg-slate-900 border-b border-slate-800 hover:bg-slate-800/50">
-                            <td class="px-4 py-3 font-bold text-[#ffd93d]">β⁺ (Bêta +)</td>
-                            <td class="px-4 py-3">Positon (⁰₊₁e)</td>
-                            <td class="px-4 py-3 font-mono">0</td>
-                            <td class="px-4 py-3 font-mono">-1</td>
-                            <td class="px-4 py-3">Moyen (Aluminium)</td>
-                        </tr>
-                        <tr class="bg-slate-900 hover:bg-slate-800/50">
-                            <td class="px-4 py-3 font-bold text-[#a55eea]">γ (Gamma)</td>
-                            <td class="px-4 py-3">Photon (Onde EM)</td>
-                            <td class="px-4 py-3 font-mono">0</td>
-                            <td class="px-4 py-3 font-mono">0</td>
-                            <td class="px-4 py-3">Très élevé (Plomb)</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Lois de Soddy &amp; Bilan</span></h2>
+        <span class="panel-badge" id="eqVarBadge">Soddy</span>
+      </div>
 
-        <!-- MINI QUIZ -->
-        <section class="bg-slate-800/30 border border-slate-700 rounded-2xl p-6 mb-8">
-            <h2 class="text-lg font-black text-white mb-4 flex items-center gap-2">
-                🧠 Teste tes connaissances
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
-                <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
-                    <p class="text-sm font-bold text-slate-300 mb-2">1. Quelle particule est émise lors de la radioactivité α ?</p>
-                    <details class="cursor-pointer group">
-                        <summary class="text-xs font-bold text-cyan-400 hover:text-cyan-300 outline-none">Voir la réponse</summary>
-                        <p class="mt-2 text-sm text-white bg-slate-800 p-2 rounded">Un noyau d'Hélium (⁴₂He), composé de 2 protons et 2 neutrons.</p>
-                    </details>
-                </div>
-                
-                <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
-                    <p class="text-sm font-bold text-slate-300 mb-2">2. Lors d'une émission β⁻, que se passe-t-il dans le noyau ?</p>
-                    <details class="cursor-pointer group">
-                        <summary class="text-xs font-bold text-cyan-400 hover:text-cyan-300 outline-none">Voir la réponse</summary>
-                        <p class="mt-2 text-sm text-white bg-slate-800 p-2 rounded">Un neutron se transforme en proton, en éjectant un électron (⁰₋₁e).</p>
-                    </details>
-                </div>
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="soddy">Soddy</button>
+        <button type="button" class="eq-tab" data-var="eq">Équation</button>
+        <button type="button" class="eq-tab" data-var="mass">Δm·c²</button>
+        <button type="button" class="eq-tab" data-var="segre">Segrè</button>
+      </div>
 
-                <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
-                    <p class="text-sm font-bold text-slate-300 mb-2">3. Quel rayonnement nécessite un épais mur de plomb pour être arrêté ?</p>
-                    <details class="cursor-pointer group">
-                        <summary class="text-xs font-bold text-cyan-400 hover:text-cyan-300 outline-none">Voir la réponse</summary>
-                        <p class="mt-2 text-sm text-white bg-slate-800 p-2 rounded">Le rayonnement Gamma (γ), car il est constitué de photons très énergétiques et n'a pas de masse.</p>
-                    </details>
-                </div>
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-block-title" id="eqTitle1">Lois de conservation de Soddy</div>
+          <div class="eq-math" id="eqMath1"></div>
+        </div>
+        <div class="eq-block gold">
+          <div class="eq-block-title" id="eqTitle2">Équation de désintégration</div>
+          <div class="eq-math" id="eqMath2"></div>
+        </div>
+        <div class="eq-block violet">
+          <div class="eq-block-title" id="eqTitle3">Bilan massique et énergétique</div>
+          <div class="eq-math" id="eqMath3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
-                <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
-                    <p class="text-sm font-bold text-slate-300 mb-2">4. Que stipulent les lois de Soddy ?</p>
-                    <details class="cursor-pointer group">
-                        <summary class="text-xs font-bold text-cyan-400 hover:text-cyan-300 outline-none">Voir la réponse</summary>
-                        <p class="mt-2 text-sm text-white bg-slate-800 p-2 rounded">Lors d'une réaction nucléaire, il y a conservation du nombre de masse (A) et du nombre de charge (Z).</p>
-                    </details>
-                </div>
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1440" height="630"></canvas>
+    </div>
+  </div>
+</div>
 
-            </div>
-        </section>
+<script>
+(() => {
+  const U_TO_MEV = 931.5;
+  const MEV_TO_J = 1.602176634e-13;
 
-    </main>
+  const MODES = {
+    alpha: {
+      badge: 'α · U-238',
+      parent: { sym: 'U', A: 238, Z: 92, N: 146 },
+      daughter: { sym: 'Th', A: 234, Z: 90, N: 144 },
+      part: { sym: 'He', label: '⁴₂He (α)', A: 4, Z: 2, color: '#e8a33d' },
+      neutrino: '',
+      dN: -2, dZ: -2,
+      dm_u: 0.004584,
+      dE_MeV: 4.27,
+      partFrac: 4.20 / 4.27,
+      eqPlain: '²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He',
+      texEq: '{}^{238}_{92}\\text{U} \\longrightarrow {}^{234}_{90}\\text{Th} + {}^{4}_{2}\\text{He}',
+      texGen: '{}^{A}_{Z}\\text{X} \\longrightarrow {}^{A-4}_{Z-2}\\text{Y} + {}^{4}_{2}\\text{He}',
+      consA: '238 = 234 + 4',
+      consZ: '92 = 90 + 2'
+    },
+    'beta-': {
+      badge: 'β⁻ · C-14',
+      parent: { sym: 'C', A: 14, Z: 6, N: 8 },
+      daughter: { sym: 'N', A: 14, Z: 7, N: 7 },
+      part: { sym: 'e⁻', label: '⁰₋₁e (β⁻)', A: 0, Z: -1, color: '#3dd9c5' },
+      neutrino: 'ν̄ₑ',
+      dN: -1, dZ: +1,
+      dm_u: 0.000168,
+      dE_MeV: 0.156,
+      partFrac: 0.999,
+      eqPlain: '¹⁴₆C → ¹⁴₇N + ⁰₋₁e + ν̄ₑ',
+      texEq: '{}^{14}_{6}\\text{C} \\longrightarrow {}^{14}_{7}\\text{N} + {}^{0}_{-1}\\text{e} + \\bar{\\nu}_e',
+      texGen: '{}^{A}_{Z}\\text{X} \\longrightarrow {}^{A}_{Z+1}\\text{Y} + {}^{0}_{-1}\\text{e} + \\bar{\\nu}_e',
+      consA: '14 = 14 + 0',
+      consZ: '6 = 7 + (-1)'
+    },
+    'beta+': {
+      badge: 'β⁺ · N-13',
+      parent: { sym: 'N', A: 13, Z: 7, N: 6 },
+      daughter: { sym: 'C', A: 13, Z: 6, N: 7 },
+      part: { sym: 'e⁺', label: '⁰₊₁e (β⁺)', A: 0, Z: 1, color: '#f43f5e' },
+      neutrino: 'νₑ',
+      dN: +1, dZ: -1,
+      dm_u: 0.001287,
+      dE_MeV: 1.20,
+      partFrac: 0.999,
+      eqPlain: '¹³₇N → ¹³₆C + ⁰₊₁e + νₑ',
+      texEq: '{}^{13}_{7}\\text{N} \\longrightarrow {}^{13}_{6}\\text{C} + {}^{0}_{+1}\\text{e} + \\nu_e',
+      texGen: '{}^{A}_{Z}\\text{X} \\longrightarrow {}^{A}_{Z-1}\\text{Y} + {}^{0}_{+1}\\text{e} + \\nu_e',
+      consA: '13 = 13 + 0',
+      consZ: '7 = 6 + 1'
+    },
+    gamma: {
+      badge: 'γ · Co-60*',
+      parent: { sym: 'Co*', A: 60, Z: 27, N: 33 },
+      daughter: { sym: 'Co', A: 60, Z: 27, N: 33 },
+      part: { sym: 'γ', label: '⁰₀γ (Photon)', A: 0, Z: 0, color: '#a78bfa' },
+      neutrino: '',
+      dN: 0, dZ: 0,
+      dm_u: 0.001428,
+      dE_MeV: 1.33,
+      partFrac: 0.9999,
+      eqPlain: '⁶⁰₂₇Co* → ⁶⁰₂₇Co + γ',
+      texEq: '{}^{60}_{27}\\text{Co}^* \\longrightarrow {}^{60}_{27}\\text{Co} + \\gamma',
+      texGen: '{}^{A}_{Z}\\text{Y}^* \\longrightarrow {}^{A}_{Z}\\text{Y} + \\gamma',
+      consA: '60 = 60 + 0',
+      consZ: '27 = 27 + 0'
+    }
+  };
 
-    <!-- LOGIQUE JAVASCRIPT -->
-    <script>
-        // --- DONNÉES PÉDAGOGIQUES ---
-        const decayData = {
-            alpha: {
-                id: 'alpha',
-                title: "Désintégration Alpha (α)",
-                color: "#ff4757",
-                glowClass: "glow-red",
-                desc: "Émission d'un noyau d'hélium (2 protons, 2 neutrons). Concerne principalement les noyaux lourds (A > 200).",
-                mechanism: "Le noyau père instable se sépare d'un bloc très stable de 4 nucléons (la particule α) pour devenir un noyau fils plus léger.",
-                eqGen: `
-                    <div class="isotope"><div class="isotope-indices"><span>A</span><span>Z</span></div><span>X</span></div>
-                    <span>→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>A-4</span><span>Z-2</span></div><span>Y</span></div>
-                    <span>+</span>
-                    <div class="isotope"><div class="isotope-indices"><span>4</span><span>2</span></div><span>He</span></div>
-                `,
-                eqEx: `
-                    <div class="isotope"><div class="isotope-indices"><span>238</span><span>92</span></div><span>U</span></div>
-                    <span class="text-white mx-2">→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>234</span><span>90</span></div><span>Th</span></div>
-                    <span class="text-white mx-2">+</span>
-                    <div class="isotope"><div class="isotope-indices"><span>4</span><span>2</span></div><span>He</span></div>
-                `,
-                context: "<strong>L'Uranium-238</strong> se désintègre naturellement en Thorium. La particule α est très ionisante mais très peu pénétrante, elle est arrêtée par quelques centimètres d'air ou une simple feuille de papier.",
-                penStop: 1 // 1: Papier, 2: Alu, 3: Plomb
-            },
-            betaminus: {
-                id: 'betaminus',
-                title: "Désintégration Bêta Moins (β⁻)",
-                color: "#ffa502",
-                glowClass: "glow-orange",
-                desc: "Émission d'un électron (e⁻) et d'un antineutrino. Concerne les noyaux qui ont un excès de neutrons.",
-                mechanism: "Au sein du noyau, un neutron se transforme en proton. Pour conserver la charge, un électron est créé et éjecté à très grande vitesse.",
-                eqGen: `
-                    <div class="isotope"><div class="isotope-indices"><span>A</span><span>Z</span></div><span>X</span></div>
-                    <span>→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>A</span><span>Z+1</span></div><span>Y</span></div>
-                    <span>+</span>
-                    <div class="isotope"><div class="isotope-indices"><span>0</span><span>-1</span></div><span>e</span></div>
-                `,
-                eqEx: `
-                    <div class="isotope"><div class="isotope-indices"><span>14</span><span>6</span></div><span>C</span></div>
-                    <span class="text-white mx-2">→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>14</span><span>7</span></div><span>N</span></div>
-                    <span class="text-white mx-2">+</span>
-                    <div class="isotope"><div class="isotope-indices"><span>0</span><span>-1</span></div><span>e</span></div>
-                `,
-                context: "<strong>Le Carbone-14</strong> utilisé pour la datation archéologique se désintègre par émission β⁻ pour devenir de l'Azote-14 stable. L'électron émis peut traverser du papier mais est arrêté par quelques millimètres d'aluminium.",
-                penStop: 2
-            },
-            betaplus: {
-                id: 'betaplus',
-                title: "Désintégration Bêta Plus (β⁺)",
-                color: "#ffd93d",
-                glowClass: "glow-yellow",
-                desc: "Émission d'un positon (e⁺, antiparticule de l'électron). Concerne les noyaux artificiels ayant un excès de protons.",
-                mechanism: "Au sein du noyau, un proton se transforme en neutron. Pour conserver la charge, un positon (charge +e) est éjecté du noyau.",
-                eqGen: `
-                    <div class="isotope"><div class="isotope-indices"><span>A</span><span>Z</span></div><span>X</span></div>
-                    <span>→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>A</span><span>Z-1</span></div><span>Y</span></div>
-                    <span>+</span>
-                    <div class="isotope"><div class="isotope-indices"><span>0</span><span>+1</span></div><span>e</span></div>
-                `,
-                eqEx: `
-                    <div class="isotope"><div class="isotope-indices"><span>22</span><span>11</span></div><span>Na</span></div>
-                    <span class="text-white mx-2">→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>22</span><span>10</span></div><span>Ne</span></div>
-                    <span class="text-white mx-2">+</span>
-                    <div class="isotope"><div class="isotope-indices"><span>0</span><span>+1</span></div><span>e</span></div>
-                `,
-                context: "<strong>Le Sodium-22</strong> (ou le Fluor-18) se désintègre par β⁺. C'est très utilisé en imagerie médicale (TEP Scan) car le positon émis s'annihile rapidement avec un électron du corps pour émettre des photons.",
-                penStop: 2
-            },
-            gamma: {
-                id: 'gamma',
-                title: "Rayonnement Gamma (γ)",
-                color: "#a55eea",
-                glowClass: "glow-purple",
-                desc: "Émission d'un photon de très haute énergie (onde électromagnétique). Accompagne souvent les désintégrations α et β.",
-                mechanism: "Après une désintégration, le noyau fils est souvent dans un état excité (surplus d'énergie). Il se 'calme' et devient stable en libérant cette énergie sous forme de lumière (photon γ).",
-                eqGen: `
-                    <div class="isotope"><div class="isotope-indices"><span>A</span><span>Z</span></div><span>X*</span></div>
-                    <span>→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>A</span><span>Z</span></div><span>X</span></div>
-                    <span>+</span>
-                    <span class="text-xl mx-1">γ</span>
-                `,
-                eqEx: `
-                    <div class="isotope"><div class="isotope-indices"><span>99m</span><span>43</span></div><span>Tc</span></div>
-                    <span class="text-white mx-2">→</span>
-                    <div class="isotope"><div class="isotope-indices"><span>99</span><span>43</span></div><span>Tc</span></div>
-                    <span class="text-white mx-2">+</span>
-                    <span class="text-xl mx-1">γ</span>
-                `,
-                context: "<strong>Le Technétium-99m</strong> (le 'm' signifie métastable/excité) se désexcite en émettant un rayon gamma. Ce rayonnement est très pénétrant : il faut d'épais murs de plomb ou de béton pour l'arrêter.",
-                penStop: 3
-            }
-        };
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    mode: 'alpha',
+    phase: 0, // 0..1 (0..0.32 unstable quiver, 0.32..1.0 emission + recoil)
+    speed: 1.0,
+    playing: true,
+    showVectors: true,
+    showNeutrino: true,
+    eqVar: 'soddy',
+    zoomTarget: null,
+    lastFrameMs: null
+  };
 
-        let currentType = 'alpha';
+  const I18N = {
+    fr: {
+      'header.title': 'Types de Désintégration α, β⁻, β⁺, γ',
+      'header.sub': '2ème Baccalauréat (PC · SM · SVT) · DARRSSY',
+      'header.back': 'Simulations',
+      'left.title': 'Mode de désintégration',
+      'left.modes': 'Les 4 radioactivités',
+      'left.speed': 'Vitesse de simulation',
+      'opt.vectors': 'Vecteurs recul & impulsion p',
+      'opt.neutrino': 'Afficher neutrino / antineutrino (ν, ν̄)',
+      'left.phase': 'Phase de la réaction',
+      'tick.before': 'Noyau père',
+      'tick.emit': 'Émission',
+      'tick.after': 'Noyau fils',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Redéclencher',
+      'center.animTitle': 'Animation nucléaire : Noyau père → Noyau fils + Particule',
+      'center.segreTitle': 'Diagramme (N, Z) de Segrè',
+      'center.energyTitle': 'Diagramme énergétique & Bilan de masse ΔE = |Δm|·c²',
+      'legend.proton': 'Proton (p⁺)',
+      'legend.neutron': 'Neutron (n⁰)',
+      'legend.particle': 'Particule émise',
+      'legend.recoil': 'Recul noyau fils',
+      'legend.parent': 'Noyau père (N₁, Z₁)',
+      'legend.daughter': 'Noyau fils (N₂, Z₂)',
+      'legend.trans': 'Transition',
+      'pill.valley': 'Vallée de stabilité',
+      'pill.vec': 'Déplacement (ΔN, ΔZ)',
+      'right.teleTitle': 'Télémétrie nucléaire',
+      'tele.consA': 'Conservation de A',
+      'tele.consZ': 'Conservation de Z',
+      'tele.dm': 'Perte de masse |Δm|',
+      'tele.dE': 'Énergie libérée ΔE',
+      'tele.dEJ': 'Énergie en Joules',
+      'tele.part': 'Particule émise',
+      'tele.recoilSplit': 'Répartition énergie cinétique (fils vs particule)',
+      'right.eqTitle': 'Lois de Soddy & Bilan',
+      'state.unstable': 'Noyau père instable',
+      'state.emit': 'Désintégration !',
+      'state.after': 'Noyau fils + particule',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'أنواع التفتتات الإشعاعية α و β⁻ و β⁺ و γ',
+      'header.sub': 'الثانية بكالوريا (ع.ف · ع.ر · ع.ح.أ) · DARRSSY',
+      'header.back': 'المحاكاة',
+      'left.title': 'نمط التفتت الإشعاعي',
+      'left.modes': 'الأنشطة الإشعاعية الأربعة',
+      'left.speed': 'سرعة المحاكاة',
+      'opt.vectors': 'متجهات الارتداد وكمية الحركة p',
+      'opt.neutrino': 'إظهار النوترينو / مضاد النوترينو (ν, ν̄)',
+      'left.phase': 'مرحلة التفاعل',
+      'tick.before': 'النواة الأب',
+      'tick.emit': 'الانبعاث',
+      'tick.after': 'النواة الابن',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة التفتت',
+      'center.animTitle': 'محاكاة نووية: النواة الأب ← النواة الابن + الدقيقة المنبعثة',
+      'center.segreTitle': 'مخطط سيغري (N, Z)',
+      'center.energyTitle': 'المخطط الطاقي والحصيلة الكتلية ΔE = |Δm|·c²',
+      'legend.proton': 'بروتون (p⁺)',
+      'legend.neutron': 'نوترون (n⁰)',
+      'legend.particle': 'الدقيقة المنبعثة',
+      'legend.recoil': 'ارتداد النواة الابن',
+      'legend.parent': 'النواة الأب (N₁, Z₁)',
+      'legend.daughter': 'النواة الابن (N₂, Z₂)',
+      'legend.trans': 'الانتقال النووي',
+      'pill.valley': 'وادي الاستقرار',
+      'pill.vec': 'الإزاحة (ΔN, ΔZ)',
+      'right.teleTitle': 'القياسات النووية',
+      'tele.consA': 'انحفاظ عدد الكتلة A',
+      'tele.consZ': 'انحفاظ عدد الشحنة Z',
+      'tele.dm': 'النقص الكتلي |Δm|',
+      'tele.dE': 'الطاقة المحررة ΔE',
+      'tele.dEJ': 'الطاقة بالجول (J)',
+      'tele.part': 'الدقيقة المنبعثة',
+      'tele.recoilSplit': 'توزيع الطاقة الحركية (الابن مقابل الدقيقة)',
+      'right.eqTitle': 'قوانين صودي والحصيلة',
+      'state.unstable': 'نواة أب غير مستقرة',
+      'state.emit': 'تفتت نووي!',
+      'state.after': 'نواة ابن + دقيقة',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
 
-        // --- GESTION DE L'INTERFACE ---
-        function selectType(type) {
-            currentType = type;
-            const data = decayData[type];
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    modeBadge: document.getElementById('modeBadge'),
+    reactionNote: document.getElementById('reactionNote'),
+    sliderSpeed: document.getElementById('sliderSpeed'),
+    sliderPhase: document.getElementById('sliderPhase'),
+    valSpeed: document.getElementById('valSpeed'),
+    valPhase: document.getElementById('valPhase'),
+    chkVectors: document.getElementById('chkVectors'),
+    chkNeutrino: document.getElementById('chkNeutrino'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    animCanvas: document.getElementById('animCanvas'),
+    segreCanvas: document.getElementById('segreCanvas'),
+    energyCanvas: document.getElementById('energyCanvas'),
+    stateBadge: document.getElementById('stateBadge'),
+    segreShiftBadge: document.getElementById('segreShiftBadge'),
+    energyBadge: document.getElementById('energyBadge'),
+    teleModeBadge: document.getElementById('teleModeBadge'),
+    showValley: document.getElementById('showValley'),
+    showNZ: document.getElementById('showNZ'),
+    showVec: document.getElementById('showVec'),
+    teleConsA: document.getElementById('teleConsA'),
+    teleConsZ: document.getElementById('teleConsZ'),
+    teleDm: document.getElementById('teleDm'),
+    teleDE: document.getElementById('teleDE'),
+    teleDEJ: document.getElementById('teleDEJ'),
+    telePart: document.getElementById('telePart'),
+    tfConsA: document.getElementById('tfConsA'),
+    tfConsZ: document.getElementById('tfConsZ'),
+    tfDm: document.getElementById('tfDm'),
+    tfDE: document.getElementById('tfDE'),
+    teleSplitRatio: document.getElementById('teleSplitRatio'),
+    segDaughterE: document.getElementById('segDaughterE'),
+    segPartE: document.getElementById('segPartE'),
+    teleEcFils: document.getElementById('teleEcFils'),
+    teleEcPart: document.getElementById('teleEcPart'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqTitle1: document.getElementById('eqTitle1'),
+    eqTitle2: document.getElementById('eqTitle2'),
+    eqTitle3: document.getElementById('eqTitle3'),
+    eqMath1: document.getElementById('eqMath1'),
+    eqMath2: document.getElementById('eqMath2'),
+    eqMath3: document.getElementById('eqMath3'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
 
-            // 1. Mise à jour des boutons
-            document.querySelectorAll('.type-btn').forEach(btn => {
-                btn.classList.remove('glow-red', 'glow-orange', 'glow-yellow', 'glow-purple', 'border-[#ff4757]', 'border-[#ffa502]', 'border-[#ffd93d]', 'border-[#a55eea]', 'text-white');
-                btn.classList.add('border-slate-700', 'text-slate-400');
-            });
-            const activeBtn = document.getElementById(`btn-${type}`);
-            activeBtn.classList.remove('border-slate-700', 'text-slate-400');
-            activeBtn.classList.add(data.glowClass, 'text-white');
-            activeBtn.style.borderColor = data.color;
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
+  }
 
-            // 2. Mise à jour du contenu texte
-            document.getElementById('card-color-bar').style.backgroundColor = data.color;
-            document.getElementById('type-title').textContent = data.title;
-            document.getElementById('type-desc').textContent = data.desc;
-            document.getElementById('type-mechanism').textContent = data.mechanism;
-            
-            document.getElementById('type-eq-gen').innerHTML = data.eqGen;
-            document.getElementById('type-eq-ex').innerHTML = data.eqEx;
-            document.getElementById('type-eq-ex').style.color = data.color;
-            document.getElementById('type-context').innerHTML = data.context;
+  function renderMath(el, tex, displayMode = false) {
+    if (!el) return;
+    if (window.katex) {
+      window.katex.render(tex, el, { throwOnError: false, displayMode });
+    } else {
+      el.textContent = tex;
+    }
+  }
 
-            // Update Penetration text
-            const penDesc = document.getElementById('pen-desc');
-            if(type === 'alpha') penDesc.innerHTML = "La particule <span style='color:#ff4757;font-weight:bold;'>α</span> est lourde et chargée : elle est arrêtée par une simple feuille de papier.";
-            else if(type === 'betaminus' || type === 'betaplus') penDesc.innerHTML = "Les particules <span style='color:#ffa502;font-weight:bold;'>β</span> sont légères et rapides : elles traversent le papier mais sont arrêtées par de l'aluminium.";
-            else penDesc.innerHTML = "Le rayonnement <span style='color:#a55eea;font-weight:bold;'>γ</span> n'a ni masse ni charge : il est très pénétrant et nécessite du plomb pour être atténué.";
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    const isAr = lang === 'ar';
+    dom.htmlRoot.lang = lang;
+    dom.htmlRoot.dir = isAr ? 'rtl' : 'ltr';
+    dom.backArrow.className = isAr ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = tr(el.dataset.i18n);
+    });
+    updateUI();
+  }
 
-            // Reset animations
-            resetNucleusSVG();
-            resetPenetration();
+  function renderFormulaChips() {
+    renderMath(dom.tfConsA, 'A_1 = A_2 + A_3');
+    renderMath(dom.tfConsZ, 'Z_1 = Z_2 + Z_3');
+    renderMath(dom.tfDm, '|\\Delta m| = |m_f - m_i|');
+    renderMath(dom.tfDE, '\\Delta E = |\\Delta m|\\,c^2');
+  }
+
+  function renderEquations() {
+    const isAr = state.lang === 'ar';
+    const m = MODES[state.mode];
+    const tab = state.eqVar;
+    const labels = {
+      soddy: isAr ? 'صودي' : 'Soddy',
+      eq: isAr ? 'المعادلة' : 'Équation',
+      mass: 'Δm·c²',
+      segre: isAr ? 'سيغري' : 'Segrè'
+    };
+    dom.eqVarBadge.textContent = labels[tab] || tab;
+
+    if (tab === 'soddy') {
+      dom.eqTitle1.textContent = isAr ? 'قانونا صودي للانحفاظ' : 'Lois de conservation de Soddy';
+      dom.eqTitle2.textContent = isAr ? 'المعادلة العامة للنمط المختار' : 'Forme générale du mode actif';
+      dom.eqTitle3.textContent = isAr ? 'التحقق من الانحفاظ' : 'Vérification numérique';
+      renderMath(dom.eqMath1, 'A_1 = A_2 + A_3 \\quad ; \\quad Z_1 = Z_2 + Z_3', true);
+      renderMath(dom.eqMath2, m.texGen, true);
+      renderMath(dom.eqMath3, `A:\\; ${m.consA},\\quad Z:\\; ${m.consZ}`, true);
+    } else if (tab === 'eq') {
+      dom.eqTitle1.textContent = isAr ? 'المعادلة النووية الحقيقية' : 'Réaction nucléaire réelle';
+      dom.eqTitle2.textContent = isAr ? 'التحول على مستوى النويات' : 'Processus subatomique';
+      dom.eqTitle3.textContent = isAr ? 'انحفاظ كمية الحركة' : 'Conservation de p';
+      renderMath(dom.eqMath1, m.texEq, true);
+      const subTex = state.mode === 'beta-'
+        ? '{}^1_0\\text{n} \\to {}^1_1\\text{p} + {}^{0}_{-1}\\text{e} + \\bar{\\nu}_e'
+        : (state.mode === 'beta+'
+          ? '{}^1_1\\text{p} \\to {}^1_0\\text{n} + {}^{0}_{+1}\\text{e} + \\nu_e'
+          : (state.mode === 'alpha' ? '\\text{Émission de } {}^4_2\\text{He}' : '\\text{Désexcitation } \\Delta E = h\\nu'));
+      renderMath(dom.eqMath2, subTex, true);
+      renderMath(dom.eqMath3, '\\vec{p}_{\\text{fils}} + \\vec{p}_{\\text{part}} = \\vec{0}', true);
+    } else if (tab === 'mass') {
+      dom.eqTitle1.textContent = isAr ? 'النقص الكتلي للتفاعل' : 'Défaut de masse Δm';
+      dom.eqTitle2.textContent = isAr ? 'الطاقة المحررة ΔE' : 'Énergie libérée ΔE';
+      dom.eqTitle3.textContent = isAr ? 'التحويل إلى الجول' : 'Conversion MeV → Joules';
+      renderMath(dom.eqMath1, `|\\Delta m| = ${m.dm_u.toFixed(6)}\\text{ u}`, true);
+      renderMath(dom.eqMath2, `\\Delta E = |\\Delta m|\\cdot 931.5 = ${m.dE_MeV.toFixed(2)}\\text{ MeV}`, true);
+      renderMath(dom.eqMath3, `\\Delta E = ${(m.dE_MeV * MEV_TO_J).toExponential(2)}\\text{ J}`, true);
+    } else {
+      dom.eqTitle1.textContent = isAr ? 'إحداثيات النواة الأب' : 'Coordonnées du noyau père';
+      dom.eqTitle2.textContent = isAr ? 'إحداثيات النواة الابن' : 'Coordonnées du noyau fils';
+      dom.eqTitle3.textContent = isAr ? 'متجهة الانتقال في مخطط سيغري' : 'Vecteur déplacement (ΔN, ΔZ)';
+      renderMath(dom.eqMath1, `(N_1, Z_1) = (${m.parent.N}, ${m.parent.Z})`, true);
+      renderMath(dom.eqMath2, `(N_2, Z_2) = (${m.daughter.N}, ${m.daughter.Z})`, true);
+      renderMath(dom.eqMath3, `(\\Delta N, \\Delta Z) = (${m.dN}, ${m.dZ})`, true);
+    }
+  }
+
+  function drawNucleusCluster(ctx, cx, cy, count, Zcount, radius) {
+    // Deterministic Fibonacci sunflower packing of nucleons
+    const nDots = Math.min(48, Math.max(8, Math.round(count / 4) + 12));
+    const protonFrac = Zcount / Math.max(1, count);
+    for (let i = 0; i < nDots; i++) {
+      const r = radius * 0.78 * Math.sqrt((i + 0.5) / nDots);
+      const ang = i * 2.39996;
+      const nx = cx + r * Math.cos(ang);
+      const ny = cy + r * Math.sin(ang);
+      const isProton = ((i * 7) % 10) < protonFrac * 10;
+      ctx.fillStyle = isProton ? '#f43f5e' : '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(nx, ny, Math.max(4, radius * 0.2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(11, 18, 36, 0.55)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.4) {
+    const dx = x2 - x1, dy = y2 - y1;
+    if (Math.hypot(dx, dy) < 4) return;
+    const ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 9 * Math.cos(ang - 0.4), y2 - 9 * Math.sin(ang - 0.4));
+    ctx.lineTo(x2 - 9 * Math.cos(ang + 0.4), y2 - 9 * Math.sin(ang + 0.4));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderAnimCanvas(canvas = dom.animCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 315;
+    ctx.save();
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
+
+    const m = MODES[state.mode];
+    const p = state.phase;
+    const cy = H * 0.5;
+    const baseCx = W * 0.42;
+
+    if (p < 0.32) {
+      // Unstable parent nucleus vibrating before decay
+      const vib = Math.sin(p * 110) * 3.5;
+      const vibY = Math.cos(p * 95) * 2.5;
+      const glow = ctx.createRadialGradient(baseCx + vib, cy + vibY, 10, baseCx + vib, cy + vibY, 64);
+      glow.addColorStop(0, 'rgba(232, 163, 61, 0.35)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(baseCx + vib, cy + vibY, 64, 0, Math.PI * 2); ctx.fill();
+
+      drawNucleusCluster(ctx, baseCx + vib, cy + vibY, m.parent.A, m.parent.Z, 34);
+      ctx.fillStyle = '#fffdf7';
+      ctx.font = '800 14px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${m.parent.A}${m.parent.sym} (Z=${m.parent.Z})`, baseCx, cy + 58);
+    } else {
+      // Post-decay: flash at p in [0.32, 0.46], daughter recoils left, particle flies right
+      const tPost = (p - 0.32) / 0.68; // 0..1
+      if (tPost < 0.2) {
+        const alphaF = 1 - tPost / 0.2;
+        ctx.fillStyle = `rgba(255, 255, 255, ${alphaF * 0.55})`;
+        ctx.beginPath(); ctx.arc(baseCx, cy, 42 + tPost * 180, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const recoilDist = state.mode === 'alpha' ? 56 * tPost : 18 * tPost;
+      const dx = baseCx - recoilDist;
+      const px = baseCx + 42 + 245 * tPost;
+
+      // Daughter nucleus
+      drawNucleusCluster(ctx, dx, cy, m.daughter.A, m.daughter.Z, 32);
+      ctx.fillStyle = '#52d1c0';
+      ctx.font = '800 13px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${m.daughter.A}${m.daughter.sym} (Z=${m.daughter.Z})`, dx, cy + 56);
+
+      if (state.showVectors && tPost > 0.05) {
+        drawArrow(ctx, dx - 38, cy, dx - 84, cy, '#a78bfa', 2.4);
+        ctx.fillStyle = '#c4b5fd';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText('p_fils', dx - 64, cy - 10);
+      }
+
+      // Emitted particle
+      if (state.mode === 'alpha') {
+        // He-4 cluster (2p + 2n)
+        const offsets = [[-5, -5], [5, -5], [-5, 5], [5, 5]];
+        offsets.forEach(([ox, oy], idx) => {
+          ctx.fillStyle = idx < 2 ? '#f43f5e' : '#38bdf8';
+          ctx.beginPath(); ctx.arc(px + ox, cy + oy, 5.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('⁴₂He (α)', px, cy + 28);
+      } else if (state.mode === 'gamma') {
+        // Wavy gamma photon packet
+        ctx.save();
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const wx = px - 28 + i * 1.4;
+          const wy = cy + Math.sin(i * 0.75 - p * 30) * 10 * Math.sin((i / 40) * Math.PI);
+          if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
         }
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#c4b5fd';
+        ctx.fillText('γ (hν)', px, cy + 28);
+      } else {
+        // e- or e+
+        ctx.fillStyle = m.part.color;
+        ctx.beginPath(); ctx.arc(px, cy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = m.part.color;
+        ctx.fillText(m.part.label, px, cy + 26);
 
-        // --- ANIMATION SVG NOYAU ---
-        function resetNucleusSVG() {
-            const container = document.getElementById('svg-container');
-            const data = decayData[currentType];
-            
-            // Création d'un groupe de protons(rouges) et neutrons(bleus) pour simuler un noyau
-            let circles = '';
-            // Dessinons un amas (noyau père) au centre gauche (x=100, y=100)
-            const cx = 100, cy = 96;
-            
-            // Background cluster
-            const cluster = [
-                [-10,-10,'#3b82f6'], [10,-15,'#ef4444'], [0,-5,'#3b82f6'], [-15,5,'#ef4444'],
-                [15,5,'#3b82f6'], [5,15,'#ef4444'], [-5,20,'#3b82f6'], [0,5,'#ef4444'],
-                [-8,8,'#3b82f6'], [8,-5,'#ef4444'], [-18,-5,'#3b82f6']
-            ];
-            
-            cluster.forEach(p => {
-                circles += `<circle cx="${cx + p[0]}" cy="${cy + p[1]}" r="7" fill="${p[2]}" stroke="#0f172a" stroke-width="1"/>`;
-            });
-
-            // Éléments qui vont s'animer selon le type
-            let animGroup = '';
-            
-            if (currentType === 'alpha') {
-                // Particule Alpha : 2 protons (rouges), 2 neutrons (bleus)
-                animGroup = `
-                    <g id="anim-particle" class="particle-anim" transform="translate(0,0)">
-                        <circle cx="${cx+10}" cy="${cy-5}" r="7" fill="#ef4444" stroke="#0f172a" stroke-width="1"/>
-                        <circle cx="${cx+22}" cy="${cy-5}" r="7" fill="#3b82f6" stroke="#0f172a" stroke-width="1"/>
-                        <circle cx="${cx+16}" cy="${cy+6}" r="7" fill="#ef4444" stroke="#0f172a" stroke-width="1"/>
-                        <circle cx="${cx+28}" cy="${cy+6}" r="7" fill="#3b82f6" stroke="#0f172a" stroke-width="1"/>
-                        <text x="${cx+15}" y="${cy-15}" fill="${data.color}" font-size="14" font-weight="bold" font-family="sans-serif">α</text>
-                    </g>
-                `;
-            } else if (currentType === 'betaminus') {
-                // Neutron devient proton + électron émis
-                circles += `<circle id="trans-nucleon" cx="${cx+15}" cy="${cy}" r="7" fill="#3b82f6" stroke="#0f172a" stroke-width="1" class="transition-colors duration-1000"/>`;
-                animGroup = `
-                    <g id="anim-particle" class="particle-anim opacity-0" transform="translate(0,0)">
-                        <circle cx="${cx+20}" cy="${cy}" r="4" fill="${data.color}" shadow="0 0 5px ${data.color}"/>
-                        <text x="${cx+20}" y="${cy-10}" fill="${data.color}" font-size="14" font-weight="bold" font-family="sans-serif">e⁻</text>
-                    </g>
-                `;
-            } else if (currentType === 'betaplus') {
-                // Proton devient neutron + positon émis
-                circles += `<circle id="trans-nucleon" cx="${cx+15}" cy="${cy}" r="7" fill="#ef4444" stroke="#0f172a" stroke-width="1" class="transition-colors duration-1000"/>`;
-                animGroup = `
-                    <g id="anim-particle" class="particle-anim opacity-0" transform="translate(0,0)">
-                        <circle cx="${cx+20}" cy="${cy}" r="4" fill="${data.color}" />
-                        <text x="${cx+20}" y="${cy-10}" fill="${data.color}" font-size="14" font-weight="bold" font-family="sans-serif">e⁺</text>
-                    </g>
-                `;
-            } else if (currentType === 'gamma') {
-                // Noyau excité (lueur) devient stable, émission onde
-                circles = `<g id="gamma-core" class="pulse-glow">${circles}</g>`;
-                animGroup = `
-                    <g id="anim-particle" class="particle-anim opacity-0" transform="translate(0,0)">
-                        <path d="M ${cx+20} ${cy} Q ${cx+30} ${cy-20} ${cx+40} ${cy} T ${cx+60} ${cy} T ${cx+80} ${cy}" fill="none" stroke="${data.color}" stroke-width="3"/>
-                        <text x="${cx+40}" y="${cy-15}" fill="${data.color}" font-size="16" font-weight="bold" font-family="sans-serif">γ</text>
-                    </g>
-                `;
-            }
-
-            container.innerHTML = `
-                <svg width="100%" height="100%" viewBox="0 0 350 192">
-                    ${circles}
-                    ${animGroup}
-                </svg>
-            `;
+        if (state.showNeutrino && m.neutrino) {
+          const nx = baseCx + 35 + 220 * tPost;
+          const ny = cy - 48 * tPost;
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
+          ctx.beginPath(); ctx.arc(nx, ny, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '700 11px "JetBrains Mono", monospace';
+          ctx.fillText(m.neutrino, nx + 14, ny - 6);
         }
+      }
 
-        function playNucleusAnim() {
-            const particle = document.getElementById('anim-particle');
-            if (!particle) return;
+      if (state.showVectors && tPost > 0.05) {
+        drawArrow(ctx, px + 18, cy, px + 68, cy, m.part.color, 2.4);
+        ctx.fillStyle = m.part.color;
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText('p_part', px + 44, cy - 10);
+      }
+    }
 
-            // Reset
-            particle.style.transform = 'translate(0,0)';
-            if(currentType !== 'alpha') particle.classList.add('opacity-0');
-            
-            const nucleon = document.getElementById('trans-nucleon');
-            if (currentType === 'betaminus' && nucleon) nucleon.setAttribute('fill', '#3b82f6'); // neutron
-            if (currentType === 'betaplus' && nucleon) nucleon.setAttribute('fill', '#ef4444'); // proton
-            
-            const core = document.getElementById('gamma-core');
-            if (currentType === 'gamma' && core) core.classList.add('pulse-glow');
+    // Equation banner at top of canvas
+    ctx.fillStyle = 'rgba(13, 22, 38, 0.8)';
+    ctx.fillRect(16, 14, 270, 32);
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.35)';
+    ctx.strokeRect(16, 14, 270, 32);
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(m.eqPlain, 26, 34);
 
-            // Animate after brief delay
-            setTimeout(() => {
-                if (currentType === 'betaminus' && nucleon) nucleon.setAttribute('fill', '#ef4444'); // devient proton
-                if (currentType === 'betaplus' && nucleon) nucleon.setAttribute('fill', '#3b82f6'); // devient neutron
-                if (currentType === 'gamma' && core) core.classList.remove('pulse-glow'); // perd l'excitation
+    ctx.restore();
+  }
 
-                if(currentType !== 'alpha') particle.classList.remove('opacity-0');
-                particle.style.transform = 'translate(150px, 0)';
-            }, 100);
+  function renderSegreCanvas(canvas = dom.segreCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 295;
+    ctx.save();
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 56, padR = 24, padT = 22, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const m = MODES[state.mode];
+
+    // Dynamic window centered around parent/daughter (N, Z)
+    const minN = Math.max(0, Math.min(m.parent.N, m.daughter.N) - 5);
+    const maxN = Math.max(m.parent.N, m.daughter.N) + 5;
+    const minZ = Math.max(0, Math.min(m.parent.Z, m.daughter.Z) - 5);
+    const maxZ = Math.max(m.parent.Z, m.daughter.Z) + 5;
+
+    const toX = N => padL + ((N - minN) / (maxN - minN)) * plotW;
+    const toY = Z => padT + plotH - ((Z - minZ) / (maxZ - minZ)) * plotH;
+
+    // Grid of (N, Z)
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let N = Math.ceil(minN); N <= maxN; N++) {
+      const x = toX(N);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    }
+    for (let Z = Math.ceil(minZ); Z <= maxZ; Z++) {
+      const y = toY(Z);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    // Stability valley band (approximate N ≈ Z + 0.006*A^2 ~ Z * (1 + 0.005*Z))
+    if (dom.showValley.checked) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(61, 217, 197, 0.14)';
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const Zv = minZ + (i / 40) * (maxZ - minZ);
+        const Nstab = Zv + 0.006 * Zv * Zv;
+        const x = Math.max(padL, Math.min(padL + plotW, toX(Nstab - 1.2)));
+        const y = toY(Zv);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      for (let i = 40; i >= 0; i--) {
+        const Zv = minZ + (i / 40) * (maxZ - minZ);
+        const Nstab = Zv + 0.006 * Zv * Zv;
+        const x = Math.max(padL, Math.min(padL + plotW, toX(Nstab + 1.2)));
+        const y = toY(Zv);
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Line N = Z (if within view)
+    if (dom.showNZ.checked) {
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 50; i++) {
+        const v = Math.max(minN, minZ) + (i / 50) * (Math.min(maxN, maxZ) - Math.max(minN, minZ));
+        if (v >= minN && v <= maxN && v >= minZ && v <= maxZ) {
+          if (!started) { ctx.moveTo(toX(v), toY(v)); started = true; } else ctx.lineTo(toX(v), toY(v));
         }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
 
-        // --- ANIMATION PENETRATION (CANVAS) ---
-        const penCanvas = document.getElementById('penCanvas');
-        const penCtx = penCanvas.getContext('2d');
-        let penAnimId;
-        let penState = { x: 20, isPlaying: false };
+    const px1 = toX(m.parent.N), py1 = toY(m.parent.Z);
+    const px2 = toX(m.daughter.N), py2 = toY(m.daughter.Z);
 
-        function resizePenCanvas() {
-            penCanvas.width = penCanvas.parentElement.clientWidth;
-            penCanvas.height = penCanvas.parentElement.clientHeight;
-            drawPenetration();
-        }
-        window.addEventListener('resize', resizePenCanvas);
+    if (dom.showVec.checked) {
+      if (state.mode === 'gamma') {
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(px1, py1, 18, 0, Math.PI * 1.6); ctx.stroke();
+      } else {
+        drawArrow(ctx, px1, py1, px2, py2, '#e8a33d', 2.8);
+      }
+    }
 
-        function drawPenetration() {
-            if(!penCtx) return;
-            const w = penCanvas.width;
-            const h = penCanvas.height;
-            penCtx.clearRect(0, 0, w, h);
+    // Parent node
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath(); ctx.arc(px1, py1, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#fda4af';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${m.parent.A}${m.parent.sym} (${m.parent.N},${m.parent.Z})`, px1 + 12, py1 - 6);
 
-            // Obstacles
-            const obsY = 20;
-            const obsH = h - 40;
-            
-            // 1. Papier (x=100)
-            penCtx.fillStyle = '#f8fafc'; // Blanc
-            penCtx.fillRect(100, obsY, 5, obsH);
-            penCtx.fillStyle = '#94a3b8';
-            penCtx.font = '10px sans-serif';
-            penCtx.fillText('Papier', 90, h - 5);
+    // Daughter node
+    if (state.mode !== 'gamma') {
+      ctx.fillStyle = '#3dd9c5';
+      ctx.beginPath(); ctx.arc(px2, py2, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#5eead4';
+      ctx.fillText(`${m.daughter.A}${m.daughter.sym} (${m.daughter.N},${m.daughter.Z})`, px2 + 12, py2 + 14);
+    }
 
-            // 2. Aluminium (x=200)
-            penCtx.fillStyle = '#94a3b8'; // Gris clair
-            penCtx.fillRect(200, obsY, 10, obsH);
-            penCtx.fillText('Aluminium', 185, h - 5);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.lang === 'ar' ? 'عدد النوترونات N' : 'Nombre de neutrons N', padL + plotW * 0.5, H - 10);
+    ctx.textAlign = 'left';
+    ctx.fillText('Z', 18, padT + 14);
+    ctx.restore();
+  }
 
-            // 3. Plomb (x=300)
-            penCtx.fillStyle = '#334155'; // Gris foncé
-            penCtx.fillRect(300, obsY, 20, obsH);
-            penCtx.fillText('Plomb', 295, h - 5);
+  function renderEnergyCanvas(canvas = dom.energyCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 215;
+    ctx.save();
+    ctx.scale(scale, scale);
 
-            // Dessin de la particule
-            const data = decayData[currentType];
-            penCtx.fillStyle = data.color;
-            penCtx.shadowBlur = 10;
-            penCtx.shadowColor = data.color;
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
 
-            if (currentType === 'alpha') {
-                penCtx.beginPath(); penCtx.arc(penState.x, h/2, 6, 0, Math.PI*2); penCtx.fill();
-            } else if (currentType === 'betaminus' || currentType === 'betaplus') {
-                penCtx.beginPath(); penCtx.arc(penState.x, h/2, 3, 0, Math.PI*2); penCtx.fill();
-            } else if (currentType === 'gamma') {
-                // Onde (ligne sinusoïdale simple)
-                penCtx.beginPath();
-                for(let i=0; i<30; i++) {
-                    penCtx.lineTo(penState.x - 30 + i, h/2 + Math.sin(i*0.5)*5);
-                }
-                penCtx.strokeStyle = data.color;
-                penCtx.lineWidth = 2;
-                penCtx.stroke();
-            }
-            penCtx.shadowBlur = 0; // reset
-        }
+    const m = MODES[state.mode];
+    const x1 = 100, x2 = 310, x3 = 430, x4 = 640;
+    const yInit = 62;
+    const yFinal = 148;
 
-        function resetPenetration() {
-            penState.x = 20;
-            penState.isPlaying = false;
-            cancelAnimationFrame(penAnimId);
-            resizePenCanvas(); // Appelle drawPenetration()
-        }
+    // Initial mass-energy level
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x1, yInit); ctx.lineTo(x2, yInit); ctx.stroke();
+    ctx.fillStyle = '#fda4af';
+    ctx.font = '700 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`m(${m.parent.A}${m.parent.sym})·c²`, (x1 + x2) * 0.5, yInit - 12);
 
-        function playPenetrationAnim() {
-            resetPenetration();
-            penState.isPlaying = true;
-            
-            const stopPoint = decayData[currentType].penStop === 1 ? 95 : 
-                              decayData[currentType].penStop === 2 ? 195 : 290;
+    // Final mass-energy level
+    ctx.strokeStyle = '#3dd9c5';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x3, yFinal); ctx.lineTo(x4, yFinal); ctx.stroke();
+    ctx.fillStyle = '#5eead4';
+    ctx.fillText(`m(${m.daughter.A}${m.daughter.sym} + ${m.part.sym})·c²`, (x3 + x4) * 0.5, yFinal + 22);
 
-            function loop() {
-                if (!penState.isPlaying) return;
-                
-                penState.x += 3; // vitesse
-                
-                if (penState.x >= stopPoint) {
-                    penState.x = stopPoint;
-                    penState.isPlaying = false;
-                }
-                
-                drawPenetration();
-                
-                if(penState.isPlaying) {
-                    penAnimId = requestAnimationFrame(loop);
-                }
-            }
-            loop();
-        }
+    // Dashed guide
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x2, yInit); ctx.lineTo(x3 + 40, yInit);
+    ctx.stroke();
+    ctx.restore();
 
-        // --- INITIALISATION ---
-        setTimeout(() => {
-            selectType('alpha');
-            resizePenCanvas();
-        }, 100);
+    // Downward energy release arrow
+    drawArrow(ctx, x3 + 20, yInit + 2, x3 + 20, yFinal - 2, '#e8a33d', 2.8);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '800 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`ΔE = |Δm|·c² = ${m.dE_MeV.toFixed(2)} MeV`, x3 + 32, (yInit + yFinal) * 0.5 + 4);
 
-    </script>
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.fillText(`|Δm| = ${m.dm_u.toFixed(6)} u`, 28, H - 14);
+    ctx.restore();
+  }
+
+  function renderZoom() {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const map = {
+      anim: [dom.animCanvas, 'center.animTitle', renderAnimCanvas],
+      segre: [dom.segreCanvas, 'center.segreTitle', renderSegreCanvas],
+      energy: [dom.energyCanvas, 'center.energyTitle', renderEnergyCanvas]
+    };
+    const [src, titleKey, fn] = map[state.zoomTarget];
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    dom.zoomTitle.textContent = tr(titleKey);
+    fn(dom.zoomCanvas, scale);
+  }
+
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function updatePlayButtonUI() {
+    dom.playIcon.className = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.zoomPlayIcon.className = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playLabel.textContent = tr(state.playing ? 'ctrl.pause' : 'ctrl.play');
+  }
+
+  function updateUI() {
+    const m = MODES[state.mode];
+    dom.modeBadge.textContent = m.badge;
+    dom.reactionNote.textContent = m.eqPlain;
+    dom.valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+    dom.valPhase.textContent = `${Math.round(state.phase * 100)}%`;
+    dom.sliderPhase.value = Math.round(state.phase * 100);
+
+    dom.stateBadge.textContent = state.phase < 0.32
+      ? tr('state.unstable')
+      : (state.phase < 0.55 ? tr('state.emit') : tr('state.after'));
+    dom.segreShiftBadge.textContent = `(ΔN = ${m.dN >= 0 ? '+' : ''}${m.dN}, ΔZ = ${m.dZ >= 0 ? '+' : ''}${m.dZ})`;
+    dom.energyBadge.textContent = `ΔE = ${m.dE_MeV.toFixed(2)} MeV`;
+    dom.teleModeBadge.textContent = `Mode ${state.mode}`;
+
+    dom.teleConsA.textContent = m.consA;
+    dom.teleConsZ.textContent = m.consZ;
+    dom.teleDm.textContent = `${m.dm_u.toFixed(6)} u`;
+    dom.teleDE.textContent = `${m.dE_MeV.toFixed(2)} MeV`;
+    dom.teleDEJ.textContent = `${(m.dE_MeV * MEV_TO_J).toExponential(2)} J`;
+    dom.telePart.textContent = m.part.label;
+
+    const ePart = m.dE_MeV * m.partFrac;
+    const eFils = m.dE_MeV - ePart;
+    dom.segPartE.style.width = `${m.partFrac * 100}%`;
+    dom.segDaughterE.style.width = `${(1 - m.partFrac) * 100}%`;
+    dom.teleSplitRatio.textContent = `${(m.partFrac * 100).toFixed(1)}% ${m.part.sym}`;
+    dom.teleEcFils.textContent = `■ Ec(${m.daughter.sym}): ${eFils.toFixed(3)} MeV`;
+    dom.teleEcPart.textContent = `■ E(${m.part.sym}): ${ePart.toFixed(3)} MeV`;
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === state.mode);
+    });
+
+    renderFormulaChips();
+    renderEquations();
+    renderAnimCanvas();
+    renderSegreCanvas();
+    renderEnergyCanvas();
+    renderZoom();
+  }
+
+  function applyPreset(modeKey) {
+    state.mode = modeKey;
+    state.phase = 0;
+    state.playing = true;
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+
+    if (state.playing) {
+      state.phase += dtReal * 0.28 * state.speed;
+      if (state.phase >= 1) state.phase = 0;
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+    document.querySelectorAll('.eq-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.eq-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.eqVar = btn.dataset.var;
+        renderEquations();
+      });
+    });
+
+    dom.sliderSpeed.addEventListener('input', e => { state.speed = parseFloat(e.target.value); updateUI(); });
+    dom.sliderPhase.addEventListener('input', e => {
+      state.playing = false;
+      state.phase = parseInt(e.target.value, 10) / 100;
+      updatePlayButtonUI();
+      updateUI();
+    });
+    dom.chkVectors.addEventListener('change', e => { state.showVectors = e.target.checked; renderAnimCanvas(); renderZoom(); });
+    dom.chkNeutrino.addEventListener('change', e => { state.showNeutrino = e.target.checked; renderAnimCanvas(); renderZoom(); });
+
+    [dom.showValley, dom.showNZ, dom.showVec].forEach(el => {
+      el.addEventListener('change', () => { renderSegreCanvas(); renderZoom(); });
+    });
+
+    dom.btnPlayPause.addEventListener('click', () => {
+      state.playing = !state.playing;
+      updatePlayButtonUI();
+    });
+    dom.btnReset.addEventListener('click', () => {
+      state.phase = 0;
+      state.playing = true;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(wrap => {
+      wrap.addEventListener('click', () => openZoom(wrap.dataset.zoom));
+    });
+    document.querySelectorAll('.zoom-trigger').forEach(btn => {
+      btn.addEventListener('click', e => { e.stopPropagation(); openZoom(btn.dataset.zoom); });
+    });
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
