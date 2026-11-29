@@ -1,654 +1,1495 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> Expérience Magique : Cu + Ag⁺</title>
+<title>Oxydoréduction — Cu + 2Ag⁺ → Cu²⁺ + 2Ag (1ère Bac) | DARRSSY</title>
+<meta name="description" content="Simulation interactive d'oxydoréduction pour la 1ère Baccalauréat marocain : réaction Cu(s) + 2Ag⁺(aq) → Cu²⁺(aq) + 2Ag(s), dépôt d'argent, coloration bleue Cu²⁺, zoom transfert d'électrons 2e⁻, courbes n(t) et m(t), réactif limitant et KaTeX FR/AR.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-        font-family: 'Segoe UI', Tahoma, sans-serif;
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-        color: #fff;
-        min-height: 100vh;
-        padding: 20px;
-        overflow-x: hidden;
-    }
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-    .container { max-width: 1400px; margin: 0 auto; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
 
-    .header {
-        text-align: center;
-        padding: 20px;
-        background: rgba(0,0,0,0.3);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        margin-bottom: 20px;
-        border: 1px solid rgba(255,255,255,0.1);
-    }
-    .header h1 {
-        font-size: 2.5em;
-        background: linear-gradient(90deg, #ffd700, #c0c0c0, #4fc3f7);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 10px;
-    }
-    .header .subtitle {
-        font-size: 1.2em;
-        color: #ffd700;
-        font-style: italic;
-    }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 12% 22%, rgba(42, 157, 143, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 78%, rgba(232, 163, 61, 0.13) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
 
-    .main-grid {
-        display: grid;
-        grid-template-columns: 1fr 380px;
-        gap: 20px;
-    }
+/* TOP DARK HEADER BAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #1c3148 100%);
+  color: #fffdf7;
+  border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(82, 209, 192, 0.16); border: 2px solid var(--mint);
+  color: var(--mint); display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.22rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p {
+  font-size: 0.78rem; color: #f0c27b;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600;
+}
 
-    .stage {
-        background: rgba(0,0,0,0.4);
-        border-radius: 20px;
-        padding: 20px;
-        border: 2px solid rgba(255,215,0,0.3);
-        position: relative;
-        box-shadow: 0 0 40px rgba(255,215,0,0.1);
-    }
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stage-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  padding: 3px; gap: 4px; flex-wrap: wrap;
+}
+.stage-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.stage-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.stage-btn.active { background: var(--teal); color: #fffdf7; box-shadow: 0 2px 8px rgba(42, 157, 143, 0.45); }
 
-    canvas {
-        width: 100%;
-        height: 600px;
-        background: radial-gradient(ellipse at center, #2a2a3e 0%, #1a1a2e 100%);
-        border-radius: 15px;
-        display: block;
-        cursor: pointer;
-    }
+.lang-toggle {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px;
+  padding: 3px; gap: 3px;
+}
+.lang-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 12px; border-radius: 5px; font-size: 0.8rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink-dark); }
 
-    .controls {
-        background: rgba(0,0,0,0.4);
-        border-radius: 20px;
-        padding: 20px;
-        border: 1px solid rgba(255,255,255,0.1);
-        max-height: 640px;
-        overflow-y: auto;
-    }
+.back-link {
+  text-decoration: none; color: #e2e8f0;
+  font-size: 0.8rem; font-weight: 700; padding: 7px 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.back-link:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
-    .controls h2 {
-        color: #ffd700;
-        margin-bottom: 15px;
-        font-size: 1.3em;
-        border-bottom: 2px solid rgba(255,215,0,0.3);
-        padding-bottom: 8px;
-    }
+/* MAIN 3-COLUMN GRID */
+.sim-workspace {
+  width: 100%; max-width: 1520px; margin: 0 auto; padding: 20px;
+  display: grid; grid-template-columns: 335px minmax(460px, 1fr) 390px;
+  gap: 18px; align-items: start;
+}
 
-    .btn {
-        width: 100%;
-        padding: 14px;
-        border: none;
-        border-radius: 12px;
-        font-weight: bold;
-        cursor: pointer;
-        color: white;
-        font-size: 1em;
-        margin-bottom: 10px;
-        transition: all 0.3s;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.4); }
-    .btn-dip { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    .btn-auto { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-reset { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .btn-speed { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 4px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px; transition: var(--transition);
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
 
-    .info-box {
-        background: rgba(255,215,0,0.1);
-        border-left: 4px solid #ffd700;
-        padding: 12px;
-        border-radius: 8px;
-        margin: 15px 0;
-        font-size: 0.9em;
-    }
-    .info-box strong { color: #ffd700; }
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+  border-bottom: 1.5px dashed var(--border);
+}
+.panel-title h2 {
+  font-size: 1.04rem; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title h2 i { color: var(--teal); font-size: 0.95rem; }
+.panel-badge {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.7rem; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; background: var(--cream);
+  border: 1.5px solid var(--border); color: var(--ink);
+}
+.panel-badge.qual-good { background: rgba(42, 157, 143, 0.18); border-color: var(--teal); color: #145b53; }
+.panel-badge.qual-crit { background: rgba(232, 163, 61, 0.22); border-color: var(--accent-dark); color: #7c4c07; }
+.panel-badge.qual-over { background: rgba(192, 72, 63, 0.16); border-color: var(--danger); color: #8c261f; }
 
-    .observation {
-        background: rgba(79, 195, 247, 0.1);
-        border-left: 4px solid #4fc3f7;
-        padding: 12px;
-        border-radius: 8px;
-        margin: 10px 0;
-        font-size: 0.9em;
-        opacity: 0;
-        transition: opacity 0.5s;
-    }
-    .observation.visible { opacity: 1; }
-    .observation strong { color: #4fc3f7; }
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+.case-btn {
+  border: 1.5px solid var(--border); background: var(--cream); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 8px 5px; cursor: pointer;
+  font-size: 0.73rem; font-weight: 700; text-align: center; transition: var(--transition);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.case-btn small { font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; color: var(--gray); }
+.case-btn:hover { border-color: var(--ink); background: #fff; }
+.case-btn.active {
+  background: var(--ink); color: #fffdf7; border-color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(42, 157, 143, 0.45);
+}
+.case-btn.active small { color: var(--mint); }
 
-    .timer {
-        text-align: center;
-        font-size: 2em;
-        font-weight: bold;
-        color: #ffd700;
-        margin: 15px 0;
-        font-family: 'Courier New', monospace;
-    }
+.info-banner {
+  background: rgba(42, 157, 143, 0.1);
+  border: 1.5px solid rgba(42, 157, 143, 0.35);
+  border-radius: var(--radius-sm); padding: 8px 10px;
+  font-size: 0.76rem; font-weight: 600; color: var(--ink); margin-bottom: 14px;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+}
 
-    .legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 15px;
-        font-size: 0.85em;
-    }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .legend-color { width: 14px; height: 14px; border-radius: 3px; border: 1px solid white; }
+.section-sep {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--teal);
+  margin: 12px 0 8px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
 
-    .script-box {
-        background: rgba(0,0,0,0.5);
-        border: 1px solid rgba(255,215,0,0.3);
-        border-radius: 10px;
-        padding: 12px;
-        margin-top: 15px;
-        font-size: 0.85em;
-        font-style: italic;
-        color: #e0e0e0;
-    }
-    .script-box .prof { color: #ffd700; font-weight: bold; }
+.slider-group { margin-bottom: 11px; }
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; gap: 8px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.1);
+  border: 1px solid rgba(42, 157, 143, 0.35);
+  padding: 2px 7px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
 
-    @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
+input[type="range"].slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 7px;
+  background: var(--light); border: 1px solid var(--border);
+  border-radius: 99px; outline: none; cursor: pointer;
+}
+input[type="range"].slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--ink); border: 2.5px solid var(--mint); cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].slider-input::-webkit-slider-thumb:hover { transform: scale(1.14); }
+input[type="range"].slider-input::-moz-range-thumb {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: var(--ink); border: 2.5px solid var(--mint); cursor: pointer;
+}
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 11px; margin: 12px 0;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  color: var(--gray); margin-top: 4px; direction: ltr;
+}
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 9px 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--teal); color: #fffdf7; box-shadow: 3px 3px 0 var(--ink); }
+.ctrl-btn.primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.ctrl-btn.secondary { background: var(--cream); color: var(--ink); }
+.ctrl-btn.secondary:hover { background: #fff; }
+
+/* CENTER PANEL CANVASES */
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  display: inline-flex; align-items: center; gap: 5px;
+  cursor: pointer; transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(11, 18, 36, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh;
+  background: #0d1626; border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28);
+  color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08); color: #fffdf7;
+  padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body {
+  padding: 14px; background: #0b1422;
+  display: flex; align-items: center; justify-content: center; overflow: auto;
+}
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px;
+  font-size: 0.76rem; font-weight: 600; color: var(--gray);
+}
+.legend-items { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed var(--accent); height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 5px 11px;
+  font-size: 0.78rem; font-weight: 700; color: var(--ink);
+  cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+/* RIGHT PANEL TELEMETRY & EQUATIONS */
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 10px 11px;
+}
+.tele-box.span-2 {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px;
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 0.78rem; color: var(--ink); direction: ltr;
+}
+
+.cond-bar {
+  margin-top: 12px; background: var(--cream);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.cond-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px;
+}
+.cond-status {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 12px;
+}
+.cond-status.ok { background: rgba(42, 157, 143, 0.16); color: #145b53; }
+.cond-status.warn { background: rgba(232, 163, 61, 0.22); color: #7c4c07; }
+.cond-status.bad { background: rgba(192, 72, 63, 0.16); color: #8c261f; }
+.cond-scale {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--ink);
+  direction: ltr; text-align: center; background: #fff;
+  border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px;
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 1.5px solid var(--border); background: var(--cream); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 8px 4px;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.73rem; font-weight: 800; cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); background: #fff; }
+.eq-tab.active {
+  background: var(--ink); color: var(--mint); border-color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(42, 157, 143, 0.5);
+}
+
+.eq-card {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+}
+.eq-block { padding: 8px 0; border-bottom: 1px dashed var(--border); }
+.eq-block:last-child { border-bottom: none; padding-bottom: 0; }
+.eq-sub {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--teal); margin-bottom: 6px;
+}
+.katex-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 6px;
+  padding: 9px 10px; overflow-x: auto; text-align: center; direction: ltr;
+  min-height: 44px; display: flex; align-items: center; justify-content: center;
+}
+
+@media (max-width: 1260px) {
+  .sim-workspace { grid-template-columns: 315px 1fr; }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 900px) {
+  .sim-workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
 </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h1>🧪 L'Expérience Magique</h1>
-        <div class="subtitle">Cu + Ag⁺ → Une transformation spectaculaire !</div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-atom"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Oxydoréduction : Cu(s) + 2Ag⁺(aq) → Cu²⁺ + 2Ag</h1>
+      <p data-i18n="header.sub">1ère Baccalauréat (Sc. Ex · SM) · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="stage-switcher" role="group">
+      <button type="button" class="stage-btn active" data-stage="macro">
+        <i class="fas fa-flask"></i>
+        <span data-i18n="stage.macro">Expérience</span>
+      </button>
+      <button type="button" class="stage-btn" data-stage="micro">
+        <i class="fas fa-bolt"></i>
+        <span data-i18n="stage.micro">Transfert 2e⁻</span>
+      </button>
+      <button type="button" class="stage-btn" data-stage="bilan">
+        <i class="fas fa-balance-scale"></i>
+        <span data-i18n="stage.bilan">Bilan matière</span>
+      </button>
     </div>
 
-    <div class="main-grid">
-        <div class="stage">
-            <canvas id="expCanvas"></canvas>
-            <div class="legend">
-                <div class="legend-item"><div class="legend-color" style="background:#d97706"></div>Fil de Cuivre Cu</div>
-                <div class="legend-item"><div class="legend-color" style="background:#c0c0c0"></div>Argent Ag (cristaux)</div>
-                <div class="legend-item"><div class="legend-color" style="background:rgba(79,195,247,0.3)"></div>Solution AgNO₃</div>
-                <div class="legend-item"><div class="legend-color" style="background:#4fc3f7"></div>Ions Cu²⁺ (bleu)</div>
-            </div>
-        </div>
-
-        <div class="controls">
-            <h2> Contrôle de l'expérience</h2>
-
-            <div class="timer" id="timer">00:00</div>
-
-            <button class="btn btn-dip" onclick="dipWire()">🪄 Plonger le fil de cuivre</button>
-            <button class="btn btn-auto" onclick="toggleAuto()">▶️ Lancer la démo automatique</button>
-            <button class="btn btn-speed" onclick="toggleSpeed()">⚡ Vitesse : <span id="speedLabel">1x</span></button>
-            <button class="btn btn-reset" onclick="resetExp()">🔄 Recommencer l'expérience</button>
-
-            <div class="info-box">
-                <strong>💡 Mode d'emploi :</strong><br>
-                Cliquez sur "Plonger le fil" puis observez la transformation. Les cristaux d'argent apparaissent et la solution bleuit !
-            </div>
-
-            <h2 style="margin-top:20px;">👁️ Observations</h2>
-            <div class="observation" id="obs1">
-                <strong>1️</strong> Des cristaux gris/argentés apparaissent sur le fil de cuivre...
-            </div>
-            <div class="observation" id="obs2">
-                <strong>2️⃣</strong> Les cristaux forment des <strong>arborescences</strong> (comme un arbre) !
-            </div>
-            <div class="observation" id="obs3">
-                <strong>3️⃣</strong> La solution incolore devient progressivement <strong>BLEUE</strong> !
-            </div>
-            <div class="observation" id="obs4">
-                <strong>4️⃣</strong> Le fil de cuivre semble "rongé" par endroits...
-            </div>
-
-            <div class="script-box">
-                <span class="prof">👨‍ Prof :</span><br>
-                "Aujourd'hui, je vais faire de la magie. Regardez bien... Que voyez-vous ? Qui peut expliquer ce qui se passe ?"
-            </div>
-        </div>
+    <div class="lang-toggle" role="group">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">عربي</button>
     </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="sim-workspace">
+  <!-- LEFT PANEL -->
+  <section class="panel-card accent-gold">
+    <div class="panel-title">
+      <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Paramètres Initiaux</span></h2>
+      <span class="panel-badge" data-i18n="left.badge">Redox Cu / Ag⁺</span>
+    </div>
+
+    <div class="field-label">
+      <span data-i18n="left.presets">Mélanges initiaux</span>
+    </div>
+    <div class="case-grid">
+      <button type="button" class="case-btn active" data-preset="cuExcess">
+        <span data-i18n="case.cuExcess">Cu excès</span>
+        <small>Ag⁺ limit.</small>
+      </button>
+      <button type="button" class="case-btn" data-preset="stoich">
+        <span data-i18n="case.stoich">Stœchio.</span>
+        <small>n(Cu)=n(Ag⁺)/2</small>
+      </button>
+      <button type="button" class="case-btn" data-preset="agExcess">
+        <span data-i18n="case.agExcess">Ag⁺ excès</span>
+        <small>Cu limit.</small>
+      </button>
+    </div>
+    <div class="info-banner" id="limBanner">Limitant : Ag⁺ · xmax = 10.00 mmol</div>
+
+    <div class="section-sep"><i class="fas fa-cubes"></i> <span data-i18n="sec.reactants">Réactifs (M(Cu)=63.5, M(Ag)=107.9)</span></div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.mCu">Masse initiale m₀(Cu)</span>
+        <span class="field-val" id="valMCu">1.27 g</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderMCu" min="0.10" max="2.00" step="0.01" value="1.27">
+    </div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.cAg">Concentration [Ag⁺]₀</span>
+        <span class="field-val" id="valCAg">0.20 mol/L</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderCAg" min="0.05" max="0.50" step="0.01" value="0.20">
+    </div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.V">Volume solution V</span>
+        <span class="field-val" id="valV">100 mL</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderV" min="50" max="250" step="10" value="100">
+    </div>
+
+    <div class="section-sep"><i class="fas fa-clock"></i> <span data-i18n="sec.anim">Avancement &amp; Animation</span></div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.speed">Vitesse d'animation</span>
+        <span class="field-val" id="valSpeed">1.00×</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderSpeed" min="0.25" max="3" step="0.25" value="1">
+    </div>
+
+    <div class="time-scrub-box">
+      <div class="field-label" style="margin-bottom:4px;">
+        <span data-i18n="left.time">Temps / Avancement (0 → 60 s)</span>
+        <span class="field-val" id="valTime">0.0 s</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderTime" min="0" max="500" step="1" value="0">
+      <div class="time-ticks">
+        <span>0</span><span>15 s</span><span>30 s</span><span>45 s</span><span>60 s</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+        <i class="fas fa-pause" id="playIcon"></i>
+        <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+      </button>
+      <button type="button" class="ctrl-btn secondary" id="btnReset">
+        <i class="fas fa-redo"></i>
+        <span data-i18n="ctrl.reset">Réinitialiser</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-flask"></i> <span data-i18n="center.beakerTitle">Bécher Cu / Ag⁺ &amp; Zoom Transfert de 2e⁻</span></h2>
+        <span class="panel-badge qual-good" id="beakerBadge">[Cu²⁺] = 0.000 mol/L</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="beaker">
+        <button type="button" class="zoom-trigger" data-zoom="beaker"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="beakerCanvas" width="740" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#d97706;"></span> Cu(s)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e2e8f0;"></span> <span data-i18n="legend.agDep">Dépôt Ag(s)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#0ea5e9;"></span> <span data-i18n="legend.cu2">Solution Cu²⁺ (bleu)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#fbbf24;"></span> 2e⁻</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-line"></i> <span data-i18n="center.graphTitle">Évolution n(Ag⁺), n(Cu²⁺), m(Ag) &amp; m(Cu)</span></h2>
+        <span class="panel-badge" id="xmaxBadge">xmax = 10.0 mmol</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showNAg" checked><span class="swatch" style="background:#e2e8f0;"></span> n(Ag⁺) (mmol)</label>
+        <label class="curve-pill"><input type="checkbox" id="showNCu2" checked><span class="swatch" style="background:#38bdf8;"></span> n(Cu²⁺) (mmol)</label>
+        <label class="curve-pill"><input type="checkbox" id="showMAg" checked><span class="swatch" style="background:#52d1c0;"></span> m(Ag) (g)</label>
+        <label class="curve-pill"><input type="checkbox" id="showMCu" checked><span class="swatch" style="background:#e8a33d;"></span> m(Cu) (g)</label>
+      </div>
+      <div class="canvas-wrap" data-zoom="graph">
+        <button type="button" class="zoom-trigger" data-zoom="graph"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="graphCanvas" width="740" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#e2e8f0;"></span> n(Ag⁺)</span>
+          <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span> n(Cu²⁺)</span>
+          <span class="legend-item"><span class="swatch" style="background:#52d1c0;"></span> m(Ag)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> m(Cu)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-bar"></i> <span data-i18n="center.barTitle">Bilan de Matière &amp; Tableau d'Avancement (mmol)</span></h2>
+        <span class="panel-badge" id="barBadge">x = 0.00 mmol</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="bar">
+        <button type="button" class="zoom-trigger" data-zoom="bar"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="barCanvas" width="740" height="215"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch dashed"></span> <span data-i18n="legend.init">État initial n₀</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="legend.now">Quantité à l'instant t</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie Redox</span></h2>
+        <span class="panel-badge" id="telePctBadge">0 %</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-box span-2 teal">
+          <div>
+            <span class="tele-lbl" data-i18n="tele.xmax">Avancement maximal xmax</span>
+            <span class="tele-formula" id="teleXmaxFormula"></span>
+          </div>
+          <span class="tele-val" id="teleXmax">10.00 mmol</span>
+        </div>
+
+        <div class="tele-box span-2 violet">
+          <div>
+            <span class="tele-lbl" data-i18n="tele.x">Avancement instantané x(t)</span>
+            <span class="tele-formula" id="teleXFormula"></span>
+          </div>
+          <span class="tele-val" id="teleX">0.00 mmol</span>
+        </div>
+
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.nag">n(Ag⁺) restant</span>
+          <span class="tele-val" id="teleNAg">20.00 mmol</span>
+        </div>
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.ncu2">n(Cu²⁺) formé</span>
+          <span class="tele-val" id="teleNCu2">0.00 mmol</span>
+        </div>
+
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.mcu">m(Cu) restant</span>
+          <span class="tele-val" id="teleMCu">1.27 g</span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.mag">m(Ag) déposé</span>
+          <span class="tele-val" id="teleMAg">0.00 g</span>
+        </div>
+      </div>
+
+      <div class="cond-bar">
+        <div class="cond-head">
+          <span data-i18n="tele.limLabel">Réactif limitant :</span>
+          <span class="cond-status ok" id="limStatus">Ag⁺ limitant</span>
+        </div>
+        <div class="cond-scale" id="limCompare">n₀(Cu)=20.0 mmol · n₀(Ag⁺)/2=10.0 mmol</div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Équations &amp; Relations Bac</span></h2>
+        <span class="panel-badge" id="eqVarBadge">Demi-éq.</span>
+      </div>
+
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="half" data-i18n="tab.half">Demi-éq.</button>
+        <button type="button" class="eq-tab" data-var="bilan" data-i18n="tab.bilan">Bilan</button>
+        <button type="button" class="eq-tab" data-var="lim" data-i18n="tab.lim">Limitant</button>
+        <button type="button" class="eq-tab" data-var="mass" data-i18n="tab.mass">Masses</button>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.exprTitle">Expression littérale</div>
+          <div class="katex-box" id="eqExpr"></div>
+        </div>
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.condTitle">Relation du cours</div>
+          <div class="katex-box" id="eqCond"></div>
+        </div>
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.numTitle">Application numérique</div>
+          <div class="katex-box" id="eqNum"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1480" height="630"></canvas>
+    </div>
+  </div>
 </div>
 
 <script>
-const canvas = document.getElementById('expCanvas');
-const ctx = canvas.getContext('2d');
+(() => {
+  const M_CU = 63.5;   // g/mol
+  const M_AG = 107.9;  // g/mol
+  const T_MAX = 60;    // seconds
 
-function resize() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-}
-resize();
-window.addEventListener('resize', resize);
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    stage: 'macro',     // 'macro' | 'micro' | 'bilan'
+    eqVar: 'half',      // 'half' | 'bilan' | 'lim' | 'mass'
+    m0_Cu: 1.27,        // g
+    c0_Ag: 0.20,        // mol/L
+    V_mL: 100,          // mL
+    speed: 1.0,
+    t: 0,
+    playing: true,
+    animPhase: 0,
+    lastFrameMs: null,
+    zoomTarget: null
+  };
 
-// État de l'expérience
-let state = {
-    wireDipped: false,
-    wireY: 0, // 0 = en haut, 1 = plongé
-    targetWireY: 0,
-    time: 0,
-    blueIntensity: 0,
-    crystals: [],
-    particles: [],
-    bubbles: [],
-    autoMode: false,
-    speed: 1,
-    started: false
-};
+  const I18N = {
+    fr: {
+      'header.title': 'Oxydoréduction : Cu(s) + 2Ag⁺(aq) → Cu²⁺ + 2Ag',
+      'header.sub': '1ère Baccalauréat (Sc. Ex · SM) · DARRSSY',
+      'header.back': 'Simulations',
+      'stage.macro': 'Expérience',
+      'stage.micro': 'Transfert 2e⁻',
+      'stage.bilan': 'Bilan matière',
+      'left.title': 'Paramètres Initiaux',
+      'left.badge': 'Redox Cu / Ag⁺',
+      'left.presets': 'Mélanges initiaux',
+      'case.cuExcess': 'Cu excès',
+      'case.stoich': 'Stœchio.',
+      'case.agExcess': 'Ag⁺ excès',
+      'sec.reactants': 'Réactifs (M(Cu)=63.5, M(Ag)=107.9)',
+      'left.mCu': 'Masse initiale m₀(Cu)',
+      'left.cAg': 'Concentration [Ag⁺]₀',
+      'left.V': 'Volume solution V',
+      'sec.anim': 'Avancement & Animation',
+      'left.speed': "Vitesse d'animation",
+      'left.time': 'Temps / Avancement (0 → 60 s)',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.beakerTitle': 'Bécher Cu / Ag⁺ & Zoom Transfert de 2e⁻',
+      'center.graphTitle': 'Évolution n(Ag⁺), n(Cu²⁺), m(Ag) & m(Cu)',
+      'center.barTitle': "Bilan de Matière & Tableau d'Avancement (mmol)",
+      'legend.agDep': 'Dépôt Ag(s)',
+      'legend.cu2': 'Solution Cu²⁺ (bleu)',
+      'legend.init': 'État initial n₀',
+      'legend.now': "Quantité à l'instant t",
+      'right.teleTitle': 'Télémétrie Redox',
+      'tele.xmax': 'Avancement maximal xmax',
+      'tele.x': 'Avancement instantané x(t)',
+      'tele.nag': 'n(Ag⁺) restant',
+      'tele.ncu2': 'n(Cu²⁺) formé',
+      'tele.mcu': 'm(Cu) restant',
+      'tele.mag': 'm(Ag) déposé',
+      'tele.limLabel': 'Réactif limitant :',
+      'right.eqTitle': 'Équations & Relations Bac',
+      'tab.half': 'Demi-éq.',
+      'tab.bilan': 'Bilan',
+      'tab.lim': 'Limitant',
+      'tab.mass': 'Masses',
+      'eq.exprTitle': 'Expression littérale',
+      'eq.condTitle': 'Relation du cours',
+      'eq.numTitle': 'Application numérique',
+      'lim.ag': 'Ag⁺ limitant (Cu en excès)',
+      'lim.cu': 'Cu limitant (Ag⁺ en excès)',
+      'lim.stoich': 'Mélange stœchiométrique',
+      'canvas.microTitle': 'Zoom microscopique : transfert de 2e⁻',
+      'canvas.ox': 'Oxydation : Cu → Cu²⁺ + 2e⁻',
+      'canvas.red': 'Réduction : 2Ag⁺ + 2e⁻ → 2Ag',
+      'canvas.timeAxis': 'Temps t (s)',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'الأكسدة والاختزال: Cu(s) + 2Ag⁺(aq) → Cu²⁺ + 2Ag',
+      'header.sub': 'الأولى بكالوريا (ع.ت · ع.ر) · DARRSSY',
+      'header.back': 'المحاكاة',
+      'stage.macro': 'التجربة',
+      'stage.micro': 'انتقال 2e⁻',
+      'stage.bilan': 'حصيلة المادة',
+      'left.title': 'المعطيات البدئية',
+      'left.badge': 'أكسدة-اختزال Cu / Ag⁺',
+      'left.presets': 'حالات الخليط البدئي',
+      'case.cuExcess': 'Cu بوفرة',
+      'case.stoich': 'ستوكيومتري',
+      'case.agExcess': 'Ag⁺ بوفرة',
+      'sec.reactants': 'المتفاعلات (M(Cu)=63.5, M(Ag)=107.9)',
+      'left.mCu': 'الكتلة البدئية m₀(Cu)',
+      'left.cAg': 'التركيز [Ag⁺]₀',
+      'left.V': 'حجم المحلول V',
+      'sec.anim': 'التقدم والمحاكاة',
+      'left.speed': 'سرعة المحاكاة',
+      'left.time': 'الزمن / التقدم (0 ← 60 s)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.beakerTitle': 'الكأس Cu / Ag⁺ وتكبير انتقال 2e⁻',
+      'center.graphTitle': 'تطور n(Ag⁺)، n(Cu²⁺)، m(Ag) و m(Cu)',
+      'center.barTitle': 'حصيلة المادة وجدول التقدم (mmol)',
+      'legend.agDep': 'توضع الفضة Ag(s)',
+      'legend.cu2': 'محلول Cu²⁺ (أزرق)',
+      'legend.init': 'الحالة البدئية n₀',
+      'legend.now': 'الكمية عند اللحظة t',
+      'right.teleTitle': 'القياسات الكيميائية',
+      'tele.xmax': 'التقدم الأقصى xmax',
+      'tele.x': 'التقدم اللحظي x(t)',
+      'tele.nag': 'n(Ag⁺) المتبقية',
+      'tele.ncu2': 'n(Cu²⁺) المتكونة',
+      'tele.mcu': 'm(Cu) المتبقية',
+      'tele.mag': 'm(Ag) المتوضعة',
+      'tele.limLabel': 'المتفاعل المحد:',
+      'right.eqTitle': 'المعادلات وعلاقات البكالوريا',
+      'tab.half': 'نصفي م.',
+      'tab.bilan': 'الحصيلة',
+      'tab.lim': 'المحد',
+      'tab.mass': 'الكتل',
+      'eq.exprTitle': 'التعبير الحرفي',
+      'eq.condTitle': 'علاقة الدرس',
+      'eq.numTitle': 'التطبيق العددي',
+      'lim.ag': 'Ag⁺ محد (Cu بوفرة)',
+      'lim.cu': 'Cu محد (Ag⁺ بوفرة)',
+      'lim.stoich': 'خليط ستوكيومتري',
+      'canvas.microTitle': 'تكبير مجهري: انتقال الإلكترونات 2e⁻',
+      'canvas.ox': 'أكسدة: Cu → Cu²⁺ + 2e⁻',
+      'canvas.red': 'اختزال: 2Ag⁺ + 2e⁻ → 2Ag',
+      'canvas.timeAxis': 'الزمن t (s)',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
 
-// Classe pour les cristaux d'argent (arborescences)
-class SilverCrystal {
-    constructor(x, y, angle, depth, maxLength) {
-        this.x = x;
-        this.y = y;
-        this.angle = angle;
-        this.depth = depth;
-        this.maxLength = maxLength;
-        this.currentLength = 0;
-        this.growthRate = Math.random() * 0.3 + 0.2;
-        this.branches = [];
-        this.alive = true;
+  // ============================================================
+  // 2. REDOX ENGINE
+  // ============================================================
+  function getInitialAndMax() {
+    const n0_Cu = (state.m0_Cu / M_CU) * 1000;        // mmol
+    const n0_Ag = state.c0_Ag * state.V_mL;           // mmol
+    const xMax = Math.min(n0_Cu, n0_Ag / 2);          // mmol
+    let limiting = 'stoich';
+    if (n0_Ag / 2 < n0_Cu - 0.15) limiting = 'ag';
+    else if (n0_Cu < n0_Ag / 2 - 0.15) limiting = 'cu';
+    return { n0_Cu, n0_Ag, xMax, limiting };
+  }
+
+  function evalAtTime(tVal) {
+    const base = getInitialAndMax();
+    const tau = 15; // characteristic time s
+    const frac = (1 - Math.exp(-tVal / tau)) / (1 - Math.exp(-T_MAX / tau));
+    const x = base.xMax * Math.max(0, Math.min(1, frac));
+    const n_Cu = Math.max(0, base.n0_Cu - x);
+    const n_Ag = Math.max(0, base.n0_Ag - 2 * x);
+    const n_Cu2 = x;
+    const n_AgSolid = 2 * x;
+    const m_Cu = (n_Cu / 1000) * M_CU;
+    const m_Ag = (n_AgSolid / 1000) * M_AG;
+    const c_Cu2 = n_Cu2 / state.V_mL; // mol/L
+    return { ...base, x, n_Cu, n_Ag, n_Cu2, n_AgSolid, m_Cu, m_Ag, c_Cu2, frac };
+  }
+
+  // ============================================================
+  // 3. DOM & I18N
+  // ============================================================
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    limBanner: document.getElementById('limBanner'),
+    beakerBadge: document.getElementById('beakerBadge'),
+    xmaxBadge: document.getElementById('xmaxBadge'),
+    barBadge: document.getElementById('barBadge'),
+    telePctBadge: document.getElementById('telePctBadge'),
+    sliderMCu: document.getElementById('sliderMCu'),
+    sliderCAg: document.getElementById('sliderCAg'),
+    sliderV: document.getElementById('sliderV'),
+    sliderSpeed: document.getElementById('sliderSpeed'),
+    sliderTime: document.getElementById('sliderTime'),
+    valMCu: document.getElementById('valMCu'),
+    valCAg: document.getElementById('valCAg'),
+    valV: document.getElementById('valV'),
+    valSpeed: document.getElementById('valSpeed'),
+    valTime: document.getElementById('valTime'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    teleXmax: document.getElementById('teleXmax'),
+    teleXmaxFormula: document.getElementById('teleXmaxFormula'),
+    teleX: document.getElementById('teleX'),
+    teleXFormula: document.getElementById('teleXFormula'),
+    teleNAg: document.getElementById('teleNAg'),
+    teleNCu2: document.getElementById('teleNCu2'),
+    teleMCu: document.getElementById('teleMCu'),
+    teleMAg: document.getElementById('teleMAg'),
+    limStatus: document.getElementById('limStatus'),
+    limCompare: document.getElementById('limCompare'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqExpr: document.getElementById('eqExpr'),
+    eqCond: document.getElementById('eqCond'),
+    eqNum: document.getElementById('eqNum'),
+    beakerCanvas: document.getElementById('beakerCanvas'),
+    graphCanvas: document.getElementById('graphCanvas'),
+    barCanvas: document.getElementById('barCanvas'),
+    showNAg: document.getElementById('showNAg'),
+    showNCu2: document.getElementById('showNCu2'),
+    showMAg: document.getElementById('showMAg'),
+    showMCu: document.getElementById('showMCu'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
+
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || key;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    dom.htmlRoot.setAttribute('lang', lang);
+    dom.htmlRoot.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    dom.backArrow.className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function updatePlayButtonUI() {
+    const cls = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playIcon.className = cls;
+    if (dom.zoomPlayIcon) dom.zoomPlayIcon.className = cls;
+    dom.playLabel.textContent = state.playing ? tr('ctrl.pause') : tr('ctrl.play');
+  }
+
+  function renderKatex(target, latex) {
+    if (window.katex) {
+      window.katex.render(latex, target, { throwOnError: false, displayMode: false });
+    } else {
+      target.textContent = latex;
+    }
+  }
+
+  // ============================================================
+  // 4. KATEX EQUATIONS
+  // ============================================================
+  function renderEquations(res) {
+    renderKatex(dom.teleXmaxFormula, 'x_{\\max} = \\min\\!\\left(n_0(\\mathrm{Cu}),\\; \\dfrac{n_0(\\mathrm{Ag^+})}{2}\\right)');
+    renderKatex(dom.teleXFormula, 'n(\\mathrm{Cu^{2+}}) = x \\quad ; \\quad n(\\mathrm{Ag}) = 2x');
+
+    let exprLat = '', condLat = '', numLat = '';
+    if (state.eqVar === 'half') {
+      dom.eqVarBadge.textContent = tr('tab.half');
+      exprLat = '\\mathrm{Cu(s)} \\longrightarrow \\mathrm{Cu^{2+}(aq)} + 2\\mathrm{e^-}\\;\\text{(oxyd.)}';
+      condLat = '\\mathrm{Ag^+(aq)} + \\mathrm{e^-} \\longrightarrow \\mathrm{Ag(s)}\\;\\text{(réd.)}';
+      numLat = `n(e^-)_{\\text{échangés}} = 2x = ${(2 * res.x).toFixed(2)}\\text{ mmol}`;
+    } else if (state.eqVar === 'bilan') {
+      dom.eqVarBadge.textContent = tr('tab.bilan');
+      exprLat = '\\mathrm{Cu(s)} + 2\\,\\mathrm{Ag^+(aq)} \\longrightarrow \\mathrm{Cu^{2+}(aq)} + 2\\,\\mathrm{Ag(s)}';
+      condLat = '\\mathrm{Cu^{2+}/Cu} \\;\\text{et}\\; \\mathrm{Ag^+/Ag}';
+      numLat = `[\\mathrm{Cu^{2+}}]_t = \\dfrac{x}{V} = ${res.c_Cu2.toFixed(3)}\\text{ mol/L}`;
+    } else if (state.eqVar === 'lim') {
+      dom.eqVarBadge.textContent = tr('tab.lim');
+      exprLat = 'x_{\\max} = \\min\\!\\left(\\dfrac{m_0(\\mathrm{Cu})}{M(\\mathrm{Cu})},\\; \\dfrac{[\\mathrm{Ag^+}]_0 V}{2}\\right)';
+      condLat = `n_0(\\mathrm{Cu}) = ${res.n0_Cu.toFixed(2)}\\text{ mmol},\\; \\dfrac{n_0(\\mathrm{Ag^+})}{2} = ${(res.n0_Ag / 2).toFixed(2)}\\text{ mmol}`;
+      numLat = `x_{\\max} = ${res.xMax.toFixed(2)}\\text{ mmol}`;
+    } else {
+      dom.eqVarBadge.textContent = tr('tab.mass');
+      exprLat = 'm(\\mathrm{Cu}) = m_0 - x\\,M(\\mathrm{Cu}) \\quad ; \\quad m(\\mathrm{Ag}) = 2x\\,M(\\mathrm{Ag})';
+      condLat = '\\Delta m_{\\text{fil}} = m(\\mathrm{Ag}) - m_{\\text{cons}}(\\mathrm{Cu}) > 0';
+      numLat = `m(\\mathrm{Cu})=${res.m_Cu.toFixed(2)}\\text{ g},\\; m(\\mathrm{Ag})=${res.m_Ag.toFixed(2)}\\text{ g}`;
     }
 
-    grow() {
-        if (this.currentLength < this.maxLength) {
-            this.currentLength += this.growthRate * state.speed;
-            if (this.currentLength > this.maxLength) this.currentLength = this.maxLength;
-            
-            // Créer des branches secondaires
-            if (this.depth < 4 && Math.random() < 0.02 * state.speed) {
-                const branchAngle = this.angle + (Math.random() - 0.5) * 1.2;
-                const branchLen = this.maxLength * (0.4 + Math.random() * 0.3);
-                const bx = this.x + Math.cos(this.angle) * this.currentLength;
-                const by = this.y + Math.sin(this.angle) * this.currentLength;
-                this.branches.push(new SilverCrystal(bx, by, branchAngle, this.depth + 1, branchLen));
-            }
-        }
-        this.branches.forEach(b => b.grow());
-    }
+    renderKatex(dom.eqExpr, exprLat);
+    renderKatex(dom.eqCond, condLat);
+    renderKatex(dom.eqNum, numLat);
+  }
 
-    draw(ctx) {
-        const endX = this.x + Math.cos(this.angle) * this.currentLength;
-        const endY = this.y + Math.sin(this.angle) * this.currentLength;
-        
-        const width = Math.max(1, 4 - this.depth * 0.8);
-        
-        // Dégradé argenté
-        const grad = ctx.createLinearGradient(this.x, this.y, endX, endY);
-        grad.addColorStop(0, '#808080');
-        grad.addColorStop(0.5, '#e8e8e8');
-        grad.addColorStop(1, '#c0c0c0');
-        
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = width;
-        ctx.lineCap = 'round';
+  // ============================================================
+  // 5. CANVAS 1: BEAKER + MICROSCOPIC 2e- ZOOM
+  // ============================================================
+  function renderBeakerCanvas(targetCanvas = dom.beakerCanvas, scale = 1, resRef = null) {
+    const canvas = targetCanvas || dom.beakerCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const res = resRef || evalAtTime(state.t);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    // Beaker on left
+    const bx = 56, by = 54, bw = 220, bh = 212;
+    const liqTop = by + 44;
+    const liqH = bh - 48;
+
+    // Color transitions from clear to intense Cu2+ sky blue
+    const blueRatio = Math.min(1, res.c_Cu2 / 0.14);
+    const rCol = Math.round(200 - 186 * blueRatio);
+    const gCol = Math.round(225 - 60 * blueRatio);
+    const bCol = Math.round(240 + 15 * blueRatio);
+    const aCol = 0.20 + 0.62 * Math.pow(blueRatio, 0.72);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(bx + 4, liqTop, bw - 8, liqH, [2, 2, 12, 12]);
+    ctx.clip();
+    const grad = ctx.createLinearGradient(bx, liqTop, bx, by + bh);
+    grad.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${aCol * 0.85})`);
+    grad.addColorStop(1, `rgba(${Math.max(6, rCol - 10)}, ${Math.max(90, gCol - 30)}, ${bCol}, ${Math.min(0.92, aCol + 0.1)})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(bx, liqTop, bw, liqH);
+
+    // Immersed copper spiral wire
+    const cuRemainRatio = res.n0_Cu > 0 ? res.n_Cu / res.n0_Cu : 0;
+    const wireAlpha = 0.35 + 0.65 * cuRemainRatio;
+    const wireCx = bx + bw * 0.48;
+
+    ctx.strokeStyle = `rgba(217, 119, 6, ${wireAlpha})`;
+    ctx.lineWidth = Math.max(2.5, 5.5 * (0.4 + 0.6 * cuRemainRatio));
+    ctx.beginPath();
+    ctx.moveTo(wireCx, by - 16);
+    ctx.lineTo(wireCx, liqTop + 12);
+    for (let k = 0; k < 5; k++) {
+      const yy = liqTop + 18 + k * 24;
+      ctx.bezierCurveTo(wireCx + 28, yy - 8, wireCx - 28, yy + 10, wireCx, yy + 18);
+    }
+    ctx.stroke();
+
+    // Sparkling silver deposit crystals along submerged copper wire
+    const depFactor = res.frac;
+    if (depFactor > 0.02) {
+      const nCrystals = Math.round(depFactor * 28);
+      for (let c = 0; c < nCrystals; c++) {
+        const yy = liqTop + 18 + ((c * 19) % (liqH - 36));
+        const xx = wireCx + Math.sin(c * 2.1) * 16;
+        const rad = 2.2 + (c % 3) * 1.4 * depFactor;
+        ctx.fillStyle = c % 2 === 0 ? '#e2e8f0' : '#f8fafc';
         ctx.beginPath();
-        ctx.moveTo(this.x, this.y);
-        ctx.lineTo(endX, endY);
-        ctx.stroke();
-        
-        // Reflet brillant
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-        ctx.lineWidth = width * 0.3;
-        ctx.beginPath();
-        ctx.moveTo(this.x, this.y);
-        ctx.lineTo(endX, endY);
-        ctx.stroke();
-        
-        this.branches.forEach(b => b.draw(ctx));
-    }
-}
-
-// Particules d'argent (étincelles)
-class Particle {
-    constructor(x, y) {
-        this.x = x; this.y = y;
-        this.vx = (Math.random() - 0.5) * 2;
-        this.vy = (Math.random() - 0.5) * 2 - 1;
-        this.life = 1;
-        this.size = Math.random() * 3 + 1;
-    }
-    update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        this.vy += 0.05;
-        this.life -= 0.02;
-    }
-    draw(ctx) {
-        if (this.life <= 0) return;
-        ctx.globalAlpha = this.life;
-        ctx.fillStyle = '#e8e8e8';
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+        ctx.arc(xx, yy, rad, 0, Math.PI * 2);
         ctx.fill();
-        ctx.globalAlpha = 1;
+      }
     }
-}
+    ctx.restore();
 
-// Bulles dans la solution
-class Bubble {
-    constructor() {
-        this.x = Math.random() * canvas.width * 0.6 + canvas.width * 0.2;
-        this.y = canvas.height * 0.85;
-        this.size = Math.random() * 4 + 2;
-        this.speed = Math.random() * 0.5 + 0.3;
-        this.wobble = Math.random() * Math.PI * 2;
-    }
-    update() {
-        this.y -= this.speed * state.speed;
-        this.wobble += 0.05;
-        this.x += Math.sin(this.wobble) * 0.3;
-    }
-    draw(ctx, blueIntensity) {
-        const alpha = 0.3 + blueIntensity * 0.3;
-        ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
-        ctx.stroke();
-    }
-}
-
-// Dessiner le bécher
-function drawBeaker() {
-    const cx = canvas.width / 2;
-    const topY = canvas.height * 0.25;
-    const bottomY = canvas.height * 0.85;
-    const width = canvas.width * 0.35;
-    const halfW = width / 2;
-
-    // Ombre du bécher
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    // Glass beaker outline
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.ellipse(cx, bottomY + 10, halfW + 10, 15, 0, 0, Math.PI*2);
-    ctx.fill();
-
-    // Solution (avec couleur qui change)
-    const blueR = Math.floor(79 * state.blueIntensity);
-    const blueG = Math.floor(195 * state.blueIntensity);
-    const blueB = Math.floor(247 * state.blueIntensity);
-    const solutionColor = `rgba(${blueR}, ${blueG}, ${blueB}, ${0.3 + state.blueIntensity * 0.4})`;
-    
-    const liquidTop = topY + 30;
-    ctx.fillStyle = solutionColor;
-    ctx.beginPath();
-    ctx.moveTo(cx - halfW + 10, liquidTop);
-    ctx.lineTo(cx + halfW - 10, liquidTop);
-    ctx.lineTo(cx + halfW - 5, bottomY - 10);
-    ctx.quadraticCurveTo(cx, bottomY + 5, cx - halfW + 5, bottomY - 10);
-    ctx.closePath();
-    ctx.fill();
-
-    // Reflets sur la solution
-    ctx.fillStyle = `rgba(255,255,255,${0.1 + state.blueIntensity * 0.1})`;
-    ctx.beginPath();
-    ctx.ellipse(cx - halfW * 0.5, liquidTop + 20, 20, 8, -0.3, 0, Math.PI*2);
-    ctx.fill();
-
-    // Corps du bécher (verre)
-    ctx.strokeStyle = 'rgba(200,220,240,0.6)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(cx - halfW, topY);
-    ctx.lineTo(cx - halfW + 5, bottomY);
-    ctx.quadraticCurveTo(cx, bottomY + 15, cx + halfW - 5, bottomY);
-    ctx.lineTo(cx + halfW, topY);
+    ctx.moveTo(bx - 8, by);
+    ctx.lineTo(bx, by + 12);
+    ctx.lineTo(bx, by + bh - 12);
+    ctx.quadraticCurveTo(bx, by + bh, bx + 14, by + bh);
+    ctx.lineTo(bx + bw - 14, by + bh);
+    ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw, by + bh - 12);
+    ctx.lineTo(bx + bw, by);
     ctx.stroke();
 
-    // Bord supérieur du bécher
-    ctx.strokeStyle = 'rgba(200,220,240,0.8)';
-    ctx.lineWidth = 4;
+    ctx.fillStyle = '#e8a33d';
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Cu(s): ${res.m_Cu.toFixed(2)} g`, wireCx, by - 22 + 12);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`AgNO₃(aq) + Cu²⁺`, bx + bw / 2, by + bh + 22);
+
+    // Microscopic 2e- electron transfer zoom panel on right
+    const mx = 325, my = 26, mw = 390, mh = 262;
+    ctx.fillStyle = '#111c32';
+    ctx.strokeStyle = state.stage === 'micro' ? '#fbbf24' : '#52d1c0';
+    ctx.lineWidth = state.stage === 'micro' ? 2.4 : 1.8;
+    ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 10); ctx.fill(); ctx.stroke();
+
+    // Dashed zoom lines
+    ctx.save();
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.45)';
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    ctx.ellipse(cx, topY, halfW, 8, 0, 0, Math.PI*2);
+    ctx.moveTo(wireCx + 18, liqTop + 55); ctx.lineTo(mx, my + 30);
+    ctx.moveTo(wireCx + 18, liqTop + 105); ctx.lineTo(mx, my + mh - 30);
     ctx.stroke();
+    ctx.restore();
 
-    // Reflets sur le verre
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - halfW + 8, topY + 20);
-    ctx.lineTo(cx - halfW + 12, bottomY - 20);
-    ctx.stroke();
-
-    // Graduations
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.font = '12px Arial';
-    ctx.textAlign = 'right';
-    for (let i = 1; i <= 4; i++) {
-        const y = liquidTop + (bottomY - liquidTop) * (i / 5);
-        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx + halfW - 20, y);
-        ctx.lineTo(cx + halfW - 5, y);
-        ctx.stroke();
-        ctx.fillText((i * 50) + ' mL', cx + halfW - 25, y + 4);
-    }
-}
-
-// Dessiner le fil de cuivre
-function drawWire() {
-    const cx = canvas.width / 2;
-    const topY = canvas.height * 0.25;
-    const bottomY = canvas.height * 0.85;
-    const wireTop = -50 + (1 - state.wireY) * (-100);
-    const wireBottom = topY + 30 + state.wireY * (bottomY - topY - 60);
-
-    // Fil de cuivre (courbe)
-    const grad = ctx.createLinearGradient(cx - 30, 0, cx + 30, 0);
-    grad.addColorStop(0, '#8b4513');
-    grad.addColorStop(0.3, '#d97706');
-    grad.addColorStop(0.7, '#f59e0b');
-    grad.addColorStop(1, '#8b4513');
-
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx - 20, wireTop);
-    ctx.quadraticCurveTo(cx + 10, (wireTop + wireBottom) / 2, cx - 10, wireBottom);
-    ctx.stroke();
-
-    // Reflet sur le fil
-    ctx.strokeStyle = 'rgba(255,200,100,0.5)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - 22, wireTop);
-    ctx.quadraticCurveTo(cx + 8, (wireTop + wireBottom) / 2, cx - 12, wireBottom);
-    ctx.stroke();
-
-    // Dessiner les cristaux d'argent sur le fil (dans la partie immergée)
-    if (state.wireY > 0.3) {
-        const immersionStart = topY + 30;
-        const immersionEnd = wireBottom;
-        
-        state.crystals.forEach(c => c.draw(ctx));
-    }
-}
-
-// Dessiner les étiquettes
-function drawLabels() {
-    const cx = canvas.width / 2;
-    const topY = canvas.height * 0.25;
-    
-    ctx.font = 'bold 16px Arial';
+    ctx.fillStyle = '#52d1c0';
+    ctx.font = 'bold 12px Inter, Tajawal, sans-serif';
     ctx.textAlign = 'left';
-    
-    // Étiquette "Fil de cuivre"
-    if (state.wireY < 0.5) {
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillText('Fil de cuivre Cu', cx + 80, topY - 20);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(cx + 75, topY - 15);
-        ctx.lineTo(cx + 20, topY);
-        ctx.stroke();
+    ctx.fillText(tr('canvas.microTitle'), mx + 14, my + 22);
+
+    // Metal lattice strip on left of micro box
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(mx + 16, my + 44, 62, mh - 88);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(mx + 16, my + 44, 62, mh - 88);
+
+    // Cu atom -> Cu2+ ion leaving lattice
+    const cycle = (state.animPhase * 0.7) % 1;
+    const cuAtomX = mx + 47;
+    const cuAtomY = my + 100;
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(cuAtomX, cuAtomY, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0d1626'; ctx.font = 'bold 10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Cu', cuAtomX, cuAtomY + 3.5);
+
+    // Moving Cu2+ ion into solution
+    const ionX = mx + 86 + cycle * 95;
+    const ionY = cuAtomY - 18 * Math.sin(cycle * Math.PI);
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath(); ctx.arc(ionX, ionY, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fffdf7'; ctx.fillText('Cu²⁺', ionX, ionY + 3.5);
+
+    // Moving 2e- towards 2 Ag+ ions
+    const eX1 = mx + 78 + cycle * 170;
+    const eY1 = my + 150 - Math.sin(cycle * Math.PI) * 18;
+    const eX2 = mx + 78 + ((cycle + 0.18) % 1) * 170;
+    const eY2 = my + 166 + Math.sin(cycle * Math.PI) * 12;
+
+    [
+      [eX1, eY1],
+      [eX2, eY2]
+    ].forEach(([ex, ey]) => {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0d1626'; ctx.font = 'bold 8.5px JetBrains Mono, monospace';
+      ctx.fillText('e⁻', ex, ey + 3);
+    });
+
+    // Ag+ ions arriving and depositing as Ag(s)
+    const agX = mx + 315 - cycle * 45;
+    [my + 132, my + 184].forEach((ay, idx) => {
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath(); ctx.arc(agX, ay, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0d1626'; ctx.font = 'bold 9.5px JetBrains Mono, monospace';
+      ctx.fillText(cycle > 0.72 ? 'Ag' : 'Ag⁺', agX, ay + 3);
+
+      // Deposited silver cluster on right wall
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(mx + 266, ay + (idx === 0 ? -4 : 4), 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0d1626';
+      ctx.fillText('Ag', mx + 266, ay + (idx === 0 ? -1 : 7));
+    });
+
+    // Half-reaction equations inside zoom box
+    ctx.fillStyle = '#e8a33d';
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(tr('canvas.ox'), mx + 16, my + mh - 28);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(tr('canvas.red'), mx + 16, my + mh - 11);
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 6. CANVAS 2: GRAPH n(Ag+), n(Cu2+), m(Ag), m(Cu)
+  // ============================================================
+  function renderGraphCanvas(targetCanvas = dom.graphCanvas, scale = 1, resRef = null) {
+    const canvas = targetCanvas || dom.graphCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const res = resRef || evalAtTime(state.t);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 60, padR = 60, padT = 26, padB = 38;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const maxN = Math.max(5, res.n0_Ag * 1.12, res.xMax * 1.2);
+    const maxM = Math.max(0.5, state.m0_Cu * 1.15, (2 * res.xMax / 1000 * M_AG) * 1.15);
+
+    const toX = (tv) => padL + (tv / T_MAX) * plotW;
+    const toYn = (nVal) => padT + plotH - (nVal / maxN) * plotH;
+    const toYm = (mVal) => padT + plotH - (mVal / maxM) * plotH;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const gy = padT + (i / 5) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText((maxN * (1 - i / 5)).toFixed(1), padL - 7, gy + 3);
+
+      ctx.fillStyle = '#52d1c0';
+      ctx.textAlign = 'left';
+      ctx.fillText((maxM * (1 - i / 5)).toFixed(2), padL + plotW + 7, gy + 3);
+    }
+    for (let j = 0; j <= 4; j++) {
+      const tv = (j / 4) * T_MAX;
+      const gx = toX(tv);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${tv.toFixed(0)}`, gx, padT + plotH + 15);
     }
 
-    // Étiquette "Argent Ag"
-    if (state.crystals.length > 5) {
-        ctx.fillStyle = '#c0c0c0';
-        ctx.fillText('Argent Ag (cristaux)', cx + 80, topY + 80);
-        ctx.strokeStyle = '#c0c0c0';
-        ctx.beginPath();
-        ctx.moveTo(cx + 75, topY + 85);
-        ctx.lineTo(cx + 10, topY + 100);
-        ctx.stroke();
-    }
+    // Axes
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
 
-    // Étiquette "Solution"
-    ctx.fillStyle = state.blueIntensity > 0.3 ? '#4fc3f7' : 'rgba(255,255,255,0.7)';
-    ctx.fillText(state.blueIntensity > 0.3 ? 'Solution bleue (Cu²⁺)' : 'Solution AgNO₃ (incolore)', cx + 80, topY + 150);
-
-    // Équation qui apparaît à la fin
-    if (state.blueIntensity > 0.7) {
-        ctx.fillStyle = 'rgba(0,0,0,0.7)';
-        ctx.fillRect(cx - 200, canvas.height - 80, 400, 50);
-        ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 18px Courier New';
-        ctx.textAlign = 'center';
-        ctx.fillText('2Ag⁺ + Cu → 2Ag + Cu²⁺', cx, canvas.height - 50);
-    }
-}
-
-// Animation principale
-function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Fond de la scène (table de labo)
-    const tableGrad = ctx.createLinearGradient(0, canvas.height * 0.85, 0, canvas.height);
-    tableGrad.addColorStop(0, '#2a1810');
-    tableGrad.addColorStop(1, '#1a0f0a');
-    ctx.fillStyle = tableGrad;
-    ctx.fillRect(0, canvas.height * 0.85, canvas.width, canvas.height * 0.15);
-
-    // Dessiner le bécher
-    drawBeaker();
-
-    // Animation du fil qui plonge
-    if (state.wireDipped && state.wireY < 1) {
-        state.wireY += 0.01 * state.speed;
-        if (state.wireY > 1) state.wireY = 1;
-    }
-
-    // Une fois le fil plongé, la réaction commence
-    if (state.wireY > 0.5) {
-        state.time += 0.016 * state.speed;
-        
-        // La solution bleuit progressivement
-        if (state.blueIntensity < 1) {
-            state.blueIntensity += 0.001 * state.speed;
-            if (state.blueIntensity > 1) state.blueIntensity = 1;
-        }
-
-        // Créer de nouveaux cristaux
-        if (Math.random() < 0.05 * state.speed && state.crystals.length < 30) {
-            const cx = canvas.width / 2;
-            const topY = canvas.height * 0.25;
-            const bottomY = canvas.height * 0.85;
-            const wireBottom = topY + 30 + state.wireY * (bottomY - topY - 60);
-            
-            const startX = cx - 10 + (Math.random() - 0.5) * 20;
-            const startY = topY + 50 + Math.random() * (wireBottom - topY - 80);
-            const angle = (Math.random() - 0.5) * Math.PI;
-            const maxLen = 20 + Math.random() * 40;
-            
-            state.crystals.push(new SilverCrystal(startX, startY, angle, 0, maxLen));
-        }
-
-        // Créer des particules
-        if (Math.random() < 0.1 * state.speed) {
-            const cx = canvas.width / 2;
-            const topY = canvas.height * 0.25;
-            const bottomY = canvas.height * 0.85;
-            const wireBottom = topY + 30 + state.wireY * (bottomY - topY - 60);
-            state.particles.push(new Particle(cx - 10 + (Math.random()-0.5)*30, wireBottom));
-        }
-
-        // Créer des bulles
-        if (Math.random() < 0.02 * state.speed && state.bubbles.length < 20) {
-            state.bubbles.push(new Bubble());
-        }
-    }
-
-    // Mettre à jour et dessiner les cristaux
-    state.crystals.forEach(c => c.grow());
-
-    // Mettre à jour et dessiner les particules
-    state.particles = state.particles.filter(p => p.life > 0);
-    state.particles.forEach(p => { p.update(); p.draw(ctx); });
-
-    // Mettre à jour et dessiner les bulles
-    state.bubbles = state.bubbles.filter(b => b.y > canvas.height * 0.3);
-    state.bubbles.forEach(b => { b.update(); b.draw(ctx, state.blueIntensity); });
-
-    // Dessiner le fil
-    drawWire();
-
-    // Dessiner les étiquettes
-    drawLabels();
-
-    // Mettre à jour le timer
-    const minutes = Math.floor(state.time / 60);
-    const seconds = Math.floor(state.time % 60);
-    document.getElementById('timer').textContent = 
-        `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
-
-    // Afficher les observations progressivement
-    if (state.time > 5) document.getElementById('obs1').classList.add('visible');
-    if (state.time > 15) document.getElementById('obs2').classList.add('visible');
-    if (state.time > 30) document.getElementById('obs3').classList.add('visible');
-    if (state.time > 45) document.getElementById('obs4').classList.add('visible');
-
-    requestAnimationFrame(animate);
-}
-
-// Contrôles
-function dipWire() {
-    state.wireDipped = true;
-    state.started = true;
-}
-
-function toggleAuto() {
-    state.autoMode = !state.autoMode;
-    if (state.autoMode) {
-        state.wireDipped = true;
-        state.started = true;
-        setTimeout(() => {
-            if (state.autoMode) resetExp();
-        }, 90000);
-    }
-}
-
-function toggleSpeed() {
-    const speeds = [1, 2, 5, 10];
-    const idx = speeds.indexOf(state.speed);
-    state.speed = speeds[(idx + 1) % speeds.length];
-    document.getElementById('speedLabel').textContent = state.speed + 'x';
-}
-
-function resetExp() {
-    state = {
-        wireDipped: false,
-        wireY: 0,
-        targetWireY: 0,
-        time: 0,
-        blueIntensity: 0,
-        crystals: [],
-        particles: [],
-        bubbles: [],
-        autoMode: false,
-        speed: state.speed,
-        started: false
+    const drawCurve = (getter, toYFn, color, show) => {
+      if (!show) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const tv = (i / steps) * T_MAX;
+        const ev = evalAtTime(tv);
+        const px = toX(tv);
+        const py = toYFn(getter(ev));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
     };
-    document.querySelectorAll('.observation').forEach(o => o.classList.remove('visible'));
-    document.getElementById('timer').textContent = '00:00';
-}
 
-// Démarrer l'animation
-animate();
+    drawCurve(e => e.n_Ag, toYn, '#e2e8f0', dom.showNAg.checked);
+    drawCurve(e => e.n_Cu2, toYn, '#38bdf8', dom.showNCu2.checked);
+    drawCurve(e => e.m_Ag, toYm, '#52d1c0', dom.showMAg.checked);
+    drawCurve(e => e.m_Cu, toYm, '#e8a33d', dom.showMCu.checked);
+
+    // Current time cursor
+    const cx = toX(state.t);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+
+    [
+      { val: res.n_Ag, fn: toYn, col: '#e2e8f0', show: dom.showNAg.checked },
+      { val: res.n_Cu2, fn: toYn, col: '#38bdf8', show: dom.showNCu2.checked },
+      { val: res.m_Ag, fn: toYm, col: '#52d1c0', show: dom.showMAg.checked },
+      { val: res.m_Cu, fn: toYm, col: '#e8a33d', show: dom.showMCu.checked }
+    ].forEach(pt => {
+      if (!pt.show) return;
+      ctx.fillStyle = pt.col;
+      ctx.beginPath(); ctx.arc(cx, pt.fn(pt.val), 4.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0d1626'; ctx.lineWidth = 1.4; ctx.stroke();
+    });
+    ctx.restore();
+
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+    ctx.fillText('n (mmol)', 8, padT - 9);
+    ctx.fillStyle = '#52d1c0'; ctx.textAlign = 'right';
+    ctx.fillText('m (g)', w - 8, padT - 9);
+    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+    ctx.fillText(tr('canvas.timeAxis'), padL + plotW, h - 6);
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 7. CANVAS 3: STOICHIOMETRY / MATTER BALANCE BARS
+  // ============================================================
+  function renderBarCanvas(targetCanvas = dom.barCanvas, scale = 1, resRef = null) {
+    const canvas = targetCanvas || dom.barCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const res = resRef || evalAtTime(state.t);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 56, padR = 24, padT = 28, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const maxN = Math.max(5, res.n0_Cu * 1.15, res.n0_Ag * 1.15);
+
+    const bars = [
+      { label: 'Cu(s)', val: res.n_Cu, init: res.n0_Cu, col: '#e8a33d' },
+      { label: 'Ag⁺(aq)', val: res.n_Ag, init: res.n0_Ag, col: '#e2e8f0' },
+      { label: 'Cu²⁺(aq)', val: res.n_Cu2, init: 0, col: '#38bdf8' },
+      { label: 'Ag(s)', val: res.n_AgSolid, init: 0, col: '#52d1c0' }
+    ];
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gy = padT + (i / 4) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+      ctx.fillText((maxN * (1 - i / 4)).toFixed(1), padL - 7, gy + 3);
+    }
+
+    const slotW = plotW / bars.length;
+    const barW = Math.min(72, slotW * 0.48);
+
+    bars.forEach((b, i) => {
+      const cx = padL + slotW * (i + 0.5);
+      const bh = Math.min(plotH, (b.val / maxN) * plotH);
+      const by = padT + plotH - bh;
+
+      if (b.init > 0) {
+        const gh = Math.min(plotH, (b.init / maxN) * plotH);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(cx - barW / 2, padT + plotH - gh, barW, gh);
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = b.col;
+      ctx.beginPath();
+      ctx.roundRect(cx - barW / 2, by, barW, Math.max(2, bh), [6, 6, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#fffdf7';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${b.val.toFixed(1)}`, cx, Math.max(padT + 10, by - 6));
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11.5px JetBrains Mono, monospace';
+      ctx.fillText(b.label, cx, padT + plotH + 18);
+    });
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 8. ZOOM MODAL & UI SYNC
+  // ============================================================
+  function renderZoom(resRef = null) {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const src = state.zoomTarget === 'beaker'
+      ? dom.beakerCanvas
+      : (state.zoomTarget === 'graph' ? dom.graphCanvas : dom.barCanvas);
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    if (state.zoomTarget === 'beaker') {
+      dom.zoomTitle.textContent = tr('center.beakerTitle');
+      renderBeakerCanvas(dom.zoomCanvas, scale, resRef);
+    } else if (state.zoomTarget === 'graph') {
+      dom.zoomTitle.textContent = tr('center.graphTitle');
+      renderGraphCanvas(dom.zoomCanvas, scale, resRef);
+    } else {
+      dom.zoomTitle.textContent = tr('center.barTitle');
+      renderBarCanvas(dom.zoomCanvas, scale, resRef);
+    }
+  }
+
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function updateUI() {
+    const res = evalAtTime(state.t);
+
+    dom.valMCu.textContent = `${state.m0_Cu.toFixed(2)} g`;
+    dom.valCAg.textContent = `${state.c0_Ag.toFixed(2)} mol/L`;
+    dom.valV.textContent = `${state.V_mL} mL`;
+    dom.valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+    dom.valTime.textContent = `${state.t.toFixed(1)} s`;
+    dom.sliderTime.value = Math.round((state.t / T_MAX) * 500);
+
+    dom.beakerBadge.textContent = `[Cu²⁺] = ${res.c_Cu2.toFixed(3)} mol/L`;
+    dom.xmaxBadge.textContent = `xmax = ${res.xMax.toFixed(2)} mmol`;
+    dom.barBadge.textContent = `x = ${res.x.toFixed(2)} mmol`;
+    dom.telePctBadge.textContent = `${(res.frac * 100).toFixed(0)} %`;
+
+    dom.teleXmax.textContent = `${res.xMax.toFixed(2)} mmol`;
+    dom.teleX.textContent = `${res.x.toFixed(2)} mmol`;
+    dom.teleNAg.textContent = `${res.n_Ag.toFixed(2)} mmol`;
+    dom.teleNCu2.textContent = `${res.n_Cu2.toFixed(2)} mmol`;
+    dom.teleMCu.textContent = `${res.m_Cu.toFixed(2)} g`;
+    dom.teleMAg.textContent = `${res.m_Ag.toFixed(2)} g`;
+
+    const limText = tr(`lim.${res.limiting}`);
+    dom.limBanner.textContent = `${limText} · xmax = ${res.xMax.toFixed(2)} mmol`;
+    dom.limStatus.textContent = limText;
+    dom.limStatus.className = `cond-status ${res.limiting === 'stoich' ? 'ok' : 'warn'}`;
+    dom.limCompare.textContent = `n₀(Cu)=${res.n0_Cu.toFixed(1)} mmol · n₀(Ag⁺)/2=${(res.n0_Ag / 2).toFixed(1)} mmol`;
+
+    const presetActive = res.limiting === 'ag' ? 'cuExcess' : (res.limiting === 'cu' ? 'agExcess' : 'stoich');
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === presetActive));
+    document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', b.dataset.stage === state.stage));
+
+    renderEquations(res);
+    renderBeakerCanvas(dom.beakerCanvas, 1, res);
+    renderGraphCanvas(dom.graphCanvas, 1, res);
+    renderBarCanvas(dom.barCanvas, 1, res);
+    renderZoom(res);
+  }
+
+  function applyPreset(preset) {
+    if (preset === 'cuExcess') {
+      state.m0_Cu = 1.27; state.c0_Ag = 0.20; state.V_mL = 100;
+    } else if (preset === 'stoich') {
+      state.m0_Cu = 0.64; state.c0_Ag = 0.20; state.V_mL = 100;
+    } else {
+      state.m0_Cu = 0.32; state.c0_Ag = 0.30; state.V_mL = 100;
+    }
+    dom.sliderMCu.value = state.m0_Cu;
+    dom.sliderCAg.value = state.c0_Ag;
+    dom.sliderV.value = state.V_mL;
+    updateUI();
+  }
+
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+    if (state.playing) {
+      state.t += dtReal * 8 * state.speed;
+      if (state.t > T_MAX) state.t -= T_MAX;
+      state.animPhase += dtReal * state.speed;
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
+    document.querySelectorAll('.stage-btn').forEach(b => b.addEventListener('click', () => { state.stage = b.dataset.stage; updateUI(); }));
+    document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+    document.querySelectorAll('.eq-tab').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.eq-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.eqVar = b.dataset.var;
+        renderEquations(evalAtTime(state.t));
+      });
+    });
+
+    dom.sliderMCu.addEventListener('input', e => { state.m0_Cu = parseFloat(e.target.value); updateUI(); });
+    dom.sliderCAg.addEventListener('input', e => { state.c0_Ag = parseFloat(e.target.value); updateUI(); });
+    dom.sliderV.addEventListener('input', e => { state.V_mL = parseFloat(e.target.value); updateUI(); });
+    dom.sliderSpeed.addEventListener('input', e => { state.speed = parseFloat(e.target.value); updateUI(); });
+    dom.sliderTime.addEventListener('input', e => {
+      state.playing = false;
+      state.t = (parseFloat(e.target.value) / 500) * T_MAX;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    dom.btnPlayPause.addEventListener('click', () => { state.playing = !state.playing; updatePlayButtonUI(); });
+    dom.btnReset.addEventListener('click', () => { state.t = 0; state.playing = true; updatePlayButtonUI(); updateUI(); });
+
+    [dom.showNAg, dom.showNCu2, dom.showMAg, dom.showMCu].forEach(cb => {
+      cb.addEventListener('change', () => {
+        const res = evalAtTime(state.t);
+        renderGraphCanvas(dom.graphCanvas, 1, res);
+        renderZoom(res);
+      });
+    });
+
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(w => w.addEventListener('click', () => openZoom(w.dataset.zoom)));
+    document.querySelectorAll('.zoom-trigger').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openZoom(b.dataset.zoom); }));
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
 </script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
