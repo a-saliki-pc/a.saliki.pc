@@ -1,577 +1,1364 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulation Interactive - Décroissance Radioactive</title>
-    <!-- Tailwind CSS pour un design moderne et responsif -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* Slate 900 */
-            color: #f8fafc;
-            overflow-x: hidden;
-        }
-        .font-mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-        
-        /* Personnalisation des sliders */
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: transparent;
-        }
-        input[type=range]:focus {
-            outline: none;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 18px;
-            width: 18px;
-            border-radius: 50%;
-            cursor: pointer;
-            background: #00d2ff;
-            box-shadow: 0 0 10px rgba(0, 210, 255, 0.8);
-            margin-top: -7px;
-            border: 2px solid #ffffff;
-            transition: transform 0.1s;
-        }
-        input[type=range]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: #334155;
-            border-radius: 2px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Décroissance Radioactive (2ème Bac) | DARRSSY</title>
+<meta name="description" content="Simulation interactive de la décroissance radioactive (C-14, I-131, U-238, Po-210) pour la 2ème Baccalauréat marocain : N(t) = N₀e^(-λt), a(t), demi-vie t₁/₂ et constante de temps τ.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-        /* Effet de lueur textuelle */
-        .text-glow-red { text-shadow: 0 0 10px rgba(255, 71, 87, 0.7); }
-        .text-glow-cyan { text-shadow: 0 0 10px rgba(0, 210, 255, 0.7); }
-        
-        /* Scrollbar custom */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    </style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
+
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 10% 25%, rgba(124, 111, 186, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 75%, rgba(42, 157, 143, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
+
+/* TOPBAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #241f44 100%);
+  color: #fffdf7; border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(124, 111, 186, 0.2); border: 2px solid #a78bfa; color: #c4b5fd;
+  display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.24rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p {
+  font-size: 0.78rem; color: #a7f3d0;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600;
+}
+
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.regime-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  padding: 3px; gap: 4px; flex-wrap: wrap;
+}
+.regime-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: var(--transition);
+}
+.regime-btn.active { background: var(--teal); color: #ffffff; box-shadow: 0 2px 10px rgba(42, 157, 143, 0.45); }
+.regime-btn.active[data-preset="I131"] { background: var(--accent); color: var(--ink); }
+.regime-btn.active[data-preset="U238"] { background: var(--violet); color: #ffffff; }
+.regime-btn.active[data-preset="Po210"] { background: var(--danger); color: #ffffff; }
+
+.lang-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  border: none; background: transparent; color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 800;
+  padding: 8px 14px; cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink); }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 7px; color: #fffdf7;
+  text-decoration: none; font-size: 0.84rem; font-weight: 600;
+  padding: 8px 13px; border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06);
+  transition: var(--transition);
+}
+.back-link:hover { background: #fffdf7; color: var(--ink); }
+
+/* WORKSPACE */
+.workspace {
+  max-width: 1520px; width: 100%; margin: 0 auto; padding: 22px;
+  display: grid; grid-template-columns: 325px minmax(0, 1.35fr) 395px;
+  gap: 20px; align-items: start; flex: 1;
+}
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
+
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px dashed var(--border);
+}
+.panel-title h2 {
+  font-size: 1.06rem; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title h2 i { color: var(--violet); }
+.panel-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  background: rgba(232, 163, 61, 0.18); border: 1px solid var(--accent-dark); color: var(--ink);
+}
+
+/* LEFT CONTROLS */
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.82rem; font-weight: 700; color: var(--ink); margin-bottom: 7px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(42, 157, 143, 0.35); padding: 2px 8px; border-radius: 5px;
+  direction: ltr; unicode-bidi: isolate;
+}
+.case-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+.case-btn {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 5px; border-radius: var(--radius-sm);
+  font-size: 0.75rem; font-weight: 700; cursor: pointer;
+  transition: var(--transition); text-align: center; line-height: 1.25;
+}
+.case-btn:hover { border-color: var(--ink); background: #ffffff; }
+.case-btn.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+.regime-note {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.74rem;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--violet); padding: 8px 10px;
+  border-radius: var(--radius-sm); color: var(--ink); margin-bottom: 14px;
+}
+[dir="rtl"] .regime-note { border-left: 1.5px solid var(--border); border-right: 4px solid var(--violet); }
+
+.slider-group { margin-bottom: 12px; }
+.slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 7px;
+  border-radius: 4px; background: #e4decb; outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px;
+  border-radius: 50%; background: #ffffff; border: 3px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(22, 33, 62, 0.25); cursor: pointer; transition: transform 0.15s;
+}
+.slider-input::-webkit-slider-thumb:hover { transform: scale(1.12); border-color: var(--teal); }
+.slider-input::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: #ffffff;
+  border: 3px solid var(--ink); cursor: pointer;
+}
+
+.toggle-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 12px; margin-bottom: 12px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.toggle-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.79rem; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.toggle-item input { accent-color: var(--teal); cursor: pointer; }
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 11px 12px; margin-bottom: 14px;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--gray); margin-top: 4px;
+}
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 10px 12px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--ink); color: #ffffff; }
+.ctrl-btn.primary:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-2px); }
+.ctrl-btn.secondary { background: #ffffff; color: var(--ink); }
+.ctrl-btn.secondary:hover { background: var(--cream); transform: translateY(-2px); }
+
+/* CANVASES */
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(11, 18, 36, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh; background: #0d1626;
+  border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28); color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7; padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body {
+  padding: 14px; background: #0b1422; display: flex;
+  align-items: center; justify-content: center; overflow: auto;
+}
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.78rem; color: var(--gray);
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed #f43f5e; height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 5px 11px; font-size: 0.78rem; font-weight: 700;
+  color: var(--ink); cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+/* RIGHT PANEL */
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 11px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.98rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px;
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 0.76rem; color: var(--ink); direction: ltr;
+}
+
+.energy-panel {
+  margin-top: 12px; background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.energy-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px; }
+.energy-stacked { height: 10px; background: #e2dcc9; border-radius: 5px; overflow: hidden; display: flex; }
+.seg-parent { background: var(--teal); transition: width 0.08s linear; }
+.seg-daughter { background: var(--accent); transition: width 0.08s linear; }
+.energy-legend {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--gray);
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.78rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); }
+.eq-tab.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--violet);
+}
+
+.eq-card {
+  background: #fbf8ef; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.eq-block {
+  background: #ffffff; border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm); padding: 9px 11px;
+}
+[dir="rtl"] .eq-block { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+.eq-block.gold { border-left-color: var(--accent); }
+[dir="rtl"] .eq-block.gold { border-left-color: var(--border); border-right-color: var(--accent); }
+.eq-block.violet { border-left-color: var(--violet); }
+[dir="rtl"] .eq-block.violet { border-left-color: var(--border); border-right-color: var(--violet); }
+.eq-block-title {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--gray); margin-bottom: 5px;
+}
+[dir="rtl"] .eq-block-title { letter-spacing: 0; }
+.eq-math { overflow-x: auto; padding: 2px 0; direction: ltr; text-align: center; font-size: 0.92rem; }
+
+@media (max-width: 1240px) {
+  .workspace { grid-template-columns: 300px minmax(0, 1fr); }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-column: auto; grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
+</style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
 
-    <!-- En-tête -->
-    <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 py-4 px-6 shadow-lg flex flex-col md:flex-row items-center justify-between z-20 gap-4">
-        <div class="flex items-center gap-3">
-            <span class="text-3xl">☢️</span>
-            <div>
-                <h1 class="text-xl md:text-2xl font-black tracking-wide uppercase text-slate-100">
-                    Décroissance Radioactive
-                </h1>
-                <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold">Physique Nucléaire - 2ème Bac PC/SVT</p>
-            </div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-radiation-alt"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Décroissance Radioactive</h1>
+      <p data-i18n="header.sub">2ème Baccalauréat (PC · SM · SVT) · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="regime-switcher" role="group" aria-label="Isotopes">
+      <button type="button" class="regime-btn active" data-preset="C14">¹⁴C</button>
+      <button type="button" class="regime-btn" data-preset="I131">¹³¹I</button>
+      <button type="button" class="regime-btn" data-preset="U238">²³⁸U</button>
+      <button type="button" class="regime-btn" data-preset="Po210">²¹⁰Po</button>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Échantillon radioactif</span></h2>
+        <span class="panel-badge" id="isotopeBadge">¹⁴C → ¹⁴N</span>
+      </div>
+
+      <div class="field-label">
+        <span data-i18n="left.isotopes">Isotopes de référence</span>
+      </div>
+      <div class="case-grid">
+        <button type="button" class="case-btn active" data-preset="C14">¹⁴C<br><span data-i18n="iso.c14">5730 ans</span></button>
+        <button type="button" class="case-btn" data-preset="I131">¹³¹I<br><span data-i18n="iso.i131">8.02 j</span></button>
+        <button type="button" class="case-btn" data-preset="U238">²³⁸U<br><span data-i18n="iso.u238">4.47×10⁹ a</span></button>
+        <button type="button" class="case-btn" data-preset="Po210">²¹⁰Po<br><span data-i18n="iso.po210">138.4 j</span></button>
+      </div>
+      <div class="regime-note" id="decayNote">¹⁴₆C → ¹⁴₇N + ⁰₋₁e (β⁻)</div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.N0">Noyaux initiaux N₀</span>
+          <span class="field-val" id="valN0">256</span>
         </div>
-        <div class="text-sm font-mono font-bold bg-slate-800 text-cyan-400 px-4 py-2 rounded-lg border border-slate-700 shadow-inner">
-            Loi : <span class="text-white">N(t) = N₀ × e<sup>-λt</sup></span>
+        <input type="range" class="slider-input" id="sliderN0" min="64" max="400" step="16" value="256">
+      </div>
+
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.tHalf">Demi-vie t₁/₂ (échelle)</span>
+          <span class="field-val" id="valTHalf">5730 ans</span>
         </div>
-    </header>
+        <input type="range" class="slider-input" id="sliderTHalf" min="0.4" max="2.5" step="0.05" value="1.0">
+      </div>
 
-    <!-- Contenu Principal -->
-    <main class="flex-1 flex flex-col p-4 md:p-6 max-w-[1600px] mx-auto w-full gap-6">
-
-        <!-- LIGNE 1 : Canvas + Stats et Graphique -->
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-            
-            <!-- Zone 1 : Animation des Noyaux -->
-            <section class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5 shadow-xl flex flex-col">
-                <h2 class="text-sm font-bold text-slate-300 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-                    Échantillon Radioactif
-                </h2>
-                
-                <!-- Canvas Noyaux -->
-                <div class="relative w-full h-[300px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner mb-4">
-                    <canvas id="nucleiCanvas" class="absolute inset-0 w-full h-full block"></canvas>
-                    <!-- Légende incrustée -->
-                    <div class="absolute bottom-2 left-2 bg-slate-900/80 backdrop-blur border border-slate-700 p-2 rounded text-xs font-semibold text-slate-300 flex flex-col gap-1">
-                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#ff4757] shadow-[0_0_5px_#ff4757]"></span> Noyaux Pères (Radioactifs)</div>
-                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#2ed573]"></span> Noyaux Fils (Stables)</div>
-                    </div>
-                </div>
-
-                <!-- Statistiques en temps réel -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 text-center">
-                        <div class="text-xs text-slate-400 uppercase font-bold mb-1">Noyaux restants N(t)</div>
-                        <div id="stat-N" class="font-mono text-2xl font-black text-[#ff4757] text-glow-red">0</div>
-                    </div>
-                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 text-center">
-                        <div class="text-xs text-slate-400 uppercase font-bold mb-1">Temps écoulé (t)</div>
-                        <div id="stat-t" class="font-mono text-2xl font-black text-white">0.0 <span class="text-sm text-slate-500">s</span></div>
-                    </div>
-                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 text-center sm:col-span-1 col-span-2">
-                        <div class="text-xs text-slate-400 uppercase font-bold mb-1">Activité A(t)</div>
-                        <div id="stat-A" class="font-mono text-2xl font-black text-cyan-400 text-glow-cyan">0.0 <span class="text-sm text-slate-500">Bq</span></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Zone 2 : Graphique N(t) -->
-            <section class="bg-slate-800/50 border border-slate-700 rounded-2xl p-5 shadow-xl flex flex-col">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-sm font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                        Évolution de N(t)
-                    </h2>
-                    <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-400 hover:text-white transition-colors">
-                        <input type="checkbox" id="check-theory" class="accent-cyan-400 w-4 h-4" checked>
-                        Afficher Théorie
-                    </label>
-                </div>
-
-                <!-- Canvas Graphique -->
-                <div class="relative w-full flex-1 min-h-[300px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
-                    <canvas id="graphCanvas" class="absolute inset-0 w-full h-full block"></canvas>
-                </div>
-                
-                <div class="mt-3 flex justify-center gap-4 text-xs font-mono font-bold text-slate-400">
-                    <div class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#00d2ff]"></span> Simulation</div>
-                    <div class="flex items-center gap-1"><span class="w-3 h-0.5 bg-[#feca57]" style="border-top: 2px dashed #feca57"></span> Théorie</div>
-                    <div class="flex items-center gap-1"><span class="w-0.5 h-3 bg-slate-500/50"></span> Demi-vies (t½)</div>
-                </div>
-            </section>
+      <div class="slider-group">
+        <div class="field-label">
+          <span data-i18n="left.speed">Vitesse de simulation</span>
+          <span class="field-val" id="valSpeed">1.00×</span>
         </div>
+        <input type="range" class="slider-input" id="sliderSpeed" min="0.25" max="3.0" step="0.25" value="1.0">
+      </div>
 
-        <!-- LIGNE 2 : Contrôles et Paramètres -->
-        <section class="bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-xl">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                
-                <!-- Sliders Paramètres -->
-                <div class="space-y-5 lg:col-span-2">
-                    <h3 class="text-sm font-bold text-slate-300 uppercase tracking-widest border-b border-slate-700 pb-2">Paramètres initiaux</h3>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- N0 -->
-                        <div>
-                            <div class="flex justify-between text-xs font-bold mb-2">
-                                <span class="text-slate-400">Noyaux initiaux (<span class="text-red-400 font-mono text-sm">N₀</span>)</span>
-                                <span id="val-N0" class="font-mono text-red-400 bg-slate-950 px-2.5 py-1 rounded border border-slate-700">200</span>
-                            </div>
-                            <input type="range" id="slider-N0" min="50" max="1000" step="10" value="200">
-                        </div>
+      <div class="toggle-box">
+        <label class="toggle-item"><input type="checkbox" id="chkStochastic" checked> <span data-i18n="opt.stochastic">Tirage stochastique (aléatoire)</span></label>
+      </div>
 
-                        <!-- Demi-vie -->
-                        <div>
-                            <div class="flex justify-between text-xs font-bold mb-2">
-                                <span class="text-slate-400">Demi-vie (<span class="text-cyan-400 font-mono text-sm">t½</span>)</span>
-                                <span id="val-t12" class="font-mono text-cyan-400 bg-slate-950 px-2.5 py-1 rounded border border-slate-700">5.0 s</span>
-                            </div>
-                            <input type="range" id="slider-t12" min="1.0" max="20.0" step="0.5" value="5.0">
-                        </div>
+      <div class="time-scrub-box">
+        <div class="field-label" style="margin-bottom:4px;">
+          <span data-i18n="left.time">Temps écoulé t (0 → 5 t₁/₂)</span>
+          <span class="field-val" id="valTime">0.00 t₁/₂</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderTime" min="0" max="500" step="1" value="0">
+        <div class="time-ticks">
+          <span>0</span><span>t₁/₂</span><span>2t₁/₂</span><span>3t₁/₂</span><span>4t₁/₂</span><span>5t₁/₂</span>
+        </div>
+      </div>
 
-                        <!-- Vitesse -->
-                        <div class="md:col-span-2">
-                            <div class="flex justify-between text-xs font-bold mb-2">
-                                <span class="text-slate-400">Vitesse de simulation</span>
-                                <span id="val-speed" class="font-mono text-slate-300">1.0x</span>
-                            </div>
-                            <input type="range" id="slider-speed" min="0.1" max="5.0" step="0.1" value="1.0">
-                        </div>
-                    </div>
-                </div>
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+          <i class="fas fa-pause" id="playIcon"></i>
+          <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn secondary" id="btnReset">
+          <i class="fas fa-redo"></i>
+          <span data-i18n="ctrl.reset">Réinitialiser</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
-                <!-- Contrôles temporels & Boutons -->
-                <div class="flex flex-col justify-between">
-                    <h3 class="text-sm font-bold text-slate-300 uppercase tracking-widest border-b border-slate-700 pb-2 mb-4">Contrôles</h3>
-                    
-                    <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 mb-4 flex justify-between items-center">
-                        <span class="text-xs font-bold text-slate-400">Constante <span class="font-mono text-cyan-400">λ</span> = ln(2) / t½</span>
-                        <span id="stat-lambda" class="font-mono font-bold text-cyan-400">0.139 s⁻¹</span>
-                    </div>
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-th"></i> <span data-i18n="center.nucleiTitle">Grille des noyaux : Pères vs Fils désintégrés</span></h2>
+        <span class="panel-badge" id="countBadge">N = 256 / 256</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="nuclei">
+        <button type="button" class="zoom-trigger" data-zoom="nuclei"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="nucleiCanvas" width="720" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="legend.parent">Noyaux pères restants N(t)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.daughter">Noyaux fils formés Nd(t)</span></span>
+        </div>
+      </div>
+    </div>
 
-                    <div class="grid grid-cols-2 gap-3 mb-3">
-                        <button id="btn-play" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg flex items-center justify-center gap-2">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Démarrer
-                        </button>
-                        <button id="btn-step" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow flex items-center justify-center gap-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg> Pas à pas
-                        </button>
-                    </div>
-                    <button id="btn-new" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 px-4 rounded-xl transition-colors border border-slate-600 flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        Nouvelle Expérience (N₀)
-                    </button>
-                </div>
-            </div>
-        </section>
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-line"></i> <span data-i18n="center.decayTitle">Courbes de décroissance : N(t) &amp; a(t)</span></h2>
+        <span class="panel-badge" id="tauBadge">τ = 1.44 t₁/₂</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showN" checked><span class="swatch" style="background:#3dd9c5;"></span> N(t) = N₀·e^(−λt)</label>
+        <label class="curve-pill"><input type="checkbox" id="showNd" checked><span class="swatch" style="background:#e8a33d;"></span> Nd(t) = N₀ − N(t)</label>
+        <label class="curve-pill"><input type="checkbox" id="showAct"><span class="swatch" style="background:#a78bfa;"></span> a(t) / a₀</label>
+        <label class="curve-pill"><input type="checkbox" id="showTang" checked><span class="swatch dashed"></span> <span data-i18n="pill.tang">Tangente t=0 (coupe à τ)</span></label>
+      </div>
+      <div class="canvas-wrap" data-zoom="decay">
+        <button type="button" class="zoom-trigger" data-zoom="decay"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="decayCanvas" width="720" height="295"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> N(t)</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> Nd(t)</span>
+          <span class="legend-item"><span class="swatch dashed"></span> <span data-i18n="legend.tang">Tangente à l’origine → τ</span></span>
+        </div>
+      </div>
+    </div>
 
-        <!-- LIGNE 3 : Pédagogie -->
-        <section class="bg-slate-800/30 border border-slate-700 rounded-2xl p-6 mb-6">
-            <h2 class="text-lg font-black text-slate-100 mb-4 flex items-center gap-2">
-                📖 Comprendre la physique
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-slate-300 leading-relaxed">
-                <div>
-                    <h4 class="font-bold text-white mb-2 text-base">Le phénomène aléatoire</h4>
-                    <p>La désintégration d'un noyau radioactif est un phénomène <strong>aléatoire, spontané et inéluctable</strong>. On ne peut pas prévoir quand un noyau spécifique va se désintégrer, mais sur un grand nombre ($N_0$), la loi statistique est parfaitement vérifiée.</p>
-                </div>
-                <div>
-                    <h4 class="font-bold text-white mb-2 text-base">La Demi-vie (t½)</h4>
-                    <p>C'est la durée au bout de laquelle <strong>la moitié</strong> des noyaux radioactifs initialement présents se sont désintégrés. À $t = t_{1/2}$, il reste $N_0 / 2$ noyaux. À $t = 2t_{1/2}$, il en reste $N_0 / 4$, etc.</p>
-                </div>
-                <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700">
-                    <h4 class="font-bold text-cyan-400 mb-2">Question pour s'entraîner :</h4>
-                    <p class="italic mb-2">Si on part de $N_0 = 200$ noyaux. Combien en restera-t-il environ après 3 demi-vies (3 × t½) ?</p>
-                    <details class="cursor-pointer group">
-                        <summary class="font-bold text-slate-400 hover:text-white transition-colors outline-none">Voir la réponse</summary>
-                        <p class="mt-2 text-green-400 font-mono text-xs">Après 1 t½ : 100<br>Après 2 t½ : 50<br>Après 3 t½ : 25 noyaux restants.</p>
-                    </details>
-                </div>
-            </div>
-        </section>
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-bar"></i> <span data-i18n="center.popTitle">Bilan de population N_pères vs N_fils</span></h2>
+        <span class="panel-badge">t = n · t₁/₂</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="pop">
+        <button type="button" class="zoom-trigger" data-zoom="pop"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="popCanvas" width="720" height="215"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> N(t) / N₀</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> Nd(t) / N₀</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    </main>
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie en direct</span></h2>
+        <span class="panel-badge" id="telePctBadge">100.0%</span>
+      </div>
 
-    <!-- LOGIQUE JAVASCRIPT -->
-    <script>
-        // --- Éléments du DOM ---
-        const canvasNuclei = document.getElementById('nucleiCanvas');
-        const ctxNuclei = canvasNuclei.getContext('2d');
-        
-        const canvasGraph = document.getElementById('graphCanvas');
-        const ctxGraph = canvasGraph.getContext('2d');
+      <div class="telemetry-grid">
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.N">Noyaux pères N(t)</span>
+          <span class="tele-val" id="teleN">256</span>
+          <span class="tele-formula" id="tfN"></span>
+        </div>
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.Nd">Noyaux fils Nd(t)</span>
+          <span class="tele-val" id="teleNd">0</span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl" data-i18n="tele.act">Activité relative a(t)/a₀</span>
+          <span class="tele-val" id="teleAct">100.0%</span>
+          <span class="tele-formula" id="tfAct"></span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl" data-i18n="tele.tHalf">Demi-vie t₁/₂</span>
+          <span class="tele-val" id="teleTHalf">5730 ans</span>
+          <span class="tele-formula" id="tfTHalf"></span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.lambda">Constante radioactive λ</span>
+          <span class="tele-val" id="teleLambda">3.84×10⁻¹² s⁻¹</span>
+        </div>
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.tau">Constante de temps τ</span>
+          <span class="tele-val" id="teleTau">8267 ans</span>
+          <span class="tele-formula" id="tfTau"></span>
+        </div>
+      </div>
 
-        const statN = document.getElementById('stat-N');
-        const statT = document.getElementById('stat-t');
-        const statA = document.getElementById('stat-A');
-        const statLambda = document.getElementById('stat-lambda');
-        
-        const sliderN0 = document.getElementById('slider-N0');
-        const sliderT12 = document.getElementById('slider-t12');
-        const sliderSpeed = document.getElementById('slider-speed');
-        const valN0 = document.getElementById('val-N0');
-        const valT12 = document.getElementById('val-t12');
-        
-        const btnPlay = document.getElementById('btn-play');
-        const btnStep = document.getElementById('btn-step');
-        const btnNew = document.getElementById('btn-new');
-        const checkTheory = document.getElementById('check-theory');
+      <div class="energy-panel">
+        <div class="energy-head">
+          <span data-i18n="tele.popBar">Proportion Pères / Fils</span>
+          <span id="teleTimeReal">t = 0 ans</span>
+        </div>
+        <div class="energy-stacked">
+          <div class="seg-parent" id="segParent" style="width:100%"></div>
+          <div class="seg-daughter" id="segDaughter" style="width:0%"></div>
+        </div>
+        <div class="energy-legend">
+          <span id="teleParentPct">■ Pères: 100%</span>
+          <span id="teleDaughterPct">■ Fils: 0%</span>
+        </div>
+      </div>
+    </div>
 
-        // --- Paramètres de la simulation ---
-        let N0 = 200;
-        let t12 = 5.0;
-        let lambda = Math.LN2 / t12;
-        let simSpeed = 1.0;
-        
-        // État de la simulation
-        let t = 0;
-        let isRunning = false;
-        let lastTime = 0;
-        let nuclei = [];
-        let history = []; // [{t: 0, N: 200}, ...]
-        let currentN = N0;
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Lois de décroissance</span></h2>
+        <span class="panel-badge" id="eqVarBadge">N(t)</span>
+      </div>
 
-        // Configuration Graphique
-        const GRAPH_MARGIN = { top: 20, right: 20, bottom: 30, left: 50 };
-        const MAX_TIME_DISPLAY = 6; // Afficher jusqu'à 6 demi-vies sur l'axe X
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="law">N(t)</button>
+        <button type="button" class="eq-tab" data-var="act">a(t)</button>
+        <button type="button" class="eq-tab" data-var="cst">t₁/₂ · τ</button>
+        <button type="button" class="eq-tab" data-var="date">Datation</button>
+      </div>
 
-        // Classe représentant un noyau
-        class Nucleus {
-            constructor(w, h) {
-                this.x = Math.random() * (w - 20) + 10;
-                this.y = Math.random() * (h - 20) + 10;
-                this.isDecayed = false;
-                
-                // Petit mouvement aléatoire (agitation thermique visuelle)
-                this.vx = (Math.random() - 0.5) * 10;
-                this.vy = (Math.random() - 0.5) * 10;
-                
-                this.size = Math.random() * 2 + 3; // rayon entre 3 et 5
-            }
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-block-title" id="eqTitle1">Loi de décroissance radioactive</div>
+          <div class="eq-math" id="eqMath1"></div>
+        </div>
+        <div class="eq-block gold">
+          <div class="eq-block-title" id="eqTitle2">Relation fondamentale</div>
+          <div class="eq-math" id="eqMath2"></div>
+        </div>
+        <div class="eq-block violet">
+          <div class="eq-block-title" id="eqTitle3">Application à l'instant t</div>
+          <div class="eq-math" id="eqMath3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
-            updatePos(dt, w, h) {
-                this.x += this.vx * dt;
-                this.y += this.vy * dt;
-                
-                // Rebond sur les bords
-                if (this.x < 5 || this.x > w - 5) this.vx *= -1;
-                if (this.y < 5 || this.y > h - 5) this.vy *= -1;
-            }
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1440" height="630"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const ISOTOPES = {
+    C14: { label: '¹⁴C → ¹⁴N', eq: '¹⁴₆C → ¹⁴₇N + ⁰₋₁e (β⁻)', tHalfBase: 5730, unitFr: 'ans', unitAr: 'سنة', secPerUnit: 365.25 * 86400 },
+    I131: { label: '¹³¹I → ¹³¹Xe', eq: '¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e (β⁻)', tHalfBase: 8.02, unitFr: 'jours', unitAr: 'يوم', secPerUnit: 86400 },
+    U238: { label: '²³⁸U → ²³⁴Th', eq: '²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He (α)', tHalfBase: 4.47e9, unitFr: 'ans', unitAr: 'سنة', secPerUnit: 365.25 * 86400 },
+    Po210: { label: '²¹⁰Po → ²⁰₆Pb', eq: '²¹⁰₈₄Po → ²⁰⁶₈₂Pb + ⁴₂He (α)', tHalfBase: 138.4, unitFr: 'jours', unitAr: 'يوم', secPerUnit: 86400 }
+  };
+
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    preset: 'C14',
+    N0: 256,
+    tHalfMult: 1.0,
+    speed: 1.0,
+    stochastic: true,
+    tNorm: 0, // in units of t1/2 (0..5)
+    playing: true,
+    eqVar: 'law',
+    zoomTarget: null,
+    lastFrameMs: null,
+    // Pre-sampled decay times (in units of t1/2) for deterministic scrubbable stochastic simulation!
+    decayTimes: [],
+    stoHistory: []
+  };
+
+  const I18N = {
+    fr: {
+      'header.title': 'Décroissance Radioactive',
+      'header.sub': '2ème Baccalauréat (PC · SM · SVT) · DARRSSY',
+      'header.back': 'Simulations',
+      'left.title': 'Échantillon radioactif',
+      'left.isotopes': 'Isotopes de référence',
+      'iso.c14': '5730 ans',
+      'iso.i131': '8.02 j',
+      'iso.u238': '4.47×10⁹ a',
+      'iso.po210': '138.4 j',
+      'left.N0': 'Noyaux initiaux N₀',
+      'left.tHalf': 'Demi-vie t₁/₂ (échelle)',
+      'left.speed': 'Vitesse de simulation',
+      'opt.stochastic': 'Tirage stochastique (aléatoire)',
+      'left.time': 'Temps écoulé t (0 → 5 t₁/₂)',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.nucleiTitle': 'Grille des noyaux : Pères vs Fils désintégrés',
+      'center.decayTitle': 'Courbes de décroissance : N(t) & a(t)',
+      'center.popTitle': 'Bilan de population N_pères vs N_fils',
+      'legend.parent': 'Noyaux pères restants N(t)',
+      'legend.daughter': 'Noyaux fils formés Nd(t)',
+      'legend.tang': 'Tangente à l’origine → τ',
+      'pill.tang': 'Tangente t=0 (coupe à τ)',
+      'right.teleTitle': 'Télémétrie en direct',
+      'tele.N': 'Noyaux pères N(t)',
+      'tele.Nd': 'Noyaux fils Nd(t)',
+      'tele.act': 'Activité relative a(t)/a₀',
+      'tele.tHalf': 'Demi-vie t₁/₂',
+      'tele.lambda': 'Constante radioactive λ',
+      'tele.tau': 'Constante de temps τ',
+      'tele.popBar': 'Proportion Pères / Fils',
+      'right.eqTitle': 'Lois de décroissance',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'التناقص الإشعاعي',
+      'header.sub': 'الثانية بكالوريا (ع.ف · ع.ر · ع.ح.أ) · DARRSSY',
+      'header.back': 'المحاكاة',
+      'left.title': 'العينة المشعة',
+      'left.isotopes': 'النويدات المرجعية',
+      'iso.c14': '5730 سنة',
+      'iso.i131': '8.02 يوم',
+      'iso.u238': '4.47×10⁹ سنة',
+      'iso.po210': '138.4 يوم',
+      'left.N0': 'عدد النوى البدئية N₀',
+      'left.tHalf': 'عمر النصف t₁/₂ (معامل)',
+      'left.speed': 'سرعة المحاكاة',
+      'opt.stochastic': 'تفتت عشوائي (احتمالي)',
+      'left.time': 'الزمن المنقضي t (0 ← 5 t₁/₂)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.nucleiTitle': 'شبكة النوى: النوى الأب مقابل النوى المتولدة',
+      'center.decayTitle': 'منحنيات التناقص الإشعاعي: N(t) و a(t)',
+      'center.popTitle': 'حصيلة النوى الأب مقابل النوى الابن',
+      'legend.parent': 'النوى الأب المتبقية N(t)',
+      'legend.daughter': 'النوى الابن المتولدة Nd(t)',
+      'legend.tang': 'المماس عند الأصل ← τ',
+      'pill.tang': 'المماس عند t=0 (يقطع عند τ)',
+      'right.teleTitle': 'القياسات المباشرة',
+      'tele.N': 'النوى الأب N(t)',
+      'tele.Nd': 'النوى الابن Nd(t)',
+      'tele.act': 'النشاط الإشعاعي النسبي a(t)/a₀',
+      'tele.tHalf': 'عمر النصف t₁/₂',
+      'tele.lambda': 'ثابتة النشاط الإشعاعي λ',
+      'tele.tau': 'ثابتة الزمن τ',
+      'tele.popBar': 'نسبة النوى الأب / الابن',
+      'right.eqTitle': 'قوانين التناقص الإشعاعي',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
+
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    isotopeBadge: document.getElementById('isotopeBadge'),
+    decayNote: document.getElementById('decayNote'),
+    sliderN0: document.getElementById('sliderN0'),
+    sliderTHalf: document.getElementById('sliderTHalf'),
+    sliderSpeed: document.getElementById('sliderSpeed'),
+    sliderTime: document.getElementById('sliderTime'),
+    valN0: document.getElementById('valN0'),
+    valTHalf: document.getElementById('valTHalf'),
+    valSpeed: document.getElementById('valSpeed'),
+    valTime: document.getElementById('valTime'),
+    chkStochastic: document.getElementById('chkStochastic'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    nucleiCanvas: document.getElementById('nucleiCanvas'),
+    decayCanvas: document.getElementById('decayCanvas'),
+    popCanvas: document.getElementById('popCanvas'),
+    countBadge: document.getElementById('countBadge'),
+    tauBadge: document.getElementById('tauBadge'),
+    telePctBadge: document.getElementById('telePctBadge'),
+    showN: document.getElementById('showN'),
+    showNd: document.getElementById('showNd'),
+    showAct: document.getElementById('showAct'),
+    showTang: document.getElementById('showTang'),
+    teleN: document.getElementById('teleN'),
+    teleNd: document.getElementById('teleNd'),
+    teleAct: document.getElementById('teleAct'),
+    teleTHalf: document.getElementById('teleTHalf'),
+    teleLambda: document.getElementById('teleLambda'),
+    teleTau: document.getElementById('teleTau'),
+    tfN: document.getElementById('tfN'),
+    tfAct: document.getElementById('tfAct'),
+    tfTHalf: document.getElementById('tfTHalf'),
+    tfTau: document.getElementById('tfTau'),
+    teleTimeReal: document.getElementById('teleTimeReal'),
+    segParent: document.getElementById('segParent'),
+    segDaughter: document.getElementById('segDaughter'),
+    teleParentPct: document.getElementById('teleParentPct'),
+    teleDaughterPct: document.getElementById('teleDaughterPct'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqTitle1: document.getElementById('eqTitle1'),
+    eqTitle2: document.getElementById('eqTitle2'),
+    eqTitle3: document.getElementById('eqTitle3'),
+    eqMath1: document.getElementById('eqMath1'),
+    eqMath2: document.getElementById('eqMath2'),
+    eqMath3: document.getElementById('eqMath3'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
+
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
+  }
+
+  function renderMath(el, tex, displayMode = false) {
+    if (!el) return;
+    if (window.katex) {
+      window.katex.render(tex, el, { throwOnError: false, displayMode });
+    } else {
+      el.textContent = tex;
+    }
+  }
+
+  function fmtVal(v, unit) {
+    if (v >= 1e5 || v < 1e-2) {
+      const exp = Math.floor(Math.log10(v));
+      const mant = v / Math.pow(10, exp);
+      const sup = String(exp).split('').map(c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+      return `${mant.toFixed(2)}×10${sup} ${unit}`.trim();
+    }
+    return `${v.toFixed(v < 100 ? 2 : 0)} ${unit}`.trim();
+  }
+
+  function regenerateStochastic() {
+    // Exponential distribution in normalized units where lambda_norm = ln(2)
+    const ln2 = Math.LN2;
+    state.decayTimes = [];
+    for (let i = 0; i < state.N0; i++) {
+      const u = Math.max(1e-6, Math.random());
+      state.decayTimes.push(-Math.log(u) / ln2);
+    }
+  }
+
+  function getParams() {
+    const iso = ISOTOPES[state.preset];
+    const tHalf = iso.tHalfBase * state.tHalfMult;
+    const tHalfSec = tHalf * iso.secPerUnit;
+    const lambdaSec = Math.LN2 / tHalfSec;
+    const tau = tHalf / Math.LN2;
+    return { iso, tHalf, tHalfSec, lambdaSec, tau };
+  }
+
+  function getCountsAt(tNorm) {
+    if (state.stochastic) {
+      let alive = 0;
+      for (let i = 0; i < state.decayTimes.length; i++) {
+        if (state.decayTimes[i] > tNorm) alive++;
+      }
+      return { N: alive, Nd: state.N0 - alive };
+    }
+    const N = state.N0 * Math.pow(0.5, tNorm);
+    return { N, Nd: state.N0 - N };
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    const isAr = lang === 'ar';
+    dom.htmlRoot.lang = lang;
+    dom.htmlRoot.dir = isAr ? 'rtl' : 'ltr';
+    dom.backArrow.className = isAr ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = tr(el.dataset.i18n);
+    });
+    updateUI();
+  }
+
+  function renderFormulaChips() {
+    renderMath(dom.tfN, 'N(t) = N_0 e^{-\\lambda t}');
+    renderMath(dom.tfAct, 'a(t) = \\lambda N(t)');
+    renderMath(dom.tfTHalf, 't_{1/2} = \\frac{\\ln 2}{\\lambda}');
+    renderMath(dom.tfTau, '\\tau = \\frac{1}{\\lambda}');
+  }
+
+  function renderEquations() {
+    const isAr = state.lang === 'ar';
+    const { N } = getCountsAt(state.tNorm);
+    const tab = state.eqVar;
+    const labels = { law: 'N(t)', act: 'a(t)', cst: 't₁/₂ · τ', date: isAr ? 'التأريخ' : 'Datation' };
+    dom.eqVarBadge.textContent = labels[tab] || tab;
+
+    if (tab === 'law') {
+      dom.eqTitle1.textContent = isAr ? 'قانون التناقص الإشعاعي' : 'Loi de décroissance radioactive';
+      dom.eqTitle2.textContent = isAr ? 'العلاقة بدلالة عمر النصف' : 'Forme avec demi-vie t₁/₂';
+      dom.eqTitle3.textContent = isAr ? 'عند اللحظة الحالية t' : 'Valeur à l’instant t';
+      renderMath(dom.eqMath1, 'N(t) = N_0\\,e^{-\\lambda t}', true);
+      renderMath(dom.eqMath2, 'N(t) = \\frac{N_0}{2^{n}}\\quad\\left(n = \\frac{t}{t_{1/2}}\\right)', true);
+      renderMath(dom.eqMath3, `N(${state.tNorm.toFixed(2)}\\,t_{1/2}) \\approx ${Math.round(N)}`, true);
+    } else if (tab === 'act') {
+      dom.eqTitle1.textContent = isAr ? 'تعريف النشاط الإشعاعي' : 'Définition de l’activité a(t)';
+      dom.eqTitle2.textContent = isAr ? 'تعبير النشاط بدلالة الزمن' : 'Loi exponentielle de a(t)';
+      dom.eqTitle3.textContent = isAr ? 'النسبة الحالية' : 'Rapport actuel';
+      renderMath(dom.eqMath1, 'a(t) = -\\frac{dN}{dt} = \\lambda\\,N(t)\\;(\\text{Bq})', true);
+      renderMath(dom.eqMath2, 'a(t) = a_0\\,e^{-\\lambda t}\\quad (a_0 = \\lambda N_0)', true);
+      renderMath(dom.eqMath3, `\\frac{a(t)}{a_0} = e^{-\\ln(2)\\cdot ${state.tNorm.toFixed(2)}} = ${(Math.pow(0.5, state.tNorm) * 100).toFixed(1)}\\%`, true);
+    } else if (tab === 'cst') {
+      dom.eqTitle1.textContent = isAr ? 'عمر النصف t₁/₂' : 'Temps de demi-vie t₁/₂';
+      dom.eqTitle2.textContent = isAr ? 'ثابتة الزمن τ' : 'Constante de temps τ';
+      dom.eqTitle3.textContent = isAr ? 'النسبة عند t = τ' : 'Valeur à t = τ';
+      renderMath(dom.eqMath1, 't_{1/2} = \\frac{\\ln 2}{\\lambda} = \\tau\\ln 2', true);
+      renderMath(dom.eqMath2, '\\tau = \\frac{1}{\\lambda} \\approx 1.44\\,t_{1/2}', true);
+      renderMath(dom.eqMath3, 'N(\\tau) = \\frac{N_0}{e} \\approx 0.368\\,N_0\\;(36.8\\%)', true);
+    } else {
+      dom.eqTitle1.textContent = isAr ? 'مبدأ التأريخ بالكربون 14' : 'Principe de datation';
+      dom.eqTitle2.textContent = isAr ? 'علاقة تحديد العمر t' : 'Âge d’un échantillon';
+      dom.eqTitle3.textContent = isAr ? 'تطبيق عددي' : 'Application numérique';
+      renderMath(dom.eqMath1, '\\ln\\!\\left(\\frac{N_0}{N(t)}\\right) = \\lambda t', true);
+      renderMath(dom.eqMath2, 't = \\frac{t_{1/2}}{\\ln 2}\\ln\\!\\left(\\frac{N_0}{N(t)}\\right) = \\frac{t_{1/2}}{\\ln 2}\\ln\\!\\left(\\frac{a_0}{a(t)}\\right)', true);
+      renderMath(dom.eqMath3, `t = ${state.tNorm.toFixed(2)}\\,t_{1/2}`, true);
+    }
+  }
+
+  function renderNucleiCanvas(canvas = dom.nucleiCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 315;
+    ctx.save();
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid layout for N0 nuclei
+    const cols = Math.ceil(Math.sqrt(state.N0 * 1.9));
+    const rows = Math.ceil(state.N0 / cols);
+    const areaX = 28, areaY = 24, areaW = W - 56, areaH = H - 72;
+    const cellW = areaW / cols;
+    const cellH = areaH / rows;
+    const rad = Math.max(3.5, Math.min(11, Math.min(cellW, cellH) * 0.34));
+
+    const { N } = getCountsAt(state.tNorm);
+    const parentCount = Math.round(N);
+
+    for (let i = 0; i < state.N0; i++) {
+      const c = i % cols;
+      const r = Math.floor(i / cols);
+      const cx = areaX + (c + 0.5) * cellW;
+      const cy = areaY + (r + 0.5) * cellH;
+
+      let isAlive;
+      if (state.stochastic) {
+        isAlive = state.decayTimes[i] > state.tNorm;
+        const justDecayed = !isAlive && (state.tNorm - state.decayTimes[i]) < 0.08;
+        if (justDecayed) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
+          ctx.beginPath(); ctx.arc(cx, cy, rad * 1.9, 0, Math.PI * 2); ctx.fill();
         }
+      } else {
+        isAlive = i < parentCount;
+      }
 
-        // --- Fonctions Principales ---
+      ctx.fillStyle = isAlive ? '#3dd9c5' : '#e8a33d';
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+      if (isAlive) {
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.arc(cx - rad * 0.28, cy - rad * 0.28, rad * 0.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
 
-        function resizeCanvases() {
-            canvasNuclei.width = canvasNuclei.parentElement.clientWidth;
-            canvasNuclei.height = canvasNuclei.parentElement.clientHeight;
-            
-            canvasGraph.width = canvasGraph.parentElement.clientWidth;
-            canvasGraph.height = canvasGraph.parentElement.clientHeight;
-            
-            drawGraph();
-            drawNuclei();
+    // Half-life checkpoints bar at bottom
+    const barX = 32, barY = H - 30, barW = W - 64;
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.2)';
+    ctx.fillRect(barX, barY, barW, 8);
+    ctx.fillStyle = '#3dd9c5';
+    ctx.fillRect(barX, barY, (state.tNorm / 5) * barW, 8);
+    for (let k = 0; k <= 5; k++) {
+      const mx = barX + (k / 5) * barW;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(mx - 1, barY - 3, 2, 14);
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(k === 0 ? '0' : `${k}t₁/₂`, mx, barY + 22);
+    }
+
+    ctx.restore();
+  }
+
+  function renderDecayCanvas(canvas = dom.decayCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 295;
+    ctx.save();
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 54, padR = 22, padT = 22, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxT = 5.0;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    }
+    for (let k = 0; k <= 5; k++) {
+      const x = padL + (k / maxT) * plotW;
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    const toX = tn => padL + (tn / maxT) * plotW;
+    const toY = ratio => padT + plotH - ratio * (plotH * 0.92);
+
+    // Half-life markers N0/2, N0/4
+    ctx.save();
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(padL, toY(0.5)); ctx.lineTo(toX(1), toY(0.5)); ctx.lineTo(toX(1), padT + plotH);
+    ctx.moveTo(padL, toY(0.25)); ctx.lineTo(toX(2), toY(0.25)); ctx.lineTo(toX(2), padT + plotH);
+    ctx.stroke();
+    ctx.restore();
+
+    // Tangent at t = 0 cutting x-axis at tau = 1/ln(2) ≈ 1.4427 t1/2
+    if (dom.showTang.checked) {
+      const tauNorm = 1 / Math.LN2;
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(1));
+      ctx.lineTo(toX(tauNorm), toY(0));
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath(); ctx.arc(toX(tauNorm), toY(0), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('τ ≈ 1.44 t₁/₂', toX(tauNorm), toY(0) - 8);
+      ctx.restore();
+    }
+
+    const drawTheo = (fn, color, lw, maxTn, alpha = 1) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      for (let i = 0; i <= 250; i++) {
+        const tn = (i / 250) * maxTn;
+        const x = toX(tn);
+        const y = toY(fn(tn));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    if (dom.showN.checked) {
+      drawTheo(tn => Math.pow(0.5, tn), '#3dd9c5', 1.6, maxT, 0.25);
+      if (state.stochastic) {
+        ctx.save();
+        ctx.strokeStyle = '#3dd9c5';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const steps = 120;
+        for (let i = 0; i <= steps; i++) {
+          const tn = (i / steps) * state.tNorm;
+          const cnt = getCountsAt(tn).N / state.N0;
+          const x = toX(tn);
+          const y = toY(cnt);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        window.addEventListener('resize', resizeCanvases);
+        ctx.stroke();
+        ctx.restore();
+      } else if (state.tNorm > 0) {
+        drawTheo(tn => Math.pow(0.5, tn), '#3dd9c5', 2.6, state.tNorm, 1);
+      }
+    }
 
-        function initExperiment() {
-            N0 = parseInt(sliderN0.value);
-            t12 = parseFloat(sliderT12.value);
-            lambda = Math.LN2 / t12;
-            simSpeed = parseFloat(sliderSpeed.value);
-            
-            t = 0;
-            currentN = N0;
-            nuclei = [];
-            history = [{t: 0, N: N0}];
-            
-            const w = canvasNuclei.width;
-            const h = canvasNuclei.height;
-            for(let i = 0; i < N0; i++) {
-                nuclei.push(new Nucleus(w, h));
-            }
-            
-            updateUI();
-            drawNuclei();
-            drawGraph();
+    if (dom.showNd.checked) {
+      drawTheo(tn => 1 - Math.pow(0.5, tn), '#e8a33d', 1.6, maxT, 0.25);
+      if (state.tNorm > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#e8a33d';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        const steps = 120;
+        for (let i = 0; i <= steps; i++) {
+          const tn = (i / steps) * state.tNorm;
+          const ratio = state.stochastic ? (getCountsAt(tn).Nd / state.N0) : (1 - Math.pow(0.5, tn));
+          const x = toX(tn);
+          const y = toY(ratio);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
-        function updateUI() {
-            valN0.textContent = N0;
-            valT12.textContent = t12.toFixed(1) + " s";
-            statLambda.textContent = lambda.toFixed(3) + " s⁻¹";
-            
-            statT.innerHTML = `${t.toFixed(1)} <span class="text-sm text-slate-500">s</span>`;
-            statN.textContent = currentN;
-            
-            // Activité A(t) = λ * N(t)
-            let A = lambda * currentN;
-            statA.innerHTML = `${A.toFixed(1)} <span class="text-sm text-slate-500">Bq</span>`;
-        }
+    if (dom.showAct.checked) {
+      drawTheo(tn => Math.pow(0.5, tn), '#a78bfa', 1.8, maxT, 0.3);
+      if (state.tNorm > 0) drawTheo(tn => Math.pow(0.5, tn), '#a78bfa', 2.2, state.tNorm, 0.95);
+    }
 
-        function stepSimulation(dt) {
-            t += dt;
-            
-            // Probabilité de désintégration pendant dt : P = 1 - e^(-λ * dt)
-            const decayProb = 1 - Math.exp(-lambda * dt);
-            
-            let decayedCount = 0;
-            const w = canvasNuclei.width;
-            const h = canvasNuclei.height;
+    // Current time cursor
+    const cx = toX(state.tNorm);
+    const nowC = getCountsAt(state.tNorm);
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
 
-            for(let i = 0; i < nuclei.length; i++) {
-                let n = nuclei[i];
-                n.updatePos(dt, w, h);
-                
-                if (!n.isDecayed) {
-                    if (Math.random() < decayProb) {
-                        n.isDecayed = true;
-                    } else {
-                        decayedCount++;
-                    }
-                }
-            }
-            
-            currentN = decayedCount;
-            history.push({t: t, N: currentN});
-        }
+    if (dom.showN.checked) {
+      ctx.fillStyle = '#3dd9c5';
+      ctx.beginPath(); ctx.arc(cx, toY(nowC.N / state.N0), 4.6, 0, Math.PI * 2); ctx.fill();
+    }
+    if (dom.showNd.checked) {
+      ctx.fillStyle = '#e8a33d';
+      ctx.beginPath(); ctx.arc(cx, toY(nowC.Nd / state.N0), 4.6, 0, Math.PI * 2); ctx.fill();
+    }
 
-        // --- Fonctions de Dessin ---
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('N₀', 18, toY(1) + 4);
+    ctx.fillText('N₀/2', 12, toY(0.5) + 4);
+    ctx.textAlign = 'center';
+    ctx.fillText(state.lang === 'ar' ? 'الزمن (بوحدة t₁/₂)' : 'Temps t (en multiples de t₁/₂)', padL + plotW * 0.5, H - 10);
+    ctx.restore();
+  }
 
-        function drawNuclei() {
-            ctxNuclei.clearRect(0, 0, canvasNuclei.width, canvasNuclei.height);
-            
-            for(let i = 0; i < nuclei.length; i++) {
-                let n = nuclei[i];
-                
-                ctxNuclei.beginPath();
-                ctxNuclei.arc(n.x, n.y, n.size, 0, Math.PI * 2);
-                
-                if (!n.isDecayed) {
-                    // Père (Radioactif) - Rouge avec lueur
-                    ctxNuclei.fillStyle = '#ff4757';
-                    ctxNuclei.shadowBlur = 10;
-                    ctxNuclei.shadowColor = '#ff4757';
-                } else {
-                    // Fils (Stable) - Vert, pas de lueur
-                    ctxNuclei.fillStyle = '#2ed573';
-                    ctxNuclei.shadowBlur = 0;
-                }
-                
-                ctxNuclei.fill();
-            }
-            ctxNuclei.shadowBlur = 0; // Reset
-        }
+  function renderPopCanvas(canvas = dom.popCanvas, scale = 1) {
+    const ctx = canvas.getContext('2d');
+    const W = 720, H = 215;
+    ctx.save();
+    ctx.scale(scale, scale);
 
-        function drawGraph() {
-            const cw = canvasGraph.width;
-            const ch = canvasGraph.height;
-            const ctx = ctxGraph;
-            
-            ctx.clearRect(0, 0, cw, ch);
-            
-            const gW = cw - GRAPH_MARGIN.left - GRAPH_MARGIN.right;
-            const gH = ch - GRAPH_MARGIN.top - GRAPH_MARGIN.bottom;
-            
-            // Axes physiques
-            const maxT = Math.max(t12 * MAX_TIME_DISPLAY, t);
-            const maxX = Math.ceil(maxT / t12) * t12; // Arrondir au multiple de t1/2 supérieur
-            const maxY = N0;
-            
-            // Fonctions de mapping
-            const mapX = (time) => GRAPH_MARGIN.left + (time / maxX) * gW;
-            const mapY = (valN) => GRAPH_MARGIN.top + gH - (valN / maxY) * gH;
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, W, H);
 
-            // 1. Grille & Lignes des demi-vies
-            ctx.lineWidth = 1;
-            for(let i = 1; i * t12 <= maxX; i++) {
-                let xPx = mapX(i * t12);
-                ctx.beginPath();
-                ctx.moveTo(xPx, GRAPH_MARGIN.top);
-                ctx.lineTo(xPx, GRAPH_MARGIN.top + gH);
-                ctx.strokeStyle = 'rgba(100, 116, 139, 0.3)';
-                ctx.stroke();
-                
-                ctx.fillStyle = '#64748b';
-                ctx.font = '10px monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(`${i}t½`, xPx, GRAPH_MARGIN.top + gH + 15);
-            }
+    const padL = 54, padR = 22, padT = 18, padB = 32;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
 
-            // 2. Axes principaux
-            ctx.beginPath();
-            ctx.moveTo(GRAPH_MARGIN.left, GRAPH_MARGIN.top);
-            ctx.lineTo(GRAPH_MARGIN.left, GRAPH_MARGIN.top + gH); // Axe Y
-            ctx.lineTo(GRAPH_MARGIN.left + gW, GRAPH_MARGIN.top + gH); // Axe X
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = 2;
-            ctx.stroke();
+    // Stacked bars at t = 0, 1, 2, 3, 4, 5 * t1/2
+    const barCount = 6;
+    const slotW = plotW / barCount;
+    const barW = Math.min(54, slotW * 0.58);
 
-            // Labels axes
-            ctx.fillStyle = '#94a3b8';
-            ctx.textAlign = 'right';
-            ctx.fillText(N0.toString(), GRAPH_MARGIN.left - 5, mapY(N0) + 4);
-            ctx.fillText("0", GRAPH_MARGIN.left - 5, mapY(0) + 4);
-            ctx.fillText("N/2", GRAPH_MARGIN.left - 5, mapY(N0/2) + 4);
+    for (let k = 0; k < barCount; k++) {
+      const parentRatio = Math.pow(0.5, k);
+      const daughterRatio = 1 - parentRatio;
+      const x = padL + (k + 0.5) * slotW - barW * 0.5;
+      const hParent = parentRatio * plotH;
+      const hDaughter = daughterRatio * plotH;
 
-            // 3. Courbe Théorique N(t) = N0 * exp(-lambda * t)
-            if (checkTheory.checked) {
-                ctx.beginPath();
-                ctx.moveTo(mapX(0), mapY(N0));
-                for(let step = 0; step <= maxX; step += maxX/100) {
-                    let theoN = N0 * Math.exp(-lambda * step);
-                    ctx.lineTo(mapX(step), mapY(theoN));
-                }
-                ctx.strokeStyle = '#feca57'; // Jaune
-                ctx.lineWidth = 2;
-                ctx.setLineDash([5, 5]);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
+      // Daughter on top, Parent at bottom
+      ctx.fillStyle = 'rgba(232, 163, 61, 0.72)';
+      ctx.fillRect(x, padT, barW, hDaughter);
+      ctx.fillStyle = '#3dd9c5';
+      ctx.fillRect(x, padT + hDaughter, barW, hParent);
 
-            // 4. Courbe Simulée (réelle)
-            if (history.length > 0) {
-                ctx.beginPath();
-                ctx.moveTo(mapX(history[0].t), mapY(history[0].N));
-                for(let i = 1; i < history.length; i++) {
-                    ctx.lineTo(mapX(history[i].t), mapY(history[i].N));
-                }
-                ctx.strokeStyle = '#00d2ff'; // Cyan
-                ctx.lineWidth = 3;
-                ctx.shadowBlur = 5;
-                ctx.shadowColor = '#00d2ff';
-                ctx.stroke();
-                ctx.shadowBlur = 0;
-            }
-        }
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, padT, barW, plotH);
 
-        // --- Boucle d'Animation ---
-        function loop(timestamp) {
-            if (!lastTime) lastTime = timestamp;
-            const realDt = (timestamp - lastTime) / 1000;
-            lastTime = timestamp;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${(parentRatio * 100).toFixed(1)}%`, x + barW * 0.5, padT + hDaughter + (hParent > 18 ? 14 : -6));
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(k === 0 ? 't=0' : `${k}t₁/₂`, x + barW * 0.5, H - 10);
+    }
 
-            if (isRunning) {
-                // Limiter dt pour éviter les sauts si l'onglet était inactif
-                const safeDt = Math.min(realDt, 0.1); 
-                const simDt = safeDt * simSpeed;
-                
-                stepSimulation(simDt);
-                updateUI();
-                drawNuclei();
-                drawGraph();
-            } else {
-                // Continuer à animer légèrement les noyaux (agitation) même en pause
-                const safeDt = Math.min(realDt, 0.1);
-                const w = canvasNuclei.width;
-                const h = canvasNuclei.height;
-                for(let i = 0; i < nuclei.length; i++) {
-                    nuclei[i].updatePos(safeDt * 0.5, w, h); // Mouvement plus lent en pause
-                }
-                drawNuclei();
-            }
+    // Current time marker line
+    const curX = padL + ((state.tNorm + 0.5) / barCount) * plotW;
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(curX, padT - 4); ctx.lineTo(curX, padT + plotH + 4); ctx.stroke();
 
-            requestAnimationFrame(loop);
-        }
+    ctx.restore();
+  }
 
-        // --- Écouteurs d'Événements ---
+  function renderZoom() {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const map = {
+      nuclei: [dom.nucleiCanvas, 'center.nucleiTitle', renderNucleiCanvas],
+      decay: [dom.decayCanvas, 'center.decayTitle', renderDecayCanvas],
+      pop: [dom.popCanvas, 'center.popTitle', renderPopCanvas]
+    };
+    const [src, titleKey, fn] = map[state.zoomTarget];
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    dom.zoomTitle.textContent = tr(titleKey);
+    fn(dom.zoomCanvas, scale);
+  }
 
-        sliderN0.addEventListener('input', (e) => {
-            document.getElementById('val-N0').textContent = e.target.value;
-            // Ne pas réinitialiser tout de suite pour fluidité UI, le faire sur 'change' ou via bouton
-        });
-        
-        sliderT12.addEventListener('input', (e) => {
-            t12 = parseFloat(e.target.value);
-            lambda = Math.LN2 / t12;
-            document.getElementById('val-t12').textContent = t12.toFixed(1) + " s";
-            statLambda.textContent = lambda.toFixed(3) + " s⁻¹";
-            if(!isRunning) drawGraph(); // Mettre à jour la courbe théorique si en pause
-        });
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
 
-        sliderSpeed.addEventListener('input', (e) => {
-            simSpeed = parseFloat(e.target.value);
-            document.getElementById('val-speed').textContent = simSpeed.toFixed(1) + "x";
-        });
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
 
-        checkTheory.addEventListener('change', drawGraph);
+  function updatePlayButtonUI() {
+    dom.playIcon.className = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.zoomPlayIcon.className = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playLabel.textContent = tr(state.playing ? 'ctrl.pause' : 'ctrl.play');
+  }
 
-        btnPlay.addEventListener('click', () => {
-            isRunning = !isRunning;
-            if (isRunning) {
-                btnPlay.innerHTML = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Pause`;
-                btnPlay.classList.replace('bg-cyan-600', 'bg-amber-500');
-                btnPlay.classList.replace('hover:bg-cyan-500', 'hover:bg-amber-400');
-                lastTime = performance.now();
-            } else {
-                btnPlay.innerHTML = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Démarrer`;
-                btnPlay.classList.replace('bg-amber-500', 'bg-cyan-600');
-                btnPlay.classList.replace('hover:bg-amber-400', 'hover:bg-cyan-500');
-            }
-        });
+  function updateUI() {
+    const { iso, tHalf, lambdaSec, tau } = getParams();
+    const { N, Nd } = getCountsAt(state.tNorm);
+    const pctParent = (N / state.N0) * 100;
+    const pctDaughter = 100 - pctParent;
+    const unit = state.lang === 'ar' ? iso.unitAr : iso.unitFr;
 
-        btnStep.addEventListener('click', () => {
-            if (isRunning) btnPlay.click(); // Mettre en pause d'abord
-            stepSimulation(0.5); // Avancer de 0.5s
-            updateUI();
-            drawGraph();
-        });
+    dom.isotopeBadge.textContent = iso.label;
+    dom.decayNote.textContent = iso.eq;
+    dom.valN0.textContent = `${state.N0}`;
+    dom.valTHalf.textContent = fmtVal(tHalf, unit);
+    dom.valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+    dom.valTime.textContent = `${state.tNorm.toFixed(2)} t₁/₂`;
+    dom.sliderTime.value = Math.round((state.tNorm / 5) * 500);
 
-        btnNew.addEventListener('click', () => {
-            if (isRunning) btnPlay.click();
-            initExperiment();
-        });
+    const nShow = state.stochastic ? N : Math.round(N);
+    const ndShow = state.N0 - nShow;
+    dom.countBadge.textContent = `N = ${nShow} / ${state.N0}`;
+    dom.telePctBadge.textContent = `${pctParent.toFixed(1)}%`;
 
-        // --- Initialisation au démarrage ---
-        setTimeout(() => {
-            resizeCanvases();
-            initExperiment();
-            requestAnimationFrame(loop);
-        }, 100);
+    dom.teleN.textContent = `${nShow}`;
+    dom.teleNd.textContent = `${ndShow}`;
+    dom.teleAct.textContent = `${(Math.pow(0.5, state.tNorm) * 100).toFixed(1)}%`;
+    dom.teleTHalf.textContent = fmtVal(tHalf, unit);
+    dom.teleLambda.textContent = fmtVal(lambdaSec, 's⁻¹');
+    dom.teleTau.textContent = fmtVal(tau, unit);
+    dom.teleTimeReal.textContent = `t = ${fmtVal(state.tNorm * tHalf, unit)}`;
 
-    </script>
+    dom.segParent.style.width = `${pctParent}%`;
+    dom.segDaughter.style.width = `${pctDaughter}%`;
+    dom.teleParentPct.textContent = state.lang === 'ar' ? `■ الآباء: ${pctParent.toFixed(1)}%` : `■ Pères: ${pctParent.toFixed(1)}%`;
+    dom.teleDaughterPct.textContent = state.lang === 'ar' ? `■ الأبناء: ${pctDaughter.toFixed(1)}%` : `■ Fils: ${pctDaughter.toFixed(1)}%`;
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === state.preset);
+    });
+
+    renderFormulaChips();
+    renderEquations();
+    renderNucleiCanvas();
+    renderDecayCanvas();
+    renderPopCanvas();
+    renderZoom();
+  }
+
+  function applyPreset(presetKey) {
+    state.preset = presetKey;
+    state.tHalfMult = 1.0;
+    dom.sliderTHalf.value = 1.0;
+    state.tNorm = 0;
+    regenerateStochastic();
+    state.playing = true;
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+
+    if (state.playing) {
+      state.tNorm = Math.min(5.0, state.tNorm + dtReal * 0.45 * state.speed);
+      if (state.tNorm >= 5.0) {
+        state.playing = false;
+        updatePlayButtonUI();
+      }
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+    document.querySelectorAll('.eq-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.eq-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.eqVar = btn.dataset.var;
+        renderEquations();
+      });
+    });
+
+    dom.sliderN0.addEventListener('input', e => {
+      state.N0 = parseInt(e.target.value, 10);
+      regenerateStochastic();
+      updateUI();
+    });
+    dom.sliderTHalf.addEventListener('input', e => { state.tHalfMult = parseFloat(e.target.value); updateUI(); });
+    dom.sliderSpeed.addEventListener('input', e => { state.speed = parseFloat(e.target.value); updateUI(); });
+    dom.chkStochastic.addEventListener('change', e => { state.stochastic = e.target.checked; updateUI(); });
+    dom.sliderTime.addEventListener('input', e => {
+      state.playing = false;
+      state.tNorm = (parseFloat(e.target.value) / 500) * 5.0;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    [dom.showN, dom.showNd, dom.showAct, dom.showTang].forEach(el => {
+      el.addEventListener('change', () => { renderDecayCanvas(); renderZoom(); });
+    });
+
+    dom.btnPlayPause.addEventListener('click', () => {
+      if (!state.playing && state.tNorm >= 5.0) state.tNorm = 0;
+      state.playing = !state.playing;
+      updatePlayButtonUI();
+    });
+    dom.btnReset.addEventListener('click', () => {
+      state.tNorm = 0;
+      regenerateStochastic();
+      state.playing = true;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(wrap => {
+      wrap.addEventListener('click', () => openZoom(wrap.dataset.zoom));
+    });
+    document.querySelectorAll('.zoom-trigger').forEach(btn => {
+      btn.addEventListener('click', e => { e.stopPropagation(); openZoom(btn.dataset.zoom); });
+    });
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    regenerateStochastic();
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
