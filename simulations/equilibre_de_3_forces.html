@@ -1,444 +1,1332 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Équilibre de 3 Forces - Tronc Commun</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            background-color: #f8fafc;
-            color: #0f172a;
-            font-family: 'Inter', system-ui, sans-serif;
-            overflow-x: hidden;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Équilibre d'un Solide sous 3 Forces | DARRSSY</title>
+<meta name="description" content="Simulation interactive de l'équilibre d'un solide soumis à 3 forces non parallèles : polygone des forces, projections orthogonales sur Ox et Oy, et condition d'équilibre.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-        .glass-panel {
-            background-color: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-            border-radius: 12px;
-        }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
 
-        #canvas-wrapper {
-            position: relative;
-            background-color: #ffffff;
-            background-image: 
-                linear-gradient(#f1f5f9 2px, transparent 2px),
-                linear-gradient(90deg, #f1f5f9 2px, transparent 2px);
-            background-size: 50px 50px;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
-            overflow: hidden;
-        }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 10% 25%, rgba(124, 111, 186, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 90% 75%, rgba(42, 157, 143, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
 
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #241f44 100%);
+  color: #fffdf7; border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(42, 157, 143, 0.2); border: 2px solid var(--mint); color: var(--mint);
+  display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.24rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p { font-size: 0.78rem; color: #a7f3d0; font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600; }
 
-        input[type=range] {
-            -webkit-appearance: none; width: 100%; background: transparent;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; height: 18px; width: 18px;
-            border-radius: 50%; background: currentColor; cursor: pointer;
-            margin-top: -7px; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%; height: 5px; cursor: pointer;
-            background: #cbd5e1; border-radius: 3px;
-        }
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.regime-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 3px; gap: 4px; flex-wrap: wrap;
+}
+.regime-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.regime-btn.active[data-preset="equil"] { background: var(--teal); color: #ffffff; }
+.regime-btn.active[data-preset="incline"] { background: var(--accent); color: var(--ink); }
+.regime-btn.active[data-preset="deseq"] { background: var(--danger); color: #ffffff; }
 
-        /* Specific thumb colors */
-        #f1_mag::-webkit-slider-thumb, #f1_ang::-webkit-slider-thumb { background: #2563eb; }
-        #f2_mag::-webkit-slider-thumb, #f2_ang::-webkit-slider-thumb { background: #16a34a; }
+.lang-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  border: none; background: transparent; color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 800;
+  padding: 8px 14px; cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink); }
+.back-link {
+  display: inline-flex; align-items: center; gap: 7px; color: #fffdf7;
+  text-decoration: none; font-size: 0.84rem; font-weight: 600; padding: 8px 13px;
+  border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06); transition: var(--transition);
+}
+.back-link:hover { background: #fffdf7; color: var(--ink); }
 
-        .toggle-checkbox:checked {
-            right: 0;
-            border-color: #3b82f6;
-        }
-        .toggle-checkbox:checked + .toggle-label {
-            background-color: #3b82f6;
-        }
-    </style>
+.workspace {
+  max-width: 1520px; width: 100%; margin: 0 auto; padding: 22px;
+  display: grid; grid-template-columns: 325px minmax(0, 1.35fr) 395px;
+  gap: 20px; align-items: start; flex: 1;
+}
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 5px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px;
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
+
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+  border-bottom: 2px dashed var(--border);
+}
+.panel-title h2 { font-size: 1.05rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.panel-title h2 i { color: var(--violet); }
+.panel-badge {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.7rem; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  background: rgba(232, 163, 61, 0.18); border: 1px solid var(--accent-dark); color: var(--ink);
+}
+.panel-badge.is-equil { background: rgba(42, 157, 143, 0.18); border-color: var(--teal); color: #145b53; }
+.panel-badge.is-deseq { background: rgba(192, 72, 63, 0.18); border-color: var(--danger); color: #8c261f; }
+
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.8rem; font-weight: 700; color: var(--ink); margin-bottom: 5px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.12);
+  border: 1px solid rgba(42, 157, 143, 0.35); padding: 2px 7px; border-radius: 5px;
+  direction: ltr; unicode-bidi: isolate;
+}
+
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.case-btn {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 4px; border-radius: var(--radius-sm); font-size: 0.74rem; font-weight: 700;
+  cursor: pointer; transition: var(--transition); text-align: center; line-height: 1.25;
+}
+.case-btn:hover { border-color: var(--ink); background: #ffffff; }
+.case-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+
+.regime-note {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-size: 0.75rem;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--violet); padding: 8px 10px;
+  border-radius: var(--radius-sm); color: var(--ink); margin-bottom: 11px;
+}
+[dir="rtl"] .regime-note { border-left: 1.5px solid var(--border); border-right: 4px solid var(--violet); }
+
+.force-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm);
+  padding: 8px 10px; margin-bottom: 9px;
+}
+.force-box.f2 { border-left-color: var(--accent); }
+.force-box.f3 { border-left-color: var(--violet); }
+[dir="rtl"] .force-box { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+[dir="rtl"] .force-box.f2 { border-right-color: var(--accent); }
+[dir="rtl"] .force-box.f3 { border-right-color: var(--violet); }
+
+.slider-group { margin-bottom: 7px; }
+.slider-group:last-child { margin-bottom: 0; }
+.slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+  border-radius: 4px; background: #e4decb; outline: none; cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: #ffffff; border: 3px solid var(--ink);
+  box-shadow: 0 2px 5px rgba(22, 33, 62, 0.25); cursor: pointer;
+}
+.slider-input::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: #ffffff;
+  border: 3px solid var(--ink); cursor: pointer;
+}
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 11px; margin-top: 6px; margin-bottom: 11px;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--gray); margin-top: 4px;
+}
+
+.auto-btn {
+  width: 100%; border: 2px solid var(--teal); background: rgba(42, 157, 143, 0.12);
+  color: #145b53; border-radius: var(--radius-sm); padding: 8px 10px;
+  font-size: 0.8rem; font-weight: 800; cursor: pointer; margin-bottom: 9px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition);
+}
+.auto-btn:hover { background: var(--teal); color: #ffffff; }
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 9px 12px;
+  font-size: 0.83rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--ink); color: #ffffff; }
+.ctrl-btn.primary:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-2px); }
+.ctrl-btn.secondary { background: #ffffff; color: var(--ink); }
+.ctrl-btn.secondary:hover { background: var(--cream); transform: translateY(-2px); }
+
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999; background: rgba(11, 18, 36, 0.82);
+  backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh; background: #0d1626;
+  border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28); color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08);
+  color: #fffdf7; padding: 6px 12px; border-radius: 7px; font-size: 0.78rem;
+  font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body { padding: 14px; background: #0b1422; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.78rem; color: var(--gray);
+}
+.legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed var(--accent); height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--cream);
+  border: 1.5px solid var(--border); border-radius: 20px; padding: 5px 11px;
+  font-size: 0.78rem; font-weight: 700; color: var(--ink);
+  cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 11px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.98rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px; background: #ffffff;
+  border: 1px solid var(--border); border-radius: 6px; font-size: 0.76rem;
+  color: var(--ink); direction: ltr;
+}
+
+.energy-panel {
+  margin-top: 12px; background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.energy-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px; }
+.energy-stacked { height: 10px; background: #e2dcc9; border-radius: 5px; overflow: hidden; display: flex; }
+.seg-ok { background: var(--teal); transition: width 0.12s linear; }
+.seg-err { background: var(--danger); transition: width 0.12s linear; }
+.energy-legend {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--gray);
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 2px solid var(--border); background: var(--cream); color: var(--ink);
+  padding: 8px 4px; border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); }
+.eq-tab.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--violet); }
+
+.eq-card {
+  background: #fbf8ef; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.eq-block {
+  background: #ffffff; border: 1.5px solid var(--border);
+  border-left: 4px solid var(--teal); border-radius: var(--radius-sm); padding: 9px 11px;
+}
+[dir="rtl"] .eq-block { border-left: 1.5px solid var(--border); border-right: 4px solid var(--teal); }
+.eq-block.gold { border-left-color: var(--accent); }
+[dir="rtl"] .eq-block.gold { border-left-color: var(--border); border-right-color: var(--accent); }
+.eq-block.violet { border-left-color: var(--violet); }
+[dir="rtl"] .eq-block.violet { border-left-color: var(--border); border-right-color: var(--violet); }
+.eq-block-title {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.4px; color: var(--gray); margin-bottom: 5px;
+}
+[dir="rtl"] .eq-block-title { letter-spacing: 0; }
+.eq-math { overflow-x: auto; padding: 2px 0; direction: ltr; text-align: center; font-size: 0.92rem; }
+
+@media (max-width: 1240px) {
+  .workspace { grid-template-columns: 300px minmax(0, 1fr); }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-column: auto; grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
+</style>
 </head>
-<body class="flex flex-col h-screen p-4 md:p-6 gap-4">
+<body>
 
-    <!-- En-tête -->
-    <header class="flex justify-between items-end pb-3 border-b-2 border-slate-200 shrink-0">
-        <div>
-            <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Équilibre d'un corps</h1>
-            <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mt-1">Action de 3 forces non parallèles • Tronc Commun</p>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-balance-scale"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Équilibre d'un Solide sous 3 Forces</h1>
+      <p data-i18n="header.sub">Tronc Commun · Statique &amp; Polygone des Forces · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="regime-switcher" role="group" aria-label="Equilibrium Presets">
+      <button type="button" class="regime-btn active" data-preset="equil">
+        <i class="fas fa-check-circle"></i> <span data-i18n="preset.equilShort">Équilibre</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="incline">
+        <i class="fas fa-mountain"></i> <span data-i18n="preset.inclineShort">Plan incliné</span>
+      </button>
+      <button type="button" class="regime-btn" data-preset="deseq">
+        <i class="fas fa-exclamation-triangle"></i> <span data-i18n="preset.deseqShort">Déséquilibre</span>
+      </button>
+    </div>
+
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Paramètres des 3 forces</span></h2>
+        <span class="panel-badge" data-i18n="left.badge">Statique</span>
+      </div>
+
+      <div class="field-label"><span data-i18n="left.cases">Situations de référence</span></div>
+      <div class="case-grid" id="caseGrid">
+        <button type="button" class="case-btn active" data-preset="equil" data-i18n="case.equil">Équilibre<br>ΣF⃗ = 0⃗</button>
+        <button type="button" class="case-btn" data-preset="incline" data-i18n="case.incline">Poids + R⃗<br>+ Tension</button>
+        <button type="button" class="case-btn" data-preset="deseq" data-i18n="case.deseq">Déséquilibre<br>ΣF⃗ ≠ 0⃗</button>
+      </div>
+
+      <div class="regime-note" id="regimeNote">ΣF⃗ = 0⃗ → Le solide est en équilibre</div>
+
+      <div class="force-box">
+        <div class="slider-group">
+          <div class="field-label"><span data-i18n="left.f1">Intensité F₁</span><span class="field-val" id="valF1">50 N</span></div>
+          <input type="range" class="slider-input" id="sliderF1" min="0" max="100" step="1" value="50">
         </div>
-    </header>
-
-    <!-- Zone principale -->
-    <main class="flex flex-col lg:flex-row flex-1 gap-4 min-h-0">
-        
-        <!-- Panneau Gauche : Contrôles -->
-        <div class="glass-panel p-5 w-full lg:w-[350px] flex flex-col shrink-0 overflow-y-auto">
-            <h2 class="text-base font-bold mb-4 text-slate-800 border-b-2 border-slate-100 pb-2">Contrôle des Forces</h2>
-            
-            <!-- Force 1 (Bleu) -->
-            <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <h3 class="font-bold text-blue-800 mb-3 flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Force F₁
-                </h3>
-                
-                <div class="mb-4">
-                    <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                        <span>Intensité (N)</span>
-                        <span id="f1_mag_disp" class="font-mono text-blue-700">100 N</span>
-                    </label>
-                    <input type="range" id="f1_mag" min="0" max="200" step="5" value="100" class="text-blue-600">
-                </div>
-                
-                <div>
-                    <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                        <span>Angle (°)</span>
-                        <span id="f1_ang_disp" class="font-mono text-blue-700">30°</span>
-                    </label>
-                    <input type="range" id="f1_ang" min="0" max="360" step="5" value="30" class="text-blue-600">
-                </div>
-            </div>
-
-            <!-- Force 2 (Vert) -->
-            <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-                <h3 class="font-bold text-green-800 mb-3 flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-green-600 inline-block"></span> Force F₂
-                </h3>
-                
-                <div class="mb-4">
-                    <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                        <span>Intensité (N)</span>
-                        <span id="f2_mag_disp" class="font-mono text-green-700">120 N</span>
-                    </label>
-                    <input type="range" id="f2_mag" min="0" max="200" step="5" value="120" class="text-green-600">
-                </div>
-                
-                <div>
-                    <label class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
-                        <span>Angle (°)</span>
-                        <span id="f2_ang_disp" class="font-mono text-green-700">150°</span>
-                    </label>
-                    <input type="range" id="f2_ang" min="0" max="360" step="5" value="150" class="text-green-600">
-                </div>
-            </div>
-
-            <h2 class="text-base font-bold mt-auto mb-4 text-slate-800 border-b-2 border-slate-100 pb-2">Affichage</h2>
-            
-            <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-slate-700">Polygone des forces (Triangle)</span>
-                <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
-                    <input type="checkbox" name="toggle" id="polygonToggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer transition-transform duration-200 ease-in-out"/>
-                    <label for="polygonToggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-300 cursor-pointer transition-colors duration-200 ease-in-out"></label>
-                </div>
-            </div>
+        <div class="slider-group">
+          <div class="field-label"><span data-i18n="left.a1">Angle θ₁</span><span class="field-val" id="valA1">30°</span></div>
+          <input type="range" class="slider-input" id="sliderA1" min="0" max="360" step="1" value="30">
         </div>
+      </div>
 
-        <!-- Espace Simulation (Canvas) -->
-        <div id="canvas-wrapper" class="flex-1 w-full relative">
-            <canvas id="simCanvas"></canvas>
-            
-            <!-- Légende axe -->
-            <div class="absolute bottom-4 left-4 bg-white/90 border border-slate-200 p-2 rounded shadow-sm text-xs font-semibold text-slate-500">
-                Échelle : 1 carreau = 20 N
-            </div>
+      <div class="force-box f2">
+        <div class="slider-group">
+          <div class="field-label"><span data-i18n="left.f2">Intensité F₂</span><span class="field-val" id="valF2">50 N</span></div>
+          <input type="range" class="slider-input" id="sliderF2" min="0" max="100" step="1" value="50">
         </div>
-
-        <!-- Panneau Droit : Analyse -->
-        <div class="glass-panel p-5 w-full lg:w-[350px] flex flex-col shrink-0 overflow-y-auto">
-            <h2 class="text-lg font-extrabold mb-4 text-slate-800 flex items-center gap-2 border-b-2 border-slate-100 pb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-600"><polygon points="12 2 2 22 22 22"></polygon></svg>
-                Bilan à l'équilibre
-            </h2>
-
-            <!-- F3 Dynamique -->
-            <div class="bg-red-50 p-4 rounded-lg border border-red-200 mb-6 shadow-inner">
-                <h3 class="font-bold text-red-800 mb-2 flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span> Force d'équilibre F₃
-                </h3>
-                <p class="text-xs text-red-600/80 mb-3 font-medium">Calculée automatiquement pour maintenir l'anneau immobile.</p>
-                
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-sm font-bold text-slate-700">Intensité :</span>
-                    <span id="f3_mag_disp" class="font-mono text-lg font-bold text-red-700">0 N</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="text-sm font-bold text-slate-700">Angle :</span>
-                    <span id="f3_ang_disp" class="font-mono text-lg font-bold text-red-700">0°</span>
-                </div>
-            </div>
-
-            <!-- Conditions d'équilibre -->
-            <h3 class="text-sm uppercase tracking-widest text-slate-500 font-extrabold mb-3">Conditions d'équilibre</h3>
-            
-            <ul class="space-y-3 text-sm">
-                <li class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm flex items-start gap-3">
-                    <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    </div>
-                    <div>
-                        <span class="font-bold text-slate-800 block mb-1">Lignes d'action concourantes</span>
-                        <span class="text-slate-500 text-xs">Les droites d'action des 3 forces se coupent en un point unique (le centre de l'anneau) et sont coplanaires.</span>
-                    </div>
-                </li>
-                
-                <li class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm flex items-start gap-3">
-                    <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    </div>
-                    <div class="w-full">
-                        <span class="font-bold text-slate-800 block mb-1">Somme vectorielle nulle</span>
-                        <span class="text-slate-500 text-xs block mb-2">F₁ + F₂ + F₃ = 0</span>
-                        
-                        <div class="bg-slate-50 p-2 rounded border border-slate-100 font-mono text-xs text-slate-600 space-y-1">
-                            <div class="flex justify-between">
-                                <span>Σ Fx = </span>
-                                <span id="sum_x" class="text-emerald-600 font-bold">0.00</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span>Σ Fy = </span>
-                                <span id="sum_y" class="text-emerald-600 font-bold">0.00</span>
-                            </div>
-                        </div>
-                    </div>
-                </li>
-            </ul>
-
+        <div class="slider-group">
+          <div class="field-label"><span data-i18n="left.a2">Angle θ₂</span><span class="field-val" id="valA2">150°</span></div>
+          <input type="range" class="slider-input" id="sliderA2" min="0" max="360" step="1" value="150">
         </div>
-    </main>
+      </div>
 
-    <script>
-        const canvas = document.getElementById('simCanvas');
-        const ctx = canvas.getContext('2d');
-        const wrapper = document.getElementById('canvas-wrapper');
+      <div class="force-box f3">
+        <div class="slider-group">
+          <div class="field-label"><span data-i18n="left.f3">Intensité F₃</span><span class="field-val" id="valF3">50 N</span></div>
+          <input type="range" class="slider-input" id="sliderF3" min="0" max="140" step="1" value="50">
+        </div>
+        <div class="slider-group">
+          <div class="field-label"><span data-i18n="left.a3">Angle θ₃</span><span class="field-val" id="valA3">270°</span></div>
+          <input type="range" class="slider-input" id="sliderA3" min="0" max="360" step="1" value="270">
+        </div>
+      </div>
 
-        // Inputs
-        const in_f1_mag = document.getElementById('f1_mag');
-        const in_f1_ang = document.getElementById('f1_ang');
-        const in_f2_mag = document.getElementById('f2_mag');
-        const in_f2_ang = document.getElementById('f2_ang');
-        const polygonToggle = document.getElementById('polygonToggle');
+      <button type="button" class="auto-btn" id="btnAutoEquil">
+        <i class="fas fa-magic"></i> <span data-i18n="left.autoEq">Auto-équilibrer F⃗₃ = −(F⃗₁ + F⃗₂)</span>
+      </button>
 
-        // Displays
-        const disp_f1_mag = document.getElementById('f1_mag_disp');
-        const disp_f1_ang = document.getElementById('f1_ang_disp');
-        const disp_f2_mag = document.getElementById('f2_mag_disp');
-        const disp_f2_ang = document.getElementById('f2_ang_disp');
-        const disp_f3_mag = document.getElementById('f3_mag_disp');
-        const disp_f3_ang = document.getElementById('f3_ang_disp');
-        const disp_sum_x = document.getElementById('sum_x');
-        const disp_sum_y = document.getElementById('sum_y');
+      <div class="time-scrub-box">
+        <div class="field-label" style="margin-bottom:4px;">
+          <span data-i18n="left.time">Temps d'observation t (0 → 3 s)</span>
+          <span class="field-val" id="valTime">0.00 s</span>
+        </div>
+        <input type="range" class="slider-input" id="sliderTime" min="0" max="300" step="1" value="0">
+        <div class="time-ticks"><span>0</span><span>1 s</span><span>2 s</span><span>3 s</span></div>
+      </div>
 
-        // State
-        let state = {
-            f1: { mag: 100, ang: 30, x: 0, y: 0, color: '#2563eb', label: 'F₁' },
-            f2: { mag: 120, ang: 150, x: 0, y: 0, color: '#16a34a', label: 'F₂' },
-            f3: { mag: 0, ang: 0, x: 0, y: 0, color: '#dc2626', label: 'F₃' },
-            showPolygon: false
-        };
+      <div class="btn-row">
+        <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+          <i class="fas fa-pause" id="playIcon"></i>
+          <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+        </button>
+        <button type="button" class="ctrl-btn secondary" id="btnReset">
+          <i class="fas fa-redo"></i>
+          <span data-i18n="ctrl.reset">Réinitialiser</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
-        const pixelsPerNewton = 50 / 20; // 50px grid size = 20 N
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-bullseye"></i> <span data-i18n="center.forcesTitle">Solide soumis aux 3 forces concourantes</span></h2>
+        <span class="panel-badge is-equil" id="equilBadge">Équilibre</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="forces">
+        <button type="button" class="zoom-trigger" data-zoom="forces"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="forcesCanvas" width="720" height="305"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> F⃗₁</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> F⃗₂</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> F⃗₃</span>
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> <span data-i18n="legend.res">Résultante R⃗ = ΣF⃗</span></span>
+        </div>
+      </div>
+    </div>
 
-        function resizeCanvas() {
-            canvas.width = wrapper.clientWidth;
-            canvas.height = wrapper.clientHeight;
-            draw();
-        }
-        window.addEventListener('resize', resizeCanvas);
-        setTimeout(resizeCanvas, 50);
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-draw-polygon"></i> <span data-i18n="center.polyTitle">Polygone des forces (F⃗₁ + F⃗₂ + F⃗₃)</span></h2>
+        <span class="panel-badge" id="polyStatusBadge">Triangle fermé</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showPoly" checked><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="pill.poly">Polygone</span></label>
+        <label class="curve-pill"><input type="checkbox" id="showRes" checked><span class="swatch" style="background:#f43f5e;"></span> <span data-i18n="pill.res">Résultante R⃗</span></label>
+        <label class="curve-pill"><input type="checkbox" id="showProjPoly" checked><span class="swatch dashed"></span> <span data-i18n="pill.proj">Projections Ox/Oy</span></label>
+      </div>
+      <div class="canvas-wrap" data-zoom="poly">
+        <button type="button" class="zoom-trigger" data-zoom="poly"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="polyCanvas" width="720" height="305"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> F⃗₁</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> F⃗₂</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> F⃗₃</span>
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> <span data-i18n="legend.gap">Écart de fermeture</span></span>
+        </div>
+      </div>
+    </div>
 
-        function updatePhysics() {
-            // Read inputs
-            state.f1.mag = parseFloat(in_f1_mag.value);
-            state.f1.ang = parseFloat(in_f1_ang.value);
-            state.f2.mag = parseFloat(in_f2_mag.value);
-            state.f2.ang = parseFloat(in_f2_ang.value);
-            state.showPolygon = polygonToggle.checked;
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-bar"></i> <span data-i18n="center.compTitle">Composantes projetées sur Ox et Oy</span></h2>
+        <span class="panel-badge" id="compBadge">ΣFx = 0 | ΣFy = 0</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="comp">
+        <button type="button" class="zoom-trigger" data-zoom="comp"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="compCanvas" width="720" height="210"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> F₁ₓ / F₁ᵧ</span>
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> F₂ₓ / F₂ᵧ</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> F₃ₓ / F₃ᵧ</span>
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> ΣFₓ / ΣFᵧ</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            // Update UI displays
-            disp_f1_mag.innerText = state.f1.mag + " N";
-            disp_f1_ang.innerText = state.f1.ang + "°";
-            disp_f2_mag.innerText = state.f2.mag + " N";
-            disp_f2_ang.innerText = state.f2.ang + "°";
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie vectorielle</span></h2>
+        <span class="panel-badge" id="teleNormBadge">‖ΣF⃗‖ = 0.0 N</span>
+      </div>
 
-            // Math angles (degrees to radians)
-            const rad1 = state.f1.ang * Math.PI / 180;
-            const rad2 = state.f2.ang * Math.PI / 180;
+      <div class="telemetry-grid">
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.sumFx">Somme ΣFₓ</span>
+          <span class="tele-val" id="teleSumFx">0.00 N</span>
+          <span class="tele-formula" id="teleFxF"></span>
+        </div>
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.sumFy">Somme ΣFᵧ</span>
+          <span class="tele-val" id="teleSumFy">0.00 N</span>
+          <span class="tele-formula" id="teleFyF"></span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.res">Norme résultante R</span>
+          <span class="tele-val" id="teleRes">0.00 N</span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl" data-i18n="tele.dir">Direction résultante</span>
+          <span class="tele-val" id="teleDir">—</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl">F⃗₁ (F₁ₓ ; F₁ᵧ)</span>
+          <span class="tele-val" id="teleC1">(43.3 ; 25.0)</span>
+        </div>
+        <div class="tele-box">
+          <span class="tele-lbl">F⃗₂ (F₂ₓ ; F₂ᵧ)</span>
+          <span class="tele-val" id="teleC2">(-43.3 ; 25.0)</span>
+        </div>
+      </div>
 
-            // Components
-            state.f1.x = state.f1.mag * Math.cos(rad1);
-            state.f1.y = state.f1.mag * Math.sin(rad1);
-            
-            state.f2.x = state.f2.mag * Math.cos(rad2);
-            state.f2.y = state.f2.mag * Math.sin(rad2);
+      <div class="energy-panel">
+        <div class="energy-head">
+          <span data-i18n="tele.closure">Indice de fermeture du polygone</span>
+          <span id="teleClosPct">100%</span>
+        </div>
+        <div class="energy-stacked">
+          <div class="seg-ok" id="segOk" style="width:100%"></div>
+          <div class="seg-err" id="segErr" style="width:0%"></div>
+        </div>
+        <div class="energy-legend">
+          <span id="legEquilStatus">■ État: Équilibre</span>
+          <span id="legF3Comp">■ F⃗₃ = (0.0 ; -50.0)</span>
+        </div>
+      </div>
+    </div>
 
-            // Equilibrium: F3 = - (F1 + F2)
-            state.f3.x = -(state.f1.x + state.f2.x);
-            state.f3.y = -(state.f1.y + state.f2.y);
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Conditions d'équilibre</span></h2>
+        <span class="panel-badge" id="eqVarBadge">ΣF⃗ = 0⃗</span>
+      </div>
 
-            // F3 Magnitude and Angle
-            state.f3.mag = Math.sqrt(state.f3.x*state.f3.x + state.f3.y*state.f3.y);
-            let rad3 = Math.atan2(state.f3.y, state.f3.x);
-            if (rad3 < 0) rad3 += 2 * Math.PI;
-            state.f3.ang = rad3 * 180 / Math.PI;
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="cond">ΣF⃗=0</button>
+        <button type="button" class="eq-tab" data-var="projX">Ox</button>
+        <button type="button" class="eq-tab" data-var="projY">Oy</button>
+        <button type="button" class="eq-tab" data-var="poly">Polyg.</button>
+      </div>
 
-            // Update F3 displays
-            disp_f3_mag.innerText = state.f3.mag.toFixed(1) + " N";
-            disp_f3_ang.innerText = state.f3.ang.toFixed(1) + "°";
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-block-title" data-i18n="eq.lawTitle">Condition analytique / géométrique</div>
+          <div class="eq-math" id="eqMath1"></div>
+        </div>
+        <div class="eq-block gold">
+          <div class="eq-block-title" data-i18n="eq.expTitle">Développement</div>
+          <div class="eq-math" id="eqMath2"></div>
+        </div>
+        <div class="eq-block violet">
+          <div class="eq-block-title" data-i18n="eq.numTitle">Application numérique</div>
+          <div class="eq-math" id="eqMath3"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
-            // Sum validation (should be very close to 0)
-            const sumX = state.f1.x + state.f2.x + state.f3.x;
-            const sumY = state.f1.y + state.f2.y + state.f3.y;
-            disp_sum_x.innerText = Math.abs(sumX) < 0.01 ? "0.00" : sumX.toFixed(2);
-            disp_sum_y.innerText = Math.abs(sumY) < 0.01 ? "0.00" : sumY.toFixed(2);
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1440" height="610"></canvas>
+    </div>
+  </div>
+</div>
 
-            draw();
-        }
+<script>
+(() => {
+  const T_MAX = 3.0;
 
-        function drawArrow(startX, startY, f, scale, dashedActionLine) {
-            const endX = startX + f.x * scale;
-            const endY = startY - f.y * scale; // Y is inverted in canvas
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    preset: 'equil',
+    eqVar: 'cond',
+    f1: 50, a1: 30,
+    f2: 50, a2: 150,
+    f3: 50, a3: 270,
+    t: 0,
+    playing: true,
+    lastFrameMs: null,
+    zoomTarget: null
+  };
 
-            const rad = Math.atan2(-f.y, f.x); // Canvas angle
+  const I18N = {
+    fr: {
+      'header.title': "Équilibre d'un Solide sous 3 Forces",
+      'header.sub': 'Tronc Commun · Statique & Polygone des Forces · DARRSSY',
+      'header.back': 'Simulations',
+      'preset.equilShort': 'Équilibre',
+      'preset.inclineShort': 'Plan incliné',
+      'preset.deseqShort': 'Déséquilibre',
+      'left.title': 'Paramètres des 3 forces',
+      'left.badge': 'Statique',
+      'left.cases': 'Situations de référence',
+      'case.equil': 'Équilibre\nΣF⃗ = 0⃗',
+      'case.incline': 'Poids + R⃗\n+ Tension',
+      'case.deseq': 'Déséquilibre\nΣF⃗ ≠ 0⃗',
+      'left.f1': 'Intensité F₁',
+      'left.a1': 'Angle θ₁',
+      'left.f2': 'Intensité F₂',
+      'left.a2': 'Angle θ₂',
+      'left.f3': 'Intensité F₃',
+      'left.a3': 'Angle θ₃',
+      'left.autoEq': 'Auto-équilibrer F⃗₃ = −(F⃗₁ + F⃗₂)',
+      'left.time': "Temps d'observation t (0 → 3 s)",
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.forcesTitle': 'Solide soumis aux 3 forces concourantes',
+      'center.polyTitle': 'Polygone des forces (F⃗₁ + F⃗₂ + F⃗₃)',
+      'center.compTitle': 'Composantes projetées sur Ox et Oy',
+      'legend.res': 'Résultante R⃗ = ΣF⃗',
+      'legend.gap': 'Écart de fermeture',
+      'pill.poly': 'Polygone',
+      'pill.res': 'Résultante R⃗',
+      'pill.proj': 'Projections Ox/Oy',
+      'right.teleTitle': 'Télémétrie vectorielle',
+      'tele.sumFx': 'Somme ΣFₓ',
+      'tele.sumFy': 'Somme ΣFᵧ',
+      'tele.res': 'Norme résultante R',
+      'tele.dir': 'Direction résultante',
+      'tele.closure': 'Indice de fermeture du polygone',
+      'right.eqTitle': "Conditions d'équilibre",
+      'eq.lawTitle': 'Condition analytique / géométrique',
+      'eq.expTitle': 'Développement',
+      'eq.numTitle': 'Application numérique',
+      'status.equil': 'Équilibre (ΣF⃗ = 0⃗)',
+      'status.deseq': 'Mouvement résultant (ΣF⃗ ≠ 0⃗)',
+      'poly.closed': 'Polygone fermé',
+      'poly.open': 'Polygone ouvert',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'توازن جسم صلب خاضع لثلاث قوى',
+      'header.sub': 'الجذع المشترك · السكون والمضلع المتجهي · DARRSSY',
+      'header.back': 'المحاكاة',
+      'preset.equilShort': 'توازن',
+      'preset.inclineShort': 'مستوى مائل',
+      'preset.deseqShort': 'عدم التوازن',
+      'left.title': 'مميزات القوى الثلاث',
+      'left.badge': 'السكون',
+      'left.cases': 'حالات مرجعية',
+      'case.equil': 'توازن\nΣF⃗ = 0⃗',
+      'case.incline': 'الوزن + R⃗\n+ التوتر',
+      'case.deseq': 'عدم توازن\nΣF⃗ ≠ 0⃗',
+      'left.f1': 'شدة القوة F₁',
+      'left.a1': 'الزاوية θ₁',
+      'left.f2': 'شدة القوة F₂',
+      'left.a2': 'الزاوية θ₂',
+      'left.f3': 'شدة القوة F₃',
+      'left.a3': 'الزاوية θ₃',
+      'left.autoEq': 'ضبط التوازن تلقائياً F⃗₃ = −(F⃗₁ + F⃗₂)',
+      'left.time': 'مدة المعاينة t (0 ← 3 s)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.forcesTitle': 'جسم خاضع لثلاث قوى مستوائية ومتلاقية',
+      'center.polyTitle': 'مضلع القوى (F⃗₁ + F⃗₂ + F⃗₃)',
+      'center.compTitle': 'إسقاط المركبات على Ox و Oy',
+      'legend.res': 'المحصلة R⃗ = ΣF⃗',
+      'legend.gap': 'ثغرة الانغلاق',
+      'pill.poly': 'المضلع',
+      'pill.res': 'المحصلة R⃗',
+      'pill.proj': 'الإسقاطات Ox/Oy',
+      'right.teleTitle': 'القياسات المتجهية',
+      'tele.sumFx': 'المجموع ΣFₓ',
+      'tele.sumFy': 'المجموع ΣFᵧ',
+      'tele.res': 'شدة المحصلة R',
+      'tele.dir': 'منحى المحصلة',
+      'tele.closure': 'نسبة انغلاق المضلع',
+      'right.eqTitle': 'شرطا التوازن',
+      'eq.lawTitle': 'الشرط التحليلي / الهندسي',
+      'eq.expTitle': 'التعبير',
+      'eq.numTitle': 'التطبيق العددي',
+      'status.equil': 'في حالة توازن (ΣF⃗ = 0⃗)',
+      'status.deseq': 'حركة نحو المحصلة (ΣF⃗ ≠ 0⃗)',
+      'poly.closed': 'المضلع مغلق',
+      'poly.open': 'المضلع مفتوح',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
+    }
+  };
 
-            // Droite d'action (pointillés)
-            if (dashedActionLine && f.mag > 0) {
-                ctx.beginPath();
-                ctx.setLineDash([5, 5]);
-                // Ligne qui traverse tout
-                const lineLen = 1000;
-                ctx.moveTo(startX - Math.cos(rad) * lineLen, startY - Math.sin(rad) * lineLen);
-                ctx.lineTo(startX + Math.cos(rad) * lineLen, startY + Math.sin(rad) * lineLen);
-                ctx.strokeStyle = f.color;
-                ctx.globalAlpha = 0.2;
-                ctx.lineWidth = 1;
-                ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.globalAlpha = 1.0;
-            }
+  function getForces() {
+    const r1 = (state.a1 * Math.PI) / 180;
+    const r2 = (state.a2 * Math.PI) / 180;
+    const r3 = (state.a3 * Math.PI) / 180;
 
-            if (f.mag === 0) return;
+    const f1x = state.f1 * Math.cos(r1), f1y = state.f1 * Math.sin(r1);
+    const f2x = state.f2 * Math.cos(r2), f2y = state.f2 * Math.sin(r2);
+    const f3x = state.f3 * Math.cos(r3), f3y = state.f3 * Math.sin(r3);
 
-            // Vector
-            ctx.beginPath();
-            ctx.moveTo(startX, startY);
-            ctx.lineTo(endX, endY);
-            ctx.strokeStyle = f.color;
-            ctx.lineWidth = 4;
-            ctx.lineCap = 'round';
-            ctx.stroke();
+    const sumFx = f1x + f2x + f3x;
+    const sumFy = f1y + f2y + f3y;
+    const R = Math.hypot(sumFx, sumFy);
+    const angleR = ((Math.atan2(sumFy, sumFx) * 180) / Math.PI + 360) % 360;
+    const isEquil = R < 1.5;
 
-            // Arrow head
-            ctx.save();
-            ctx.translate(endX, endY);
-            ctx.rotate(rad);
-            ctx.beginPath();
-            ctx.moveTo(2, 0);
-            ctx.lineTo(-12, -7);
-            ctx.lineTo(-12, 7);
-            ctx.fillStyle = f.color;
-            ctx.fill();
-            
-            // Label
-            ctx.rotate(-rad);
-            ctx.font = 'italic bold 20px "Times New Roman", serif';
-            
-            // Offset text based on angle to avoid overlapping the arrow
-            let lx = Math.cos(rad) * 20;
-            let ly = Math.sin(rad) * 20;
-            
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = 'white';
-            ctx.strokeText(f.label, lx, ly);
-            ctx.fillText(f.label, lx, ly);
-            
-            // Vector arrow over text
-            ctx.beginPath();
-            ctx.moveTo(lx, ly - 18);
-            ctx.lineTo(lx + 12, ly - 18);
-            ctx.lineTo(lx + 8, ly - 21);
-            ctx.moveTo(lx + 12, ly - 18);
-            ctx.lineTo(lx + 8, ly - 15);
-            ctx.lineWidth = 1.5;
-            ctx.strokeStyle = f.color;
-            ctx.stroke();
+    return { r1, r2, r3, f1x, f1y, f2x, f2y, f3x, f3y, sumFx, sumFy, R, angleR, isEquil };
+  }
 
-            ctx.restore();
-        }
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    regimeNote: document.getElementById('regimeNote'),
+    equilBadge: document.getElementById('equilBadge'),
+    polyStatusBadge: document.getElementById('polyStatusBadge'),
+    compBadge: document.getElementById('compBadge'),
+    teleNormBadge: document.getElementById('teleNormBadge'),
+    sliderF1: document.getElementById('sliderF1'),
+    sliderA1: document.getElementById('sliderA1'),
+    sliderF2: document.getElementById('sliderF2'),
+    sliderA2: document.getElementById('sliderA2'),
+    sliderF3: document.getElementById('sliderF3'),
+    sliderA3: document.getElementById('sliderA3'),
+    sliderTime: document.getElementById('sliderTime'),
+    valF1: document.getElementById('valF1'),
+    valA1: document.getElementById('valA1'),
+    valF2: document.getElementById('valF2'),
+    valA2: document.getElementById('valA2'),
+    valF3: document.getElementById('valF3'),
+    valA3: document.getElementById('valA3'),
+    valTime: document.getElementById('valTime'),
+    btnAutoEquil: document.getElementById('btnAutoEquil'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    teleSumFx: document.getElementById('teleSumFx'),
+    teleFxF: document.getElementById('teleFxF'),
+    teleSumFy: document.getElementById('teleSumFy'),
+    teleFyF: document.getElementById('teleFyF'),
+    teleRes: document.getElementById('teleRes'),
+    teleDir: document.getElementById('teleDir'),
+    teleC1: document.getElementById('teleC1'),
+    teleC2: document.getElementById('teleC2'),
+    teleClosPct: document.getElementById('teleClosPct'),
+    segOk: document.getElementById('segOk'),
+    segErr: document.getElementById('segErr'),
+    legEquilStatus: document.getElementById('legEquilStatus'),
+    legF3Comp: document.getElementById('legF3Comp'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqMath1: document.getElementById('eqMath1'),
+    eqMath2: document.getElementById('eqMath2'),
+    eqMath3: document.getElementById('eqMath3'),
+    forcesCanvas: document.getElementById('forcesCanvas'),
+    polyCanvas: document.getElementById('polyCanvas'),
+    compCanvas: document.getElementById('compCanvas'),
+    showPoly: document.getElementById('showPoly'),
+    showRes: document.getElementById('showRes'),
+    showProjPoly: document.getElementById('showProjPoly'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
 
-        function draw() {
-            if(!ctx) return;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function tr(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
+  function renderTex(el, tex, displayMode = false) {
+    if (!el) return;
+    if (window.katex) window.katex.render(tex, el, { throwOnError: false, displayMode });
+    else el.textContent = tex;
+  }
 
-            const cx = canvas.width / 2;
-            const cy = canvas.height / 2;
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.6, label = '', dashed = false) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 3) return;
+    const ang = Math.atan2(dy, dx);
+    const head = Math.min(11, Math.max(7, len * 0.22));
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    if (dashed) ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    if (label) {
+      ctx.font = 'bold 12px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x2 + 14 * Math.cos(ang), y2 + 14 * Math.sin(ang) + 4);
+    }
+    ctx.restore();
+  }
 
-            if (!state.showPolygon) {
-                // Mode 1: Forces concourantes
-                
-                // Dessiner l'anneau central
-                ctx.beginPath();
-                ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-                ctx.fillStyle = 'transparent';
-                ctx.strokeStyle = '#475569';
-                ctx.lineWidth = 4;
-                ctx.stroke();
-                
-                // Dessiner l'intérieur de l'anneau
-                ctx.beginPath();
-                ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-                ctx.fillStyle = '#f8fafc';
-                ctx.fill();
+  function renderForcesCanvas(targetCanvas = dom.forcesCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.forcesCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-                // Dessiner les vecteurs
-                drawArrow(cx, cy, state.f1, pixelsPerNewton, true);
-                drawArrow(cx, cy, state.f2, pixelsPerNewton, true);
-                drawArrow(cx, cy, state.f3, pixelsPerNewton, true);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
 
-            } else {
-                // Mode 2: Polygone des forces
-                
-                // Pour centrer le triangle, on calcule le barycentre des 3 sommets
-                const p0 = { x: 0, y: 0 };
-                const p1 = { x: state.f1.x * pixelsPerNewton, y: -state.f1.y * pixelsPerNewton };
-                const p2 = { x: p1.x + state.f2.x * pixelsPerNewton, y: p1.y - state.f2.y * pixelsPerNewton };
-                
-                const baryX = (p0.x + p1.x + p2.x) / 3;
-                const baryY = (p0.y + p1.y + p2.y) / 3;
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.08)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
 
-                const startX = cx - baryX;
-                const startY = cy - baryY;
+    const f = getForces();
+    const m = 10;
+    const dispScale = f.isEquil ? 0 : Math.min(85, 0.5 * (f.R / m) * state.t * state.t * 8);
+    const ux = f.R > 0.1 ? f.sumFx / f.R : 0;
+    const uy = f.R > 0.1 ? f.sumFy / f.R : 0;
 
-                // F1
-                drawArrow(startX, startY, state.f1, pixelsPerNewton, false);
-                
-                // F2 (start from tip of F1)
-                const f2StartX = startX + state.f1.x * pixelsPerNewton;
-                const f2StartY = startY - state.f1.y * pixelsPerNewton;
-                drawArrow(f2StartX, f2StartY, state.f2, pixelsPerNewton, false);
-                
-                // F3 (start from tip of F2)
-                const f3StartX = f2StartX + state.f2.x * pixelsPerNewton;
-                const f3StartY = f2StartY - state.f2.y * pixelsPerNewton;
-                drawArrow(f3StartX, f3StartY, state.f3, pixelsPerNewton, false);
-            }
-        }
+    const cx = w * 0.5 + ux * dispScale;
+    const cy = h * 0.52 - uy * dispScale;
 
-        // Setup Event Listeners (Using standard for loop as requested)
-        const inputs = [in_f1_mag, in_f1_ang, in_f2_mag, in_f2_ang, polygonToggle];
-        for (let i = 0; i < inputs.length; i++) {
-            inputs[i].addEventListener('input', updatePhysics);
-        }
+    // Axes Ox / Oy
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.3)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(30, h * 0.52); ctx.lineTo(w - 30, h * 0.52); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.5, 22); ctx.lineTo(w * 0.5, h - 22); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.fillText('x', w - 24, h * 0.52 - 6);
+    ctx.fillText('y', w * 0.5 + 8, 28);
+    ctx.fillText('O', w * 0.5 + 6, h * 0.52 + 14);
 
-        // Init
-        updatePhysics();
+    // Solid body S
+    ctx.fillStyle = f.isEquil ? 'rgba(42, 157, 143, 0.25)' : 'rgba(244, 63, 94, 0.22)';
+    ctx.strokeStyle = f.isEquil ? '#52d1c0' : '#f43f5e';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.font = 'bold 13px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('S', cx, cy + 4);
 
-    </script>
+    const maxF = Math.max(50, state.f1, state.f2, state.f3, f.R);
+    const pxScale = 108 / maxF;
+
+    const drawF = (fx, fy, col, lbl) => {
+      const ex = cx + fx * pxScale;
+      const ey = cy - fy * pxScale;
+      // Line of action
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.22;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(cx - fx * pxScale * 0.45, cy + fy * pxScale * 0.45); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.restore();
+      drawArrow(ctx, cx, cy, ex, ey, col, 2.8, lbl);
+    };
+
+    drawF(f.f1x, f.f1y, '#3dd9c5', 'F⃗₁');
+    drawF(f.f2x, f.f2y, '#e8a33d', 'F⃗₂');
+    drawF(f.f3x, f.f3y, '#a78bfa', 'F⃗₃');
+
+    if (!f.isEquil) {
+      drawArrow(ctx, cx, cy, cx + f.sumFx * pxScale, cy - f.sumFy * pxScale, '#f43f5e', 3.0, 'R⃗', true);
+    }
+
+    ctx.restore();
+  }
+
+  function renderPolyCanvas(targetCanvas = dom.polyCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.polyCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(82, 209, 192, 0.08)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+    const f = getForces();
+    // Compute polygon vertices in Newtons: P0(0,0), P1(f1), P2(f1+f2), P3(f1+f2+f3)
+    const pts = [
+      { x: 0, y: 0 },
+      { x: f.f1x, y: f.f1y },
+      { x: f.f1x + f.f2x, y: f.f1y + f.f2y },
+      { x: f.sumFx, y: f.sumFy }
+    ];
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const spanX = Math.max(40, maxX - minX);
+    const spanY = Math.max(40, maxY - minY);
+    const k = Math.min((w - 130) / spanX, (h - 80) / spanY);
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+
+    const toX = nx => w * 0.5 + (nx - midX) * k;
+    const toY = ny => h * 0.5 - (ny - midY) * k;
+
+    const p0x = toX(0), p0y = toY(0);
+    const p1x = toX(pts[1].x), p1y = toY(pts[1].y);
+    const p2x = toX(pts[2].x), p2y = toY(pts[2].y);
+    const p3x = toX(pts[3].x), p3y = toY(pts[3].y);
+
+    // Closure tolerance circle around origin
+    ctx.strokeStyle = f.isEquil ? 'rgba(61, 217, 197, 0.55)' : 'rgba(244, 63, 94, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(p0x, p0y, 10, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.beginPath(); ctx.arc(p0x, p0y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.fillText('A (Origine)', p0x + 12, p0y + 4);
+
+    if (dom.showProjPoly.checked) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(20, p0y); ctx.lineTo(w - 20, p0y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p0x, 16); ctx.lineTo(p0x, h - 16); ctx.stroke();
+      ctx.restore();
+    }
+
+    if (dom.showPoly.checked) {
+      drawArrow(ctx, p0x, p0y, p1x, p1y, '#3dd9c5', 2.8, 'F⃗₁');
+      drawArrow(ctx, p1x, p1y, p2x, p2y, '#e8a33d', 2.8, 'F⃗₂');
+      drawArrow(ctx, p2x, p2y, p3x, p3y, '#a78bfa', 2.8, 'F⃗₃');
+    }
+
+    if (dom.showRes.checked && !f.isEquil) {
+      drawArrow(ctx, p0x, p0y, p3x, p3y, '#f43f5e', 2.8, 'R⃗ = ΣF⃗', true);
+    }
+
+    if (f.isEquil) {
+      ctx.fillStyle = 'rgba(42, 157, 143, 0.22)';
+      ctx.strokeStyle = '#52d1c0';
+      ctx.fillRect(14, 14, 210, 26);
+      ctx.strokeRect(14, 14, 210, 26);
+      ctx.fillStyle = '#5eead4';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('✓ ΣF⃗ = 0⃗ (Polygone fermé)', 22, 31);
+    }
+
+    ctx.restore();
+  }
+
+  function renderCompCanvas(targetCanvas = dom.compCanvas, scale = 1) {
+    const canvas = targetCanvas || dom.compCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0b1422';
+    ctx.fillRect(0, 0, w, h);
+
+    const f = getForces();
+    const items = [
+      { lbl: 'F₁ₓ', val: f.f1x, col: '#3dd9c5' },
+      { lbl: 'F₂ₓ', val: f.f2x, col: '#e8a33d' },
+      { lbl: 'F₃ₓ', val: f.f3x, col: '#a78bfa' },
+      { lbl: 'ΣFₓ', val: f.sumFx, col: '#f43f5e' },
+      { lbl: 'F₁ᵧ', val: f.f1y, col: '#3dd9c5' },
+      { lbl: 'F₂ᵧ', val: f.f2y, col: '#e8a33d' },
+      { lbl: 'F₃ᵧ', val: f.f3y, col: '#a78bfa' },
+      { lbl: 'ΣFᵧ', val: f.sumFy, col: '#f43f5e' }
+    ];
+
+    const maxAbs = Math.max(25, ...items.map(it => Math.abs(it.val)));
+    const midY = h * 0.52;
+    const barMaxH = h * 0.35;
+    const padL = 36, padR = 24;
+    const colW = (w - padL - padR) / items.length;
+
+    const divX = padL + 4 * colW - 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(divX, 16); ctx.lineTo(divX, h - 18); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Axe Ox', padL + 2 * colW, 18);
+    ctx.fillText('Axe Oy', padL + 6 * colW, 18);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(padL - 8, midY); ctx.lineTo(w - padR, midY); ctx.stroke();
+
+    items.forEach((it, i) => {
+      const cx = padL + (i + 0.5) * colW;
+      const barH = (it.val / maxAbs) * barMaxH;
+      const bw = Math.min(34, colW * 0.55);
+      ctx.fillStyle = it.col;
+      if (barH >= 0) ctx.fillRect(cx - bw / 2, midY - barH, bw, barH);
+      else ctx.fillRect(cx - bw / 2, midY, bw, -barH);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(it.lbl, cx, h - 10);
+
+      ctx.fillStyle = it.col;
+      ctx.font = '10px JetBrains Mono, monospace';
+      const vy = barH >= 0 ? Math.max(30, midY - barH - 6) : Math.min(h - 24, midY - barH + 12);
+      ctx.fillText(it.val.toFixed(1), cx, vy);
+    });
+
+    ctx.restore();
+  }
+
+  function renderEquations() {
+    const f = getForces();
+    let t1 = '', t2 = '', t3 = '';
+
+    if (state.eqVar === 'cond') {
+      t1 = String.raw`\vec{F}_1 + \vec{F}_2 + \vec{F}_3 = \vec{0}`;
+      t2 = String.raw`\|\vec{R}\| = \sqrt{(\Sigma F_x)^2 + (\Sigma F_y)^2} = 0`;
+      t3 = String.raw`\|\vec{R}\| = \sqrt{(${f.sumFx.toFixed(1)})^2 + (${f.sumFy.toFixed(1)})^2} = ${f.R.toFixed(2)}\text{ N}`;
+    } else if (state.eqVar === 'projX') {
+      t1 = String.raw`\Sigma F_x = F_1\cos\theta_1 + F_2\cos\theta_2 + F_3\cos\theta_3`;
+      t2 = String.raw`\text{Équilibre sur } Ox \iff \Sigma F_x = 0`;
+      t3 = String.raw`(${f.f1x.toFixed(1)}) + (${f.f2x.toFixed(1)}) + (${f.f3x.toFixed(1)}) = ${f.sumFx.toFixed(2)}\text{ N}`;
+    } else if (state.eqVar === 'projY') {
+      t1 = String.raw`\Sigma F_y = F_1\sin\theta_1 + F_2\sin\theta_2 + F_3\sin\theta_3`;
+      t2 = String.raw`\text{Équilibre sur } Oy \iff \Sigma F_y = 0`;
+      t3 = String.raw`(${f.f1y.toFixed(1)}) + (${f.f2y.toFixed(1)}) + (${f.f3y.toFixed(1)}) = ${f.sumFy.toFixed(2)}\text{ N}`;
+    } else {
+      t1 = String.raw`\text{Polygone des forces fermé} \iff \vec{F}_3 = -(\vec{F}_1 + \vec{F}_2)`;
+      t2 = String.raw`F_{3,\text{éq}} = \sqrt{(F_{1x}+F_{2x})^2 + (F_{1y}+F_{2y})^2}`;
+      const f3Req = Math.hypot(f.f1x + f.f2x, f.f1y + f.f2y);
+      t3 = String.raw`F_{3,\text{éq}} = ${f3Req.toFixed(2)}\text{ N}\;\;(\text{actuel : } ${state.f3}\text{ N})`;
+    }
+
+    dom.eqVarBadge.textContent = state.eqVar;
+    renderTex(dom.eqMath1, t1, true);
+    renderTex(dom.eqMath2, t2, true);
+    renderTex(dom.eqMath3, t3, true);
+  }
+
+  function renderZoom() {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const src = state.zoomTarget === 'forces'
+      ? dom.forcesCanvas
+      : (state.zoomTarget === 'poly' ? dom.polyCanvas : dom.compCanvas);
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    if (state.zoomTarget === 'forces') {
+      dom.zoomTitle.textContent = tr('center.forcesTitle');
+      renderForcesCanvas(dom.zoomCanvas, scale);
+    } else if (state.zoomTarget === 'poly') {
+      dom.zoomTitle.textContent = tr('center.polyTitle');
+      renderPolyCanvas(dom.zoomCanvas, scale);
+    } else {
+      dom.zoomTitle.textContent = tr('center.compTitle');
+      renderCompCanvas(dom.zoomCanvas, scale);
+    }
+  }
+
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function updatePlayButtonUI() {
+    const cls = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playIcon.className = cls;
+    if (dom.zoomPlayIcon) dom.zoomPlayIcon.className = cls;
+    dom.playLabel.textContent = state.playing ? tr('ctrl.pause') : tr('ctrl.play');
+  }
+
+  function updateUI() {
+    const f = getForces();
+
+    dom.valF1.textContent = `${state.f1} N`;
+    dom.valA1.textContent = `${state.a1}°`;
+    dom.valF2.textContent = `${state.f2} N`;
+    dom.valA2.textContent = `${state.a2}°`;
+    dom.valF3.textContent = `${state.f3} N`;
+    dom.valA3.textContent = `${state.a3}°`;
+    dom.valTime.textContent = `${state.t.toFixed(2)} s`;
+    dom.sliderTime.value = Math.round((state.t / T_MAX) * 300);
+
+    dom.teleNormBadge.textContent = `‖ΣF⃗‖ = ${f.R.toFixed(1)} N`;
+    dom.compBadge.textContent = `ΣFx = ${f.sumFx.toFixed(1)} | ΣFy = ${f.sumFy.toFixed(1)}`;
+    dom.teleSumFx.textContent = `${f.sumFx.toFixed(2)} N`;
+    dom.teleSumFy.textContent = `${f.sumFy.toFixed(2)} N`;
+    dom.teleRes.textContent = `${f.R.toFixed(2)} N`;
+    dom.teleDir.textContent = f.isEquil ? '—' : `${f.angleR.toFixed(1)}°`;
+    dom.teleC1.textContent = `(${f.f1x.toFixed(1)} ; ${f.f1y.toFixed(1)})`;
+    dom.teleC2.textContent = `(${f.f2x.toFixed(1)} ; ${f.f2y.toFixed(1)})`;
+    dom.legF3Comp.textContent = `■ F⃗₃ = (${f.f3x.toFixed(1)} ; ${f.f3y.toFixed(1)})`;
+
+    renderTex(dom.teleFxF, String.raw`\Sigma F_x = 0`);
+    renderTex(dom.teleFyF, String.raw`\Sigma F_y = 0`);
+
+    const sumMag = Math.max(1, state.f1 + state.f2 + state.f3);
+    const closPct = Math.max(0, Math.min(100, Math.round((1 - f.R / sumMag) * 100)));
+    dom.teleClosPct.textContent = `${closPct}%`;
+    dom.segOk.style.width = `${closPct}%`;
+    dom.segErr.style.width = `${100 - closPct}%`;
+
+    const stText = f.isEquil ? tr('status.equil') : tr('status.deseq');
+    dom.equilBadge.textContent = stText;
+    dom.equilBadge.className = `panel-badge ${f.isEquil ? 'is-equil' : 'is-deseq'}`;
+    dom.polyStatusBadge.textContent = f.isEquil ? tr('poly.closed') : tr('poly.open');
+    dom.polyStatusBadge.className = `panel-badge ${f.isEquil ? 'is-equil' : 'is-deseq'}`;
+    dom.regimeNote.textContent = stText;
+    dom.legEquilStatus.textContent = `■ ${stText}`;
+
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === state.preset));
+
+    renderEquations();
+    renderForcesCanvas();
+    renderPolyCanvas();
+    renderCompCanvas();
+    renderZoom();
+  }
+
+  function applyPreset(preset) {
+    state.preset = preset;
+    if (preset === 'equil') {
+      state.f1 = 50; state.a1 = 30;
+      state.f2 = 50; state.a2 = 150;
+      state.f3 = 50; state.a3 = 270;
+    } else if (preset === 'incline') {
+      state.f1 = 60; state.a1 = 270;
+      state.f2 = 52; state.a2 = 120;
+      state.f3 = 30; state.a3 = 30;
+    } else {
+      state.f1 = 70; state.a1 = 20;
+      state.f2 = 55; state.a2 = 110;
+      state.f3 = 40; state.a3 = 250;
+    }
+    dom.sliderF1.value = state.f1; dom.sliderA1.value = state.a1;
+    dom.sliderF2.value = state.f2; dom.sliderA2.value = state.a2;
+    dom.sliderF3.value = state.f3; dom.sliderA3.value = state.a3;
+    state.t = 0; state.playing = true; updatePlayButtonUI(); updateUI();
+  }
+
+  function autoBalanceF3() {
+    const r1 = (state.a1 * Math.PI) / 180;
+    const r2 = (state.a2 * Math.PI) / 180;
+    const rx = -(state.f1 * Math.cos(r1) + state.f2 * Math.cos(r2));
+    const ry = -(state.f1 * Math.sin(r1) + state.f2 * Math.sin(r2));
+    state.f3 = Math.min(140, Math.round(Math.hypot(rx, ry)));
+    state.a3 = Math.round(((Math.atan2(ry, rx) * 180) / Math.PI + 360) % 360);
+    dom.sliderF3.value = state.f3;
+    dom.sliderA3.value = state.a3;
+    state.t = 0;
+    updateUI();
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    dom.htmlRoot.setAttribute('lang', lang);
+    dom.htmlRoot.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+    dom.backArrow.className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    updatePlayButtonUI();
+    updateUI();
+  }
+
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+    if (state.playing) {
+      state.t = Math.min(T_MAX, state.t + dtReal);
+      if (state.t >= T_MAX) {
+        state.playing = false;
+        updatePlayButtonUI();
+      }
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+    document.querySelectorAll('.eq-tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.eq-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.eqVar = btn.dataset.var;
+      renderEquations();
+    }));
+
+    dom.sliderF1.addEventListener('input', e => { state.f1 = parseFloat(e.target.value); state.t = 0; updateUI(); });
+    dom.sliderA1.addEventListener('input', e => { state.a1 = parseFloat(e.target.value); state.t = 0; updateUI(); });
+    dom.sliderF2.addEventListener('input', e => { state.f2 = parseFloat(e.target.value); state.t = 0; updateUI(); });
+    dom.sliderA2.addEventListener('input', e => { state.a2 = parseFloat(e.target.value); state.t = 0; updateUI(); });
+    dom.sliderF3.addEventListener('input', e => { state.f3 = parseFloat(e.target.value); state.t = 0; updateUI(); });
+    dom.sliderA3.addEventListener('input', e => { state.a3 = parseFloat(e.target.value); state.t = 0; updateUI(); });
+
+    dom.sliderTime.addEventListener('input', e => {
+      state.playing = false;
+      state.t = (parseFloat(e.target.value) / 300) * T_MAX;
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    dom.btnAutoEquil.addEventListener('click', autoBalanceF3);
+    dom.btnPlayPause.addEventListener('click', () => {
+      if (!state.playing && state.t >= T_MAX) state.t = 0;
+      state.playing = !state.playing;
+      updatePlayButtonUI();
+    });
+    dom.btnReset.addEventListener('click', () => {
+      state.t = 0; state.playing = true; updatePlayButtonUI(); updateUI();
+    });
+
+    [dom.showPoly, dom.showRes, dom.showProjPoly].forEach(el => el.addEventListener('change', () => { renderPolyCanvas(); renderZoom(); }));
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(w => w.addEventListener('click', () => openZoom(w.dataset.zoom)));
+    document.querySelectorAll('.zoom-trigger').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openZoom(b.dataset.zoom); }));
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
