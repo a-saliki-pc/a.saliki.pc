@@ -1,691 +1,1559 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title> Réaction Rapide : I₂ + S₂O₃²⁻</title>
+<title>Titrage Colorimétrique — I₂ + S₂O₃²⁻ (Bac) | DARRSSY</title>
+<meta name="description" content="Simulation interactive du dosage colorimétrique rapide du diiode par le thiosulfate I₂ + 2S₂O₃²⁻ → 2I⁻ + S₄O₆²⁻ pour le Baccalauréat marocain : burette graduée, empois d'amidon, équivalence Véq, quantités de matière et équations KaTeX FR/AR.">
+<link rel="icon" type="image/png" href="../assets/logo-darrssy.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-        font-family: 'Segoe UI', Tahoma, sans-serif;
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-        color: #fff;
-        min-height: 100vh;
-        padding: 20px;
-    }
-    .container { max-width: 1500px; margin: 0 auto; }
-    
-    .header {
-        text-align: center;
-        padding: 20px;
-        background: rgba(0,0,0,0.4);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        margin-bottom: 20px;
-        border: 1px solid rgba(255,165,0,0.3);
-    }
-    .header h1 {
-        font-size: 2.3em;
-        background: linear-gradient(90deg, #ff6b35, #ffd700, #ff6b35);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 10px;
-    }
-    .equation-box {
-        background: rgba(255,165,0,0.1);
-        border: 2px solid rgba(255,165,0,0.4);
-        border-radius: 12px;
-        padding: 12px;
-        text-align: center;
-        font-size: 1.3em;
-        font-family: 'Courier New', monospace;
-        color: #ffd700;
-    }
+:root {
+  --ink: #16213e;
+  --ink-dark: #0b1224;
+  --teal: #2a9d8f;
+  --mint: #52d1c0;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --light: #f4efe2;
+  --cream: #faf6ec;
+  --white: #fffdf7;
+  --card: #ffffff;
+  --gray: #5b6b7a;
+  --border: #d7cfb8;
+  --shadow: 5px 5px 0 rgba(22, 33, 62, 0.11);
+  --shadow-lg: 8px 8px 0 rgba(22, 33, 62, 0.14);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-    .main-grid { display: grid; grid-template-columns: 1fr 400px; gap: 20px; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
 
-    .stage {
-        background: rgba(0,0,0,0.4);
-        border-radius: 20px;
-        padding: 20px;
-        border: 1px solid rgba(255,165,0,0.2);
-        position: relative;
-    }
-    canvas {
-        width: 100%;
-        height: 550px;
-        background: radial-gradient(ellipse at center, #2a2a3e 0%, #1a1a2e 100%);
-        border-radius: 15px;
-        display: block;
-    }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  background:
+    radial-gradient(circle at 12% 22%, rgba(42, 157, 143, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 88% 78%, rgba(232, 163, 61, 0.13) 0%, transparent 42%),
+    linear-gradient(rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.09) 0.5px, transparent 0.5px),
+    linear-gradient(rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, rgba(22, 33, 62, 0.028) 0.5px, transparent 0.5px),
+    var(--light);
+  background-size: auto, auto, 50px 50px, 50px 50px, 10px 10px, 10px 10px, auto;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  color: var(--ink);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+button { font-family: inherit; }
 
-    .panel {
-        background: rgba(0,0,0,0.4);
-        border-radius: 20px;
-        padding: 20px;
-        border: 1px solid rgba(255,165,0,0.2);
-        max-height: 600px;
-        overflow-y: auto;
-    }
-    .panel h2 {
-        color: #ffd700;
-        margin-bottom: 12px;
-        font-size: 1.2em;
-        border-bottom: 2px solid rgba(255,215,0,0.3);
-        padding-bottom: 8px;
-    }
-    .panel h3 {
-        color: #ff9a3c;
-        margin: 15px 0 8px 0;
-        font-size: 1em;
-    }
+/* TOP DARK HEADER BAR */
+.topbar {
+  background: linear-gradient(120deg, #0b1224 0%, #16213e 56%, #1c3148 100%);
+  color: #fffdf7;
+  border-bottom: 3px solid var(--ink-dark);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 6px 24px rgba(11, 18, 36, 0.28);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: rgba(82, 209, 192, 0.16); border: 2px solid var(--mint);
+  color: var(--mint); display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem; flex-shrink: 0;
+}
+.brand-text h1 { font-size: 1.22rem; font-weight: 700; color: #fffdf7; line-height: 1.15; }
+.brand-text p {
+  font-size: 0.78rem; color: #f0c27b;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace; font-weight: 600;
+}
 
-    .control-group { margin-bottom: 12px; }
-    .control-group label { display: block; font-size: 0.85em; margin-bottom: 4px; color: #cbd5e1; font-weight: bold; }
-    .control-group input[type="range"] {
-        width: 100%; height: 6px; border-radius: 3px;
-        background: rgba(255,255,255,0.1); outline: none; -webkit-appearance: none;
-    }
-    .control-group input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-        background: #ff6b35; cursor: pointer; box-shadow: 0 0 8px rgba(255,107,53,0.6);
-    }
-    .val-display {
-        display: inline-block; background: rgba(255,107,53,0.2);
-        padding: 2px 10px; border-radius: 10px; font-size: 0.8em; color: #ff9a3c; margin-top: 3px;
-    }
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stage-switcher {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  padding: 3px; gap: 4px; flex-wrap: wrap;
+}
+.stage-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 11px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.stage-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.stage-btn.active { background: var(--teal); color: #fffdf7; box-shadow: 0 2px 8px rgba(42, 157, 143, 0.45); }
 
-    .btn {
-        width: 100%;
-        padding: 12px;
-        border: none;
-        border-radius: 10px;
-        font-weight: bold;
-        cursor: pointer;
-        color: white;
-        font-size: 1em;
-        margin-bottom: 8px;
-        transition: all 0.3s;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.4); }
-    .btn-pour { background: linear-gradient(135deg, #ff6b35, #d94f1f); }
-    .btn-compare { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-    .btn-reset { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.lang-toggle {
+  display: inline-flex; background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.25); border-radius: 8px;
+  padding: 3px; gap: 3px;
+}
+.lang-btn {
+  border: none; background: transparent; color: #d6e2ec;
+  padding: 6px 12px; border-radius: 5px; font-size: 0.8rem; font-weight: 800;
+  cursor: pointer; transition: var(--transition);
+}
+.lang-btn.active { background: var(--accent); color: var(--ink-dark); }
 
-    .timer-display {
-        text-align: center;
-        font-size: 2.5em;
-        font-weight: bold;
-        color: #ffd700;
-        font-family: 'Courier New', monospace;
-        margin: 15px 0;
-        background: rgba(0,0,0,0.5);
-        padding: 10px;
-        border-radius: 10px;
-        border: 2px solid rgba(255,215,0,0.3);
-    }
+.back-link {
+  text-decoration: none; color: #e2e8f0;
+  font-size: 0.8rem; font-weight: 700; padding: 7px 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22); border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.back-link:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .stat-box { background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; text-align: center; }
-    .stat-box .label { font-size: 0.7em; color: #94a3b8; }
-    .stat-box .value { font-size: 1em; font-weight: bold; color: #ffd700; }
+/* MAIN 3-COLUMN GRID */
+.sim-workspace {
+  width: 100%; max-width: 1520px; margin: 0 auto; padding: 20px;
+  display: grid; grid-template-columns: 335px minmax(460px, 1fr) 390px;
+  gap: 18px; align-items: start;
+}
 
-    .graph-container {
-        background: rgba(0,0,0,0.3);
-        border-radius: 10px;
-        padding: 10px;
-        margin-top: 15px;
-    }
-    .graph-container canvas {
-        height: 150px;
-        background: rgba(0,0,0,0.5);
-    }
+.panel-card {
+  background: var(--card); border: 2px solid var(--ink);
+  border-top: 4px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px; transition: var(--transition);
+}
+.panel-card.accent-teal { border-top-color: var(--teal); }
+.panel-card.accent-gold { border-top-color: var(--accent); }
+.panel-card.accent-violet { border-top-color: var(--violet); }
 
-    .comparison-box {
-        background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(255,107,53,0.2));
-        border: 2px solid #8b5cf6;
-        border-radius: 12px;
-        padding: 12px;
-        margin-top: 15px;
-        font-size: 0.9em;
-    }
-    .comparison-box .fast { color: #ff6b35; font-weight: bold; }
-    .comparison-box .slow { color: #4fc3f7; font-weight: bold; }
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+  border-bottom: 1.5px dashed var(--border);
+}
+.panel-title h2 {
+  font-size: 1.04rem; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title h2 i { color: var(--teal); font-size: 0.95rem; }
+.panel-badge {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.7rem; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; background: var(--cream);
+  border: 1.5px solid var(--border); color: var(--ink);
+}
+.panel-badge.qual-good { background: rgba(42, 157, 143, 0.18); border-color: var(--teal); color: #145b53; }
+.panel-badge.qual-crit { background: rgba(232, 163, 61, 0.22); border-color: var(--accent-dark); color: #7c4c07; }
+.panel-badge.qual-over { background: rgba(192, 72, 63, 0.16); border-color: var(--danger); color: #8c261f; }
 
-    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.8em; }
-    .legend-item { display: flex; align-items: center; gap: 5px; }
-    .legend-color { width: 12px; height: 12px; border-radius: 2px; }
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+.case-btn {
+  border: 1.5px solid var(--border); background: var(--cream); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 8px 5px; cursor: pointer;
+  font-size: 0.74rem; font-weight: 700; text-align: center; transition: var(--transition);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.case-btn small { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--gray); }
+.case-btn:hover { border-color: var(--ink); background: #fff; }
+.case-btn.active {
+  background: var(--ink); color: #fffdf7; border-color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(42, 157, 143, 0.45);
+}
+.case-btn.active small { color: var(--mint); }
 
-    @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+.info-banner {
+  background: rgba(42, 157, 143, 0.1);
+  border: 1.5px solid rgba(42, 157, 143, 0.35);
+  border-radius: var(--radius-sm); padding: 8px 10px;
+  font-size: 0.76rem; font-weight: 600; color: var(--ink); margin-bottom: 14px;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+}
+
+.section-sep {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--teal);
+  margin: 12px 0 8px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
+
+.slider-group { margin-bottom: 11px; }
+.field-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; gap: 8px;
+}
+.field-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+  color: var(--teal); background: rgba(42, 157, 143, 0.1);
+  border: 1px solid rgba(42, 157, 143, 0.35);
+  padding: 2px 7px; border-radius: 5px; direction: ltr; unicode-bidi: isolate;
+}
+
+input[type="range"].slider-input {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 7px;
+  background: var(--light); border: 1px solid var(--border);
+  border-radius: 99px; outline: none; cursor: pointer;
+}
+input[type="range"].slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--ink); border: 2.5px solid var(--mint); cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].slider-input::-webkit-slider-thumb:hover { transform: scale(1.14); }
+input[type="range"].slider-input::-moz-range-thumb {
+  width: 17px; height: 17px; border-radius: 50%;
+  background: var(--ink); border: 2.5px solid var(--mint); cursor: pointer;
+}
+
+.starch-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 11px; margin: 10px 0;
+  cursor: pointer; user-select: none; font-size: 0.8rem; font-weight: 700;
+}
+.starch-toggle input { width: 17px; height: 17px; accent-color: var(--violet); cursor: pointer; }
+
+.time-scrub-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 11px; margin: 12px 0;
+}
+.time-ticks {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  color: var(--gray); margin-top: 4px; direction: ltr;
+}
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 9px 10px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; transition: var(--transition);
+}
+.ctrl-btn.primary { background: var(--teal); color: #fffdf7; box-shadow: 3px 3px 0 var(--ink); }
+.ctrl-btn.primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.ctrl-btn.secondary { background: var(--cream); color: var(--ink); }
+.ctrl-btn.secondary:hover { background: #fff; }
+
+/* CENTER PANEL CANVASES */
+.col-stack { display: flex; flex-direction: column; gap: 18px; }
+
+.canvas-wrap {
+  position: relative; border: 2px solid var(--ink); border-radius: 8px;
+  overflow: hidden; background: #0d1626; cursor: zoom-in;
+}
+.canvas-wrap canvas { width: 100%; display: block; }
+.zoom-trigger {
+  position: absolute; top: 9px; right: 9px; z-index: 4;
+  background: rgba(13, 22, 38, 0.84); color: #e2e8f0;
+  border: 1.5px solid rgba(82, 209, 192, 0.55); border-radius: 7px;
+  padding: 5px 9px; font-size: 0.72rem; font-weight: 700;
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  display: inline-flex; align-items: center; gap: 5px;
+  cursor: pointer; transition: all 0.15s ease; backdrop-filter: blur(4px);
+}
+.zoom-trigger:hover { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+body[dir="rtl"] .zoom-trigger { right: auto; left: 9px; }
+
+.zoom-modal {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(11, 18, 36, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-dialog {
+  width: min(1180px, 96vw); max-height: 92vh;
+  background: #0d1626; border: 2.5px solid var(--mint); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.zoom-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 12px 18px;
+  background: #13213a; border-bottom: 1.5px solid rgba(82, 209, 192, 0.28);
+  color: #fffdf7;
+}
+.zoom-head h3 { font-size: 1.05rem; color: #fffdf7; display: flex; align-items: center; gap: 8px; }
+.zoom-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zoom-act-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08); color: #fffdf7;
+  padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.zoom-act-btn:hover { background: rgba(82, 209, 192, 0.25); border-color: var(--mint); }
+.zoom-act-btn.close { background: rgba(192, 72, 63, 0.25); border-color: rgba(248, 113, 113, 0.55); }
+.zoom-act-btn.close:hover { background: var(--danger); }
+.zoom-body {
+  padding: 14px; background: #0b1422;
+  display: flex; align-items: center; justify-content: center; overflow: auto;
+}
+.zoom-body canvas { width: 100%; max-height: 76vh; object-fit: contain; display: block; border-radius: 8px; }
+
+.canvas-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-top: 10px;
+  font-size: 0.76rem; font-weight: 600; color: var(--gray);
+}
+.legend-items { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.swatch.dashed { background: transparent; border-top: 2px dashed var(--accent); height: 0; width: 16px; }
+
+.curve-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.curve-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 5px 11px;
+  font-size: 0.78rem; font-weight: 700; color: var(--ink);
+  cursor: pointer; user-select: none; transition: all 0.15s ease;
+}
+.curve-pill:hover { border-color: var(--ink); background: #ffffff; }
+.curve-pill input { accent-color: var(--teal); cursor: pointer; }
+
+/* RIGHT PANEL TELEMETRY & EQUATIONS */
+.telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tele-box {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--ink); border-radius: var(--radius-sm);
+  padding: 10px 11px;
+}
+.tele-box.span-2 {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.tele-box.teal { border-top-color: var(--teal); }
+.tele-box.gold { border-top-color: var(--accent); }
+.tele-box.danger { border-top-color: var(--danger); }
+.tele-box.violet { border-top-color: var(--violet); }
+.tele-lbl { font-size: 0.74rem; font-weight: 700; color: var(--gray); display: block; }
+.tele-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 800;
+  color: var(--ink); direction: ltr; unicode-bidi: isolate;
+}
+.tele-formula {
+  display: inline-block; margin-top: 5px; padding: 2px 7px;
+  background: #ffffff; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 0.78rem; color: var(--ink); direction: ltr;
+}
+
+.cond-bar {
+  margin-top: 12px; background: var(--cream);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.cond-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; font-size: 0.76rem; font-weight: 700; margin-bottom: 6px;
+}
+.cond-status {
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 12px;
+}
+.cond-status.ok { background: rgba(42, 157, 143, 0.16); color: #145b53; }
+.cond-status.warn { background: rgba(232, 163, 61, 0.22); color: #7c4c07; }
+.cond-status.bad { background: rgba(192, 72, 63, 0.16); color: #8c261f; }
+.cond-scale {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--ink);
+  direction: ltr; text-align: center; background: #fff;
+  border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px;
+}
+
+.eq-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.eq-tab {
+  border: 1.5px solid var(--border); background: var(--cream); color: var(--ink);
+  border-radius: var(--radius-sm); padding: 8px 4px;
+  font-family: 'JetBrains Mono', 'Tajawal', monospace;
+  font-size: 0.74rem; font-weight: 800; cursor: pointer; transition: var(--transition);
+}
+.eq-tab:hover { border-color: var(--ink); background: #fff; }
+.eq-tab.active {
+  background: var(--ink); color: var(--mint); border-color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(42, 157, 143, 0.5);
+}
+
+.eq-card {
+  background: var(--cream); border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+}
+.eq-block { padding: 8px 0; border-bottom: 1px dashed var(--border); }
+.eq-block:last-child { border-bottom: none; padding-bottom: 0; }
+.eq-sub {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--teal); margin-bottom: 6px;
+}
+.katex-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 6px;
+  padding: 9px 10px; overflow-x: auto; text-align: center; direction: ltr;
+  min-height: 44px; display: flex; align-items: center; justify-content: center;
+}
+
+@media (max-width: 1260px) {
+  .sim-workspace { grid-template-columns: 315px 1fr; }
+  .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+}
+@media (max-width: 900px) {
+  .sim-workspace { grid-template-columns: 1fr; padding: 14px; }
+  .right-col { grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+}
 </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h1>⚡ Réaction Rapide : Diiode + Thiosulfate</h1>
-        <div class="equation-box">
-            I₂(aq) + 2S₂O₃²⁻(aq) → 2I⁻(aq) + S₄O₆²⁻(aq)
-        </div>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><i class="fas fa-eye-dropper"></i></div>
+    <div class="brand-text">
+      <h1 data-i18n="header.title">Titrage Colorimétrique : I₂ + 2S₂O₃²⁻</h1>
+      <p data-i18n="header.sub">Réaction Rapide · Baccalauréat Marocain · DARRSSY</p>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <div class="stage-switcher" role="group">
+      <button type="button" class="stage-btn active" data-stage="auto">
+        <i class="fas fa-tint"></i>
+        <span data-i18n="stage.auto">Dosage continu</span>
+      </button>
+      <button type="button" class="stage-btn" data-stage="eq">
+        <i class="fas fa-bullseye"></i>
+        <span data-i18n="stage.eq">Point Véq</span>
+      </button>
+      <button type="button" class="stage-btn" data-stage="starch">
+        <i class="fas fa-magic"></i>
+        <span data-i18n="stage.starch">Empois d'amidon</span>
+      </button>
     </div>
 
-    <div class="main-grid">
-        <div class="stage">
-            <canvas id="simCanvas"></canvas>
-            <div class="legend">
-                <div class="legend-item"><div class="legend-color" style="background:#ff6b35"></div>Diiode I₂ (brun)</div>
-                <div class="legend-item"><div class="legend-color" style="background:#e0e0e0"></div>Thiosulfate S₂O₃² (incolore)</div>
-                <div class="legend-item"><div class="legend-color" style="background:rgba(255,255,255,0.3)"></div>Produits (incolore)</div>
-                <div class="legend-item"><div class="legend-color" style="background:#4fc3f7"></div>Agitation</div>
-            </div>
-        </div>
-
-        <div class="panel">
-            <h2>️ Facteurs de Vitesse</h2>
-            
-            <h3>️ Température</h3>
-            <div class="control-group">
-                <input type="range" id="temperature" min="5" max="80" value="25">
-                <div class="val-display" id="tempVal">25°C</div>
-            </div>
-
-            <h3>🔬 Concentration I₂ (mol/L)</h3>
-            <div class="control-group">
-                <input type="range" id="concI2" min="0.01" max="0.1" value="0.05" step="0.005">
-                <div class="val-display" id="concI2Val">0.050 mol/L</div>
-            </div>
-
-            <h3> Concentration S₂O₃²⁻ (mol/L)</h3>
-            <div class="control-group">
-                <input type="range" id="concS2O3" min="0.05" max="0.5" value="0.2" step="0.01">
-                <div class="val-display" id="concS2O3Val">0.20 mol/L</div>
-            </div>
-
-            <h3>📏 Volume versé (mL)</h3>
-            <div class="control-group">
-                <input type="range" id="volume" min="10" max="100" value="50">
-                <div class="val-display" id="volVal">50 mL</div>
-            </div>
-
-            <h3>🌀 Agitation</h3>
-            <div class="control-group">
-                <input type="range" id="agitation" min="0" max="100" value="50">
-                <div class="val-display" id="agitVal">50%</div>
-            </div>
-
-            <div class="timer-display" id="timer">00.000 s</div>
-
-            <button class="btn btn-pour" onclick="startReaction()">🧪 Verser le thiosulfate</button>
-            <button class="btn btn-compare" onclick="showComparison()">⚖️ Comparer avec Cu+Ag⁺</button>
-            <button class="btn btn-reset" onclick="resetExp()">🔄 Recommencer</button>
-
-            <h2>📊 Résultats</h2>
-            <div class="stats-grid">
-                <div class="stat-box"><div class="label">Temps réaction</div><div class="value" id="statTime">-</div></div>
-                <div class="stat-box"><div class="label">Vitesse</div><div class="value" id="statSpeed">-</div></div>
-                <div class="stat-box"><div class="label">[I₂] restant</div><div class="value" id="statI2">-</div></div>
-                <div class="stat-box"><div class="label">Type</div><div class="value" id="statType">-</div></div>
-            </div>
-
-            <div class="graph-container">
-                <h3 style="margin:0 0 5px 0; color:#ffd700; font-size:0.9em;">📈 [I₂] en fonction du temps</h3>
-                <canvas id="graphCanvas"></canvas>
-            </div>
-
-            <div class="comparison-box" id="compBox" style="display:none;">
-                <strong>⚖️ Comparaison :</strong><br>
-                <span class="fast"> I₂ + S₂O₃²⁻</span> : <span id="fastTime">-</span><br>
-                <span class="slow">🐌 Cu + Ag⁺</span> : plusieurs heures/jours<br>
-                <em>→ Même type de réaction (redox), vitesses très différentes !</em>
-            </div>
-        </div>
+    <div class="lang-toggle" role="group">
+      <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+      <button type="button" class="lang-btn" data-lang="ar">عربي</button>
     </div>
+
+    <a href="../simulations.html" class="back-link">
+      <i class="fas fa-arrow-left" id="backArrow"></i>
+      <span data-i18n="header.back">Simulations</span>
+    </a>
+  </div>
+</header>
+
+<main class="sim-workspace">
+  <!-- LEFT PANEL -->
+  <section class="panel-card accent-gold">
+    <div class="panel-title">
+      <h2><i class="fas fa-sliders-h"></i> <span data-i18n="left.title">Paramètres du Titrage</span></h2>
+      <span class="panel-badge" data-i18n="left.badge">Réaction rapide</span>
+    </div>
+
+    <div class="field-label">
+      <span data-i18n="left.presets">Zones du dosage</span>
+    </div>
+    <div class="case-grid">
+      <button type="button" class="case-btn active" data-preset="before">
+        <span data-i18n="case.before">Avant Véq</span>
+        <small>V &lt; Véq</small>
+      </button>
+      <button type="button" class="case-btn" data-preset="eq">
+        <span data-i18n="case.eq">Équivalence</span>
+        <small>V = Véq</small>
+      </button>
+      <button type="button" class="case-btn" data-preset="after">
+        <span data-i18n="case.after">Après Véq</span>
+        <small>V &gt; Véq</small>
+      </button>
+    </div>
+    <div class="info-banner" id="eqBanner">Véq = 10.0 mL · V &lt; Véq (I₂ en excès)</div>
+
+    <div class="section-sep"><i class="fas fa-flask"></i> <span data-i18n="sec.sol1">Solution titrée (I₂ dans l'erlenmeyer)</span></div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.c1">Concentration C₁ = [I₂]₀</span>
+        <span class="field-val" id="valC1">0.050 mol/L</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderC1" min="0.02" max="0.10" step="0.005" value="0.05">
+    </div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.v1">Volume initial V₁ (I₂)</span>
+        <span class="field-val" id="valV1">20 mL</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderV1" min="10" max="40" step="2" value="20">
+    </div>
+
+    <div class="section-sep"><i class="fas fa-eye-dropper"></i> <span data-i18n="sec.sol2">Solution titrante (S₂O₃²⁻ burette)</span></div>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.c2">Concentration C₂ = [S₂O₃²⁻]</span>
+        <span class="field-val" id="valC2">0.20 mol/L</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderC2" min="0.08" max="0.30" step="0.01" value="0.20">
+    </div>
+
+    <label class="starch-toggle">
+      <span data-i18n="left.starch">Empois d'amidon (bleu foncé → incolore)</span>
+      <input type="checkbox" id="chkStarch">
+    </label>
+
+    <div class="slider-group">
+      <div class="field-label">
+        <span data-i18n="left.speed">Vitesse de goutte à goutte</span>
+        <span class="field-val" id="valSpeed">1.00×</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderSpeed" min="0.25" max="3" step="0.25" value="1">
+    </div>
+
+    <div class="time-scrub-box">
+      <div class="field-label" style="margin-bottom:4px;">
+        <span data-i18n="left.vol">Volume versé V (0 → 25 mL)</span>
+        <span class="field-val" id="valVol">0.0 mL</span>
+      </div>
+      <input type="range" class="slider-input" id="sliderVol" min="0" max="25" step="0.1" value="0">
+      <div class="time-ticks">
+        <span>0 mL</span><span>6.25</span><span>12.5</span><span>18.75</span><span>25 mL</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="ctrl-btn primary" id="btnPlayPause">
+        <i class="fas fa-pause" id="playIcon"></i>
+        <span id="playLabel" data-i18n="ctrl.pause">Pause</span>
+      </button>
+      <button type="button" class="ctrl-btn secondary" id="btnReset">
+        <i class="fas fa-redo"></i>
+        <span data-i18n="ctrl.reset">Réinitialiser</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CENTER PANEL -->
+  <section class="col-stack">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-vials"></i> <span data-i18n="center.titrationTitle">Montage de Titrage : Burette &amp; Erlenmeyer</span></h2>
+        <span class="panel-badge qual-good" id="titrationBadge">V = 0.0 / Véq = 10.0 mL</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="titration">
+        <button type="button" class="zoom-trigger" data-zoom="titration"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="titrationCanvas" width="740" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#b45309;"></span> <span data-i18n="legend.brown">Brun-jaune (I₂)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#312e81;"></span> <span data-i18n="legend.starch">Bleu foncé (I₂ + amidon)</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#bae6fd;"></span> <span data-i18n="legend.clear">Incolore net à Véq</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-gold">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-line"></i> <span data-i18n="center.molesTitle">Quantités de Matière n(V) en Fonction du Volume Versé</span></h2>
+        <span class="panel-badge" id="veqGraphBadge">Véq = 10.0 mL</span>
+      </div>
+      <div class="curve-pills">
+        <label class="curve-pill"><input type="checkbox" id="showI2" checked><span class="swatch" style="background:#e8a33d;"></span> n(I₂)</label>
+        <label class="curve-pill"><input type="checkbox" id="showS2O3" checked><span class="swatch" style="background:#f43f5e;"></span> n(S₂O₃²⁻)</label>
+        <label class="curve-pill"><input type="checkbox" id="showIminus" checked><span class="swatch" style="background:#3dd9c5;"></span> n(I⁻)</label>
+        <label class="curve-pill"><input type="checkbox" id="showS4O6" checked><span class="swatch" style="background:#a78bfa;"></span> n(S₄O₆²⁻)</label>
+      </div>
+      <div class="canvas-wrap" data-zoom="moles">
+        <button type="button" class="zoom-trigger" data-zoom="moles"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="molesCanvas" width="740" height="315"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> n(I₂)</span>
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span> n(S₂O₃²⁻)</span>
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> n(I⁻)</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span> n(S₄O₆²⁻)</span>
+          <span class="legend-item"><span class="swatch dashed"></span> Véq</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-chart-bar"></i> <span data-i18n="center.stoichTitle">Bilan Stœchiométrique Visuel (mmol)</span></h2>
+        <span class="panel-badge" id="stoichBadge">Avant Véq</span>
+      </div>
+      <div class="canvas-wrap" data-zoom="stoich">
+        <button type="button" class="zoom-trigger" data-zoom="stoich"><i class="fas fa-search-plus"></i> <span data-i18n="zoom.btn">Zoom</span></button>
+        <canvas id="stoichCanvas" width="740" height="215"></canvas>
+      </div>
+      <div class="canvas-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="swatch" style="background:#e8a33d;"></span> <span data-i18n="legend.reactants">Réactifs restants</span></span>
+          <span class="legend-item"><span class="swatch" style="background:#3dd9c5;"></span> <span data-i18n="legend.products">Produits formés</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="col-stack right-col">
+    <div class="panel-card accent-teal">
+      <div class="panel-title">
+        <h2><i class="fas fa-tachometer-alt"></i> <span data-i18n="right.teleTitle">Télémétrie &amp; Équivalence</span></h2>
+        <span class="panel-badge" id="teleVBadge">V = 0.0 mL</span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-box span-2 teal">
+          <div>
+            <span class="tele-lbl" data-i18n="tele.veq">Volume équivalent Véq</span>
+            <span class="tele-formula" id="teleVeqFormula"></span>
+          </div>
+          <span class="tele-val" id="teleVeq">10.00 mL</span>
+        </div>
+
+        <div class="tele-box span-2 violet">
+          <div>
+            <span class="tele-lbl" data-i18n="tele.c1">Relation à l'équivalence</span>
+            <span class="tele-formula" id="teleRelFormula"></span>
+          </div>
+          <span class="tele-val" id="teleN0I2">1.00 mmol</span>
+        </div>
+
+        <div class="tele-box gold">
+          <span class="tele-lbl" data-i18n="tele.ni2">n(I₂) restant</span>
+          <span class="tele-val" id="teleNI2">1.00 mmol</span>
+        </div>
+        <div class="tele-box danger">
+          <span class="tele-lbl" data-i18n="tele.ns2o3">n(S₂O₃²⁻) excès</span>
+          <span class="tele-val" id="teleNS2O3">0.00 mmol</span>
+        </div>
+
+        <div class="tele-box teal">
+          <span class="tele-lbl" data-i18n="tele.nim">n(I⁻) formé</span>
+          <span class="tele-val" id="teleNIm">0.00 mmol</span>
+        </div>
+        <div class="tele-box violet">
+          <span class="tele-lbl" data-i18n="tele.ns4o6">n(S₄O₆²⁻) formé</span>
+          <span class="tele-val" id="teleNS4O6">0.00 mmol</span>
+        </div>
+      </div>
+
+      <div class="cond-bar">
+        <div class="cond-head">
+          <span data-i18n="tele.stateLabel">État du mélange dans l'erlenmeyer :</span>
+          <span class="cond-status warn" id="stateBadge">Avant Véq</span>
+        </div>
+        <div class="cond-scale" id="stateScale">V = 0.0 mL &lt; Véq = 10.0 mL</div>
+      </div>
+    </div>
+
+    <div class="panel-card accent-violet">
+      <div class="panel-title">
+        <h2><i class="fas fa-square-root-alt"></i> <span data-i18n="right.eqTitle">Équations &amp; Relations Bac</span></h2>
+        <span class="panel-badge" id="eqVarBadge">Équation</span>
+      </div>
+
+      <div class="eq-tabs" id="eqTabs">
+        <button type="button" class="eq-tab active" data-var="eq" data-i18n="tab.eq">Équation</button>
+        <button type="button" class="eq-tab" data-var="equiv" data-i18n="tab.equiv">Équiv.</button>
+        <button type="button" class="eq-tab" data-var="before" data-i18n="tab.before">V &lt; Véq</button>
+        <button type="button" class="eq-tab" data-var="after" data-i18n="tab.after">V &gt; Véq</button>
+      </div>
+
+      <div class="eq-card">
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.exprTitle">Expression littérale</div>
+          <div class="katex-box" id="eqExpr"></div>
+        </div>
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.condTitle">Relation du cours</div>
+          <div class="katex-box" id="eqCond"></div>
+        </div>
+        <div class="eq-block">
+          <div class="eq-sub" data-i18n="eq.numTitle">Application numérique</div>
+          <div class="katex-box" id="eqNum"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="zoom-modal" id="zoomModal" aria-hidden="true">
+  <div class="zoom-dialog" role="dialog" aria-modal="true">
+    <div class="zoom-head">
+      <h3><i class="fas fa-search-plus"></i> <span id="zoomTitle">Zoom</span></h3>
+      <div class="zoom-actions">
+        <button type="button" class="zoom-act-btn" id="zoomPlayBtn"><i class="fas fa-pause" id="zoomPlayIcon"></i></button>
+        <button type="button" class="zoom-act-btn" id="zoomResetBtn"><i class="fas fa-redo"></i></button>
+        <button type="button" class="zoom-act-btn close" id="zoomCloseBtn"><i class="fas fa-times"></i> <span data-i18n="zoom.close">Fermer</span></button>
+      </div>
+    </div>
+    <div class="zoom-body">
+      <canvas id="zoomCanvas" width="1480" height="630"></canvas>
+    </div>
+  </div>
 </div>
 
 <script>
-const canvas = document.getElementById('simCanvas');
-const ctx = canvas.getContext('2d');
-const graphCanvas = document.getElementById('graphCanvas');
-const graphCtx = graphCanvas.getContext('2d');
+(() => {
+  const V_BURETTE_MAX = 25; // mL
 
-function resize() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-    graphCanvas.width = graphCanvas.offsetWidth;
-    graphCanvas.height = 150;
-}
-resize();
-window.addEventListener('resize', resize);
+  const state = {
+    lang: localStorage.getItem('darrssy-lang') || 'fr',
+    stage: 'auto',      // 'auto' | 'eq' | 'starch'
+    eqVar: 'eq',        // 'eq' | 'equiv' | 'before' | 'after'
+    C1: 0.05,           // mol/L I2
+    V1: 20,             // mL I2
+    C2: 0.20,           // mol/L S2O3^2-
+    starch: false,
+    speed: 1.0,
+    V: 0,               // mL poured [0..25]
+    playing: true,
+    animPhase: 0,
+    lastFrameMs: null,
+    zoomTarget: null
+  };
 
-// État de l'expérience
-let state = {
-    pouring: false,
-    pourProgress: 0,
-    reactionStarted: false,
-    reactionTime: 0,
-    i2Concentration: 1, // 1 = couleur max, 0 = décoloré
-    history: [],
-    finished: false,
-    finishTime: 0,
-    bubbles: [],
-    stirAngle: 0,
-    drops: []
-};
-
-// Classe pour les gouttes qui tombent
-class Drop {
-    constructor(x, y, targetY) {
-        this.x = x;
-        this.y = y;
-        this.targetY = targetY;
-        this.vy = 0;
-        this.size = Math.random() * 4 + 3;
-        this.alive = true;
+  const I18N = {
+    fr: {
+      'header.title': 'Titrage Colorimétrique : I₂ + 2S₂O₃²⁻',
+      'header.sub': 'Réaction Rapide · Baccalauréat Marocain · DARRSSY',
+      'header.back': 'Simulations',
+      'stage.auto': 'Dosage continu',
+      'stage.eq': 'Point Véq',
+      'stage.starch': "Empois d'amidon",
+      'left.title': 'Paramètres du Titrage',
+      'left.badge': 'Réaction rapide',
+      'left.presets': 'Zones du dosage',
+      'case.before': 'Avant Véq',
+      'case.eq': 'Équivalence',
+      'case.after': 'Après Véq',
+      'sec.sol1': "Solution titrée (I₂ dans l'erlenmeyer)",
+      'left.c1': 'Concentration C₁ = [I₂]₀',
+      'left.v1': 'Volume initial V₁ (I₂)',
+      'sec.sol2': 'Solution titrante (S₂O₃²⁻ burette)',
+      'left.c2': 'Concentration C₂ = [S₂O₃²⁻]',
+      'left.starch': "Empois d'amidon (bleu foncé → incolore)",
+      'left.speed': 'Vitesse de goutte à goutte',
+      'left.vol': 'Volume versé V (0 → 25 mL)',
+      'ctrl.play': 'Lecture',
+      'ctrl.pause': 'Pause',
+      'ctrl.reset': 'Réinitialiser',
+      'center.titrationTitle': 'Montage de Titrage : Burette & Erlenmeyer',
+      'center.molesTitle': 'Quantités de Matière n(V) en Fonction du Volume Versé',
+      'center.stoichTitle': 'Bilan Stœchiométrique Visuel (mmol)',
+      'legend.brown': 'Brun-jaune (I₂)',
+      'legend.starch': 'Bleu foncé (I₂ + amidon)',
+      'legend.clear': 'Incolore net à Véq',
+      'legend.reactants': 'Réactifs restants',
+      'legend.products': 'Produits formés',
+      'right.teleTitle': 'Télémétrie & Équivalence',
+      'tele.veq': 'Volume équivalent Véq',
+      'tele.c1': "Relation à l'équivalence",
+      'tele.ni2': 'n(I₂) restant',
+      'tele.ns2o3': 'n(S₂O₃²⁻) excès',
+      'tele.nim': 'n(I⁻) formé',
+      'tele.ns4o6': 'n(S₄O₆²⁻) formé',
+      'tele.stateLabel': "État du mélange dans l'erlenmeyer :",
+      'right.eqTitle': 'Équations & Relations Bac',
+      'tab.eq': 'Équation',
+      'tab.equiv': 'Équiv.',
+      'tab.before': 'V < Véq',
+      'tab.after': 'V > Véq',
+      'eq.exprTitle': 'Expression littérale',
+      'eq.condTitle': 'Relation du cours',
+      'eq.numTitle': 'Application numérique',
+      'zone.before': 'Avant Véq (I₂ en excès)',
+      'zone.eq': 'Équivalence (Disparition totale I₂)',
+      'zone.after': 'Après Véq (S₂O₃²⁻ en excès)',
+      'canvas.burette': 'Burette graduée (S₂O₃²⁻)',
+      'canvas.erlen': 'Erlenmeyer (I₂ + I⁻)',
+      'canvas.stir': 'Agitateur magnétique',
+      'canvas.volAxis': 'Volume versé V (mL)',
+      'canvas.colorScale': 'Échelle colorimétrique :',
+      'zoom.btn': 'Zoom',
+      'zoom.close': 'Fermer'
+    },
+    ar: {
+      'header.title': 'المعايرة الملوانية: I₂ + 2S₂O₃²⁻',
+      'header.sub': 'تفاعل سريع · البكالوريا المغربية · DARRSSY',
+      'header.back': 'المحاكاة',
+      'stage.auto': 'معايرة مستمرة',
+      'stage.eq': 'نقطة التكافؤ Véq',
+      'stage.starch': 'صمغ النشا',
+      'left.title': 'معاملات المعايرة',
+      'left.badge': 'تفاعل سريع',
+      'left.presets': 'مراحل المعايرة',
+      'case.before': 'قبل التكافؤ',
+      'case.eq': 'التكافؤ',
+      'case.after': 'بعد التكافؤ',
+      'sec.sol1': 'المحلول المُعايَر (I₂ في الحوجلة)',
+      'left.c1': 'التركيز C₁ = [I₂]₀',
+      'left.v1': 'الحجم البدئي V₁ (I₂)',
+      'sec.sol2': 'المحلول المُعايِر (S₂O₃²⁻ في السحاحة)',
+      'left.c2': 'التركيز C₂ = [S₂O₃²⁻]',
+      'left.starch': 'صمغ النشا (أزرق داكن ← عديم اللون)',
+      'left.speed': 'سرعة التقطير',
+      'left.vol': 'الحجم المضاف V (0 ← 25 mL)',
+      'ctrl.play': 'تشغيل',
+      'ctrl.pause': 'إيقاف مؤقت',
+      'ctrl.reset': 'إعادة ضبط',
+      'center.titrationTitle': 'عدة المعايرة: السحاحة المدرجة والحوجلة',
+      'center.molesTitle': 'كميات المادة n(V) بدلالة الحجم المضاف',
+      'center.stoichTitle': 'حصيلة المادة التفاعلية (mmol)',
+      'legend.brown': 'بني مصفر (I₂)',
+      'legend.starch': 'أزرق داكن (I₂ + نشا)',
+      'legend.clear': 'عديم اللون عند التكافؤ',
+      'legend.reactants': 'المتفاعلات المتبقية',
+      'legend.products': 'النواتج المتكونة',
+      'right.teleTitle': 'القياسات ونقطة التكافؤ',
+      'tele.veq': 'حجم التكافؤ Véq',
+      'tele.c1': 'علاقة التكافؤ',
+      'tele.ni2': 'n(I₂) المتبقية',
+      'tele.ns2o3': 'n(S₂O₃²⁻) الفائضة',
+      'tele.nim': 'n(I⁻) المتكونة',
+      'tele.ns4o6': 'n(S₄O₆²⁻) المتكونة',
+      'tele.stateLabel': 'حالة الخليط في الحوجلة:',
+      'right.eqTitle': 'المعادلات وعلاقات البكالوريا',
+      'tab.eq': 'المعادلة',
+      'tab.equiv': 'التكافؤ',
+      'tab.before': 'V < Véq',
+      'tab.after': 'V > Véq',
+      'eq.exprTitle': 'التعبير الحرفي',
+      'eq.condTitle': 'علاقة الدرس',
+      'eq.numTitle': 'التطبيق العددي',
+      'zone.before': 'قبل التكافؤ (I₂ بوفرة)',
+      'zone.eq': 'عند التكافؤ (اختفاء كلي لـ I₂)',
+      'zone.after': 'بعد التكافؤ (S₂O₃²⁻ بوفرة)',
+      'canvas.burette': 'سحاحة مدرجة (S₂O₃²⁻)',
+      'canvas.erlen': 'حوجلة مخروطية',
+      'canvas.stir': 'محرك مغناطيسي',
+      'canvas.volAxis': 'الحجم المضاف V (mL)',
+      'canvas.colorScale': 'تدرج اللون:',
+      'zoom.btn': 'تكبير',
+      'zoom.close': 'إغلاق'
     }
-    update() {
-        this.vy += 0.5;
-        this.y += this.vy;
-        if (this.y >= this.targetY) {
-            this.alive = false;
-            // Créer des bulles à l'impact
-            for (let i = 0; i < 3; i++) {
-                state.bubbles.push({
-                    x: this.x + (Math.random()-0.5)*20,
-                    y: this.targetY,
-                    vy: -Math.random() * 2 - 1,
-                    size: Math.random() * 3 + 1,
-                    life: 1
-                });
-            }
-        }
-    }
-    draw(ctx) {
-        if (!this.alive) return;
-        ctx.fillStyle = 'rgba(224, 224, 224, 0.8)';
-        ctx.beginPath();
-        ctx.ellipse(this.x, this.y, this.size * 0.7, this.size, 0, 0, Math.PI*2);
-        ctx.fill();
-    }
-}
+  };
 
-// Dessiner l'éprouvette (en haut à droite)
-function drawFlask() {
-    const fx = canvas.width * 0.75;
-    const fy = canvas.height * 0.15;
-    const tilt = state.pouring ? -0.4 : 0;
-    
-    ctx.save();
-    ctx.translate(fx, fy);
-    ctx.rotate(tilt);
-    
-    // Corps de l'éprouvette
-    ctx.fillStyle = 'rgba(200, 220, 240, 0.3)';
-    ctx.strokeStyle = 'rgba(200, 220, 240, 0.8)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-25, -40);
-    ctx.lineTo(-20, 40);
-    ctx.quadraticCurveTo(0, 50, 20, 40);
-    ctx.lineTo(25, -40);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    
-    // Solution de thiosulfate (incolore/transparente)
-    const fillLevel = 40 - state.pourProgress * 30;
-    ctx.fillStyle = 'rgba(224, 224, 224, 0.4)';
-    ctx.beginPath();
-    ctx.moveTo(-22, fillLevel);
-    ctx.lineTo(-20, 40);
-    ctx.quadraticCurveTo(0, 48, 20, 40);
-    ctx.lineTo(22, fillLevel);
-    ctx.closePath();
-    ctx.fill();
-    
-    // Étiquette
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 11px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('S₂O²⁻', 0, 0);
-    
-    ctx.restore();
-}
+  // ============================================================
+  // 2. TITRATION STOICHIOMETRY ENGINE
+  // ============================================================
+  function computeAt(V_mL) {
+    const n0_I2 = state.C1 * state.V1; // mmol (since C in mol/L, V in mL => mmol)
+    const nAdd_S2O3 = state.C2 * V_mL; // mmol
+    const Veq = (2 * n0_I2) / state.C2; // mL
+    const x = Math.min(n0_I2, nAdd_S2O3 / 2); // mmol
 
-// Dessiner le bécher avec la solution
-function drawBeaker() {
-    const cx = canvas.width / 2;
-    const topY = canvas.height * 0.35;
-    const bottomY = canvas.height * 0.85;
-    const width = canvas.width * 0.4;
-    const halfW = width / 2;
+    const n_I2 = Math.max(0, n0_I2 - x);
+    const n_S2O3 = Math.max(0, nAdd_S2O3 - 2 * x);
+    const n_Im = 2 * x;
+    const n_S4O6 = x;
 
-    // Ombre
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath();
-    ctx.ellipse(cx, bottomY + 10, halfW + 10, 15, 0, 0, Math.PI*2);
-    ctx.fill();
+    let zone = 'before';
+    if (Math.abs(V_mL - Veq) <= 0.15) zone = 'eq';
+    else if (V_mL > Veq + 0.15) zone = 'after';
 
-    // Solution avec couleur qui change (brun → incolore)
-    const r = Math.floor(255 * state.i2Concentration);
-    const g = Math.floor(140 * state.i2Concentration + 200 * (1 - state.i2Concentration));
-    const b = Math.floor(50 * state.i2Concentration + 220 * (1 - state.i2Concentration));
-    const alpha = 0.3 + state.i2Concentration * 0.5;
-    
-    const liquidTop = topY + 20;
-    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    ctx.beginPath();
-    ctx.moveTo(cx - halfW + 10, liquidTop);
-    ctx.lineTo(cx + halfW - 10, liquidTop);
-    ctx.lineTo(cx + halfW - 5, bottomY - 10);
-    ctx.quadraticCurveTo(cx, bottomY + 5, cx - halfW + 5, bottomY - 10);
-    ctx.closePath();
-    ctx.fill();
+    return { n0_I2, nAdd_S2O3, Veq, x, n_I2, n_S2O3, n_Im, n_S4O6, zone };
+  }
 
-    // Effet de vague à la surface
-    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.8)`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let x = cx - halfW + 10; x <= cx + halfW - 10; x += 5) {
-        const waveY = liquidTop + Math.sin(x * 0.1 + state.reactionTime * 5) * 2;
-        if (x === cx - halfW + 10) ctx.moveTo(x, waveY);
-        else ctx.lineTo(x, waveY);
-    }
-    ctx.stroke();
+  // ============================================================
+  // 3. DOM & I18N
+  // ============================================================
+  const dom = {
+    htmlRoot: document.getElementById('htmlRoot'),
+    backArrow: document.getElementById('backArrow'),
+    eqBanner: document.getElementById('eqBanner'),
+    titrationBadge: document.getElementById('titrationBadge'),
+    veqGraphBadge: document.getElementById('veqGraphBadge'),
+    stoichBadge: document.getElementById('stoichBadge'),
+    teleVBadge: document.getElementById('teleVBadge'),
+    sliderC1: document.getElementById('sliderC1'),
+    sliderV1: document.getElementById('sliderV1'),
+    sliderC2: document.getElementById('sliderC2'),
+    chkStarch: document.getElementById('chkStarch'),
+    sliderSpeed: document.getElementById('sliderSpeed'),
+    sliderVol: document.getElementById('sliderVol'),
+    valC1: document.getElementById('valC1'),
+    valV1: document.getElementById('valV1'),
+    valC2: document.getElementById('valC2'),
+    valSpeed: document.getElementById('valSpeed'),
+    valVol: document.getElementById('valVol'),
+    btnPlayPause: document.getElementById('btnPlayPause'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    btnReset: document.getElementById('btnReset'),
+    teleVeq: document.getElementById('teleVeq'),
+    teleVeqFormula: document.getElementById('teleVeqFormula'),
+    teleRelFormula: document.getElementById('teleRelFormula'),
+    teleN0I2: document.getElementById('teleN0I2'),
+    teleNI2: document.getElementById('teleNI2'),
+    teleNS2O3: document.getElementById('teleNS2O3'),
+    teleNIm: document.getElementById('teleNIm'),
+    teleNS4O6: document.getElementById('teleNS4O6'),
+    stateBadge: document.getElementById('stateBadge'),
+    stateScale: document.getElementById('stateScale'),
+    eqVarBadge: document.getElementById('eqVarBadge'),
+    eqExpr: document.getElementById('eqExpr'),
+    eqCond: document.getElementById('eqCond'),
+    eqNum: document.getElementById('eqNum'),
+    titrationCanvas: document.getElementById('titrationCanvas'),
+    molesCanvas: document.getElementById('molesCanvas'),
+    stoichCanvas: document.getElementById('stoichCanvas'),
+    showI2: document.getElementById('showI2'),
+    showS2O3: document.getElementById('showS2O3'),
+    showIminus: document.getElementById('showIminus'),
+    showS4O6: document.getElementById('showS4O6'),
+    zoomModal: document.getElementById('zoomModal'),
+    zoomTitle: document.getElementById('zoomTitle'),
+    zoomCanvas: document.getElementById('zoomCanvas'),
+    zoomPlayBtn: document.getElementById('zoomPlayBtn'),
+    zoomPlayIcon: document.getElementById('zoomPlayIcon'),
+    zoomResetBtn: document.getElementById('zoomResetBtn'),
+    zoomCloseBtn: document.getElementById('zoomCloseBtn')
+  };
 
-    // Corps du bécher
-    ctx.strokeStyle = 'rgba(200,220,240,0.7)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(cx - halfW, topY);
-    ctx.lineTo(cx - halfW + 5, bottomY);
-    ctx.quadraticCurveTo(cx, bottomY + 15, cx + halfW - 5, bottomY);
-    ctx.lineTo(cx + halfW, topY);
-    ctx.stroke();
+  function tr(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || key;
+  }
 
-    // Bord supérieur
-    ctx.beginPath();
-    ctx.ellipse(cx, topY, halfW, 8, 0, 0, Math.PI*2);
-    ctx.stroke();
+  function applyLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem('darrssy-lang', lang);
+    dom.htmlRoot.setAttribute('lang', lang);
+    dom.htmlRoot.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    document.body.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
 
-    // Reflets
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - halfW + 8, topY + 20);
-    ctx.lineTo(cx - halfW + 12, bottomY - 20);
-    ctx.stroke();
-
-    // Étiquette du bécher
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    ctx.font = 'bold 14px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('I₂ (diiode)', cx, topY - 15);
-    ctx.fillText(`[${state.i2Concentration.toFixed(3)}]`, cx, topY - 30);
-
-    // Agitation (tourbillon)
-    if (parseFloat(document.getElementById('agitation').value) > 0 && state.reactionStarted) {
-        const agit = parseFloat(document.getElementById('agitation').value) / 100;
-        state.stirAngle += 0.1 * agit;
-        ctx.strokeStyle = 'rgba(79, 195, 247, 0.5)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 3; i++) {
-            const angle = state.stirAngle + (i * Math.PI * 2 / 3);
-            const radius = 30 + i * 15;
-            ctx.beginPath();
-            ctx.arc(cx, (liquidTop + bottomY) / 2, radius, angle, angle + Math.PI);
-            ctx.stroke();
-        }
-    }
-}
-
-// Dessiner les bulles
-function drawBubbles() {
-    state.bubbles = state.bubbles.filter(b => b.life > 0);
-    state.bubbles.forEach(b => {
-        b.y += b.vy;
-        b.life -= 0.02;
-        ctx.strokeStyle = `rgba(255,255,255,${b.life * 0.5})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.size, 0, Math.PI*2);
-        ctx.stroke();
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][k]) el.textContent = I18N[lang][k];
     });
-}
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    dom.backArrow.className = lang === 'ar' ? 'fas fa-arrow-right' : 'fas fa-arrow-left';
+    updatePlayButtonUI();
+    updateUI();
+  }
 
-// Dessiner les gouttes
-function drawDrops() {
-    const flaskX = canvas.width * 0.75;
-    const flaskY = canvas.height * 0.15;
-    const beakerTop = canvas.height * 0.35 + 20;
-    
-    state.drops = state.drops.filter(d => d.alive);
-    state.drops.forEach(d => {
-        d.update();
-        d.draw(ctx);
-    });
-}
+  function updatePlayButtonUI() {
+    const cls = state.playing ? 'fas fa-pause' : 'fas fa-play';
+    dom.playIcon.className = cls;
+    if (dom.zoomPlayIcon) dom.zoomPlayIcon.className = cls;
+    dom.playLabel.textContent = state.playing ? tr('ctrl.pause') : tr('ctrl.play');
+  }
 
-// Calcul de la vitesse de réaction
-function calculateReactionRate() {
-    const temp = parseFloat(document.getElementById('temperature').value);
-    const concI2 = parseFloat(document.getElementById('concI2').value);
-    const concS2O3 = parseFloat(document.getElementById('concS2O3').value);
-    const agit = parseFloat(document.getElementById('agitation').value) / 100;
-    
-    // Loi d'Arrhenius simplifiée : vitesse double tous les 10°C
-    const tempFactor = Math.pow(2, (temp - 25) / 10);
-    
-    // Loi de vitesse : v = k × [I₂] × [S₂O₃²⁻]
-    const concFactor = concI2 * concS2O3 * 100;
-    
-    // Facteur agitation (0 à 1.5)
-    const agitFactor = 1 + agit * 0.5;
-    
-    // Vitesse relative (plus c'est grand, plus c'est rapide)
-    return tempFactor * concFactor * agitFactor;
-}
-
-// Animation principale
-let lastTime = 0;
-function animate(timestamp) {
-    if (!lastTime) lastTime = timestamp;
-    const dt = (timestamp - lastTime) / 1000;
-    lastTime = timestamp;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Fond de la scène
-    const tableGrad = ctx.createLinearGradient(0, canvas.height * 0.85, 0, canvas.height);
-    tableGrad.addColorStop(0, '#2a1810');
-    tableGrad.addColorStop(1, '#1a0f0a');
-    ctx.fillStyle = tableGrad;
-    ctx.fillRect(0, canvas.height * 0.85, canvas.width, canvas.height * 0.15);
-
-    // Dessiner le bécher
-    drawBeaker();
-
-    // Animation du versement
-    if (state.pouring && state.pourProgress < 1) {
-        state.pourProgress += dt * 0.3;
-        if (state.pourProgress > 1) state.pourProgress = 1;
-        
-        // Créer des gouttes
-        if (Math.random() < 0.3) {
-            const flaskX = canvas.width * 0.72;
-            const flaskY = canvas.height * 0.2;
-            const beakerTop = canvas.height * 0.35 + 20;
-            state.drops.push(new Drop(flaskX, flaskY, beakerTop));
-        }
-    }
-
-    // La réaction commence quand on a versé assez
-    if (state.pourProgress > 0.5 && !state.reactionStarted) {
-        state.reactionStarted = true;
-    }
-
-    // Évolution de la réaction
-    if (state.reactionStarted && !state.finished) {
-        state.reactionTime += dt;
-        const rate = calculateReactionRate();
-        
-        // La concentration de I₂ diminue
-        const decay = rate * dt * 0.5;
-        state.i2Concentration -= decay;
-        
-        if (state.i2Concentration <= 0) {
-            state.i2Concentration = 0;
-            state.finished = true;
-            state.finishTime = state.reactionTime;
-        }
-        
-        // Enregistrer l'historique pour le graphique
-        state.history.push({
-            time: state.reactionTime,
-            conc: state.i2Concentration
-        });
-    }
-
-    // Dessiner l'éprouvette
-    drawFlask();
-    
-    // Dessiner les gouttes et bulles
-    drawDrops();
-    drawBubbles();
-
-    // Mettre à jour l'affichage
-    updateDisplay();
-    drawGraph();
-
-    requestAnimationFrame(animate);
-}
-
-function updateDisplay() {
-    // Timer
-    const timeStr = state.reactionTime.toFixed(3).padStart(6, '0');
-    document.getElementById('timer').textContent = timeStr + ' s';
-    
-    // Stats
-    if (state.finished) {
-        document.getElementById('statTime').textContent = state.finishTime.toFixed(3) + ' s';
-        document.getElementById('statSpeed').textContent = 'RAPIDE ⚡';
-        document.getElementById('statI2').textContent = '0 mol/L';
-        document.getElementById('statType').textContent = 'Instantanée';
-        document.getElementById('fastTime').textContent = state.finishTime.toFixed(3) + ' s';
-    } else if (state.reactionStarted) {
-        document.getElementById('statTime').textContent = state.reactionTime.toFixed(3) + ' s';
-        document.getElementById('statSpeed').textContent = 'En cours...';
-        document.getElementById('statI2').textContent = state.i2Concentration.toFixed(3) + ' mol/L';
-        document.getElementById('statType').textContent = 'Rapide';
+  function renderKatex(target, latex) {
+    if (window.katex) {
+      window.katex.render(latex, target, { throwOnError: false, displayMode: false });
     } else {
-        document.getElementById('statTime').textContent = '-';
-        document.getElementById('statSpeed').textContent = '-';
-        document.getElementById('statI2').textContent = '-';
-        document.getElementById('statType').textContent = '-';
+      target.textContent = latex;
     }
-}
+  }
 
-function drawGraph() {
-    const w = graphCanvas.width;
-    const h = graphCanvas.height;
-    graphCtx.clearRect(0, 0, w, h);
-    
-    // Axes
-    graphCtx.strokeStyle = 'rgba(255,255,255,0.3)';
-    graphCtx.lineWidth = 1;
-    graphCtx.beginPath();
-    graphCtx.moveTo(30, 10);
-    graphCtx.lineTo(30, h - 20);
-    graphCtx.lineTo(w - 10, h - 20);
-    graphCtx.stroke();
-    
-    // Labels
-    graphCtx.fillStyle = 'rgba(255,255,255,0.7)';
-    graphCtx.font = '10px Arial';
-    graphCtx.textAlign = 'center';
-    graphCtx.fillText('temps (s)', w/2, h - 5);
-    graphCtx.save();
-    graphCtx.translate(10, h/2);
-    graphCtx.rotate(-Math.PI/2);
-    graphCtx.fillText('[I₂]', 0, 0);
-    graphCtx.restore();
-    
-    // Courbe
-    if (state.history.length > 1) {
-        graphCtx.strokeStyle = '#ff6b35';
-        graphCtx.lineWidth = 2;
-        graphCtx.beginPath();
-        
-        const maxTime = Math.max(state.history[state.history.length-1].time, 1);
-        
-        state.history.forEach((point, i) => {
-            const x = 30 + (point.time / maxTime) * (w - 40);
-            const y = (h - 20) - point.conc * (h - 30);
-            if (i === 0) graphCtx.moveTo(x, y);
-            else graphCtx.lineTo(x, y);
-        });
-        graphCtx.stroke();
+  // ============================================================
+  // 4. KATEX EQUATIONS
+  // ============================================================
+  function renderEquations(res) {
+    renderKatex(dom.teleVeqFormula, 'V_{\\text{éq}} = \\dfrac{2\\,C_1 V_1}{C_2}');
+    renderKatex(dom.teleRelFormula, 'C_1 V_1 = \\dfrac{C_2 V_{\\text{éq}}}{2}');
+
+    let exprLat = '', condLat = '', numLat = '';
+    if (state.eqVar === 'eq') {
+      dom.eqVarBadge.textContent = tr('tab.eq');
+      exprLat = '\\mathrm{I_2} + 2\\,\\mathrm{S_2O_3^{2-}} \\longrightarrow 2\\,\\mathrm{I^-} + \\mathrm{S_4O_6^{2-}}';
+      condLat = '\\mathrm{I_2}/\\mathrm{I^-} \\quad ; \\quad \\mathrm{S_4O_6^{2-}}/\\mathrm{S_2O_3^{2-}}';
+      numLat = `n_0(\\mathrm{I_2}) = C_1 V_1 = ${res.n0_I2.toFixed(2)}\\text{ mmol}`;
+    } else if (state.eqVar === 'equiv') {
+      dom.eqVarBadge.textContent = tr('tab.equiv');
+      exprLat = 'n_0(\\mathrm{I_2}) = \\dfrac{n_{\\text{versé}}(\\mathrm{S_2O_3^{2-}})}{2} \\;\\Longrightarrow\\; C_1 V_1 = \\dfrac{C_2 V_{\\text{éq}}}{2}';
+      condLat = 'V_{\\text{éq}} = \\dfrac{2\\,C_1 V_1}{C_2}';
+      numLat = `V_{\\text{éq}} = \\dfrac{2\\times ${state.C1.toFixed(3)}\\times ${state.V1}}{${state.C2.toFixed(2)}} = ${res.Veq.toFixed(2)}\\text{ mL}`;
+    } else if (state.eqVar === 'before') {
+      dom.eqVarBadge.textContent = 'V < Véq';
+      exprLat = 'x = \\dfrac{C_2 V}{2} \\quad ; \\quad n(\\mathrm{I_2}) = C_1 V_1 - \\dfrac{C_2 V}{2}';
+      condLat = '\\mathrm{S_2O_3^{2-}} \\;\\text{limitant} \\;\\Rightarrow\\; n(\\mathrm{S_2O_3^{2-}}) = 0';
+      numLat = `V=${state.V.toFixed(1)}\\text{ mL}:\\; n(\\mathrm{I_2})=${res.n_I2.toFixed(2)},\\; n(\\mathrm{I^-})=${res.n_Im.toFixed(2)}\\text{ mmol}`;
+    } else {
+      dom.eqVarBadge.textContent = 'V > Véq';
+      exprLat = 'x = x_{\\max} = C_1 V_1 \\quad ; \\quad n(\\mathrm{S_2O_3^{2-}}) = C_2(V - V_{\\text{éq}})';
+      condLat = '\\mathrm{I_2} \\;\\text{épuisé} \\;\\Rightarrow\\; n(\\mathrm{I_2}) = 0 \\;(\\text{incolore})';
+      numLat = `V=${state.V.toFixed(1)}\\text{ mL}:\\; n(\\mathrm{S_2O_3^{2-}})=${res.n_S2O3.toFixed(2)},\\; n(\\mathrm{S_4O_6^{2-}})=${res.n_S4O6.toFixed(2)}\\text{ mmol}`;
     }
-}
 
-// Contrôles
-function startReaction() {
-    state.pouring = true;
-    state.reactionStarted = false;
-    state.reactionTime = 0;
-    state.i2Concentration = 1;
-    state.history = [];
-    state.finished = false;
-    state.finishTime = 0;
-    state.pourProgress = 0;
-    state.drops = [];
-    state.bubbles = [];
-}
+    renderKatex(dom.eqExpr, exprLat);
+    renderKatex(dom.eqCond, condLat);
+    renderKatex(dom.eqNum, numLat);
+  }
 
-function showComparison() {
-    const box = document.getElementById('compBox');
-    box.style.display = box.style.display === 'none' ? 'block' : 'none';
-}
+  // ============================================================
+  // 5. CANVAS 1: BURETTE + ERLENMEYER TITRATION SETUP
+  // ============================================================
+  function getSolutionColor(res) {
+    const frac = res.n0_I2 > 0 ? res.n_I2 / res.n0_I2 : 0; // 1 at V=0, 0 at V>=Veq
+    if (frac <= 0.004) {
+      return { fill: 'rgba(186, 230, 253, 0.25)', stroke: 'rgba(186, 230, 253, 0.5)', label: 'Incolore' };
+    }
+    if (state.starch) {
+      // Deep indigo-blue with starch indicator
+      const a = 0.25 + 0.68 * Math.pow(frac, 0.45);
+      return { fill: `rgba(49, 46, 129, ${a})`, stroke: '#818cf8', label: 'Bleu (Amidon)' };
+    }
+    // Natural I2: rich amber-brown -> yellow -> pale yellow -> clear
+    const r = Math.round(234 - 54 * frac);
+    const g = Math.round(215 - 125 * frac);
+    const b = Math.round(140 - 125 * frac);
+    const a = 0.22 + 0.70 * Math.pow(frac, 0.55);
+    return { fill: `rgba(${r}, ${g}, ${b}, ${a})`, stroke: '#fbbf24', label: frac > 0.4 ? 'Brun-jaune' : 'Jaune pâle' };
+  }
 
-function resetExp() {
-    state = {
-        pouring: false,
-        pourProgress: 0,
-        reactionStarted: false,
-        reactionTime: 0,
-        i2Concentration: 1,
-        history: [],
-        finished: false,
-        finishTime: 0,
-        bubbles: [],
-        stirAngle: 0,
-        drops: []
-    };
-    document.getElementById('compBox').style.display = 'none';
-}
+  function renderTitrationCanvas(targetCanvas = dom.titrationCanvas, scale = 1, resRef = null) {
+    const canvas = targetCanvas || dom.titrationCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-// Listeners pour les sliders
-['temperature', 'concI2', 'concS2O3', 'volume', 'agitation'].forEach(id => {
-    document.getElementById(id).addEventListener('input', function() {
-        const suffixes = {
-            temperature: '°C',
-            concI2: ' mol/L',
-            concS2O3: ' mol/L',
-            volume: ' mL',
-            agitation: '%'
-        };
-        const decimals = {
-            temperature: 0,
-            concI2: 3,
-            concS2O3: 2,
-            volume: 0,
-            agitation: 0
-        };
-        document.getElementById(id + 'Val').textContent = parseFloat(this.value).toFixed(decimals[id]) + suffixes[id];
+    const res = resRef || computeAt(state.V);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    // Stand rod & base
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(145, 22, 10, 272);
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(120, 280, 240, 18, 5); ctx.fill(); ctx.stroke();
+
+    // Clamp holding burette
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(155, 72, 92, 8);
+
+    // Burette tube (x = 240..264, y = 24..148)
+    const burX = 242, burW = 20, burTop = 24, burH = 122;
+    const burFrac = 1 - state.V / V_BURETTE_MAX;
+    const liqY = burTop + 10 + (1 - burFrac) * (burH - 20);
+
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.30)';
+    ctx.fillRect(burX + 2, liqY, burW - 4, burTop + burH - liqY);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(burX, burTop, burW, burH);
+
+    // Burette graduations (0..25 mL)
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.7)';
+    ctx.lineWidth = 1;
+    for (let ml = 0; ml <= 25; ml += 5) {
+      const gy = burTop + 10 + (ml / 25) * (burH - 20);
+      ctx.beginPath(); ctx.moveTo(burX, gy); ctx.lineTo(burX + 7, gy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '9.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${ml}`, burX - 4, gy + 3);
+    }
+
+    // Burette tip & stopcock
+    ctx.fillStyle = '#2a9d8f';
+    ctx.fillRect(burX - 6, burTop + burH - 2, burW + 12, 8);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(burX + 6, burTop + burH + 6);
+    ctx.lineTo(burX + 10, burTop + burH + 22);
+    ctx.lineTo(burX + 14, burTop + burH + 6);
+    ctx.stroke();
+
+    // Falling droplet animation when playing
+    if (state.playing && state.V < V_BURETTE_MAX) {
+      const dropT = (state.animPhase * 2.4) % 1;
+      const dropY = burTop + burH + 22 + dropT * 42;
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath();
+      ctx.arc(burX + 12, dropY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Erlenmeyer flask on stirrer plate
+    const ex = 252, eyTop = 184, eyBot = 264;
+    // Stirrer plate
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(ex - 68, eyBot + 3, 136, 20, 6); ctx.fill(); ctx.stroke();
+
+    // Liquid inside Erlenmeyer (volume rises slightly as V increases)
+    const sol = getSolutionColor(res);
+    const fillLevel = 34 + (state.V / V_BURETTE_MAX) * 18; // height inside flask
+    const liqTopY = eyBot - fillLevel;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ex - 16, eyTop);
+    ctx.lineTo(ex - 16, eyTop + 20);
+    ctx.lineTo(ex - 52, eyBot - 6);
+    ctx.quadraticCurveTo(ex - 54, eyBot, ex - 44, eyBot);
+    ctx.lineTo(ex + 44, eyBot);
+    ctx.quadraticCurveTo(ex + 54, eyBot, ex + 52, eyBot - 6);
+    ctx.lineTo(ex + 16, eyTop + 20);
+    ctx.lineTo(ex + 16, eyTop);
+    ctx.closePath();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = sol.fill;
+    ctx.fillRect(ex - 60, liqTopY, 120, eyBot - liqTopY + 5);
+
+    // Spinning stir bar
+    const barW = 26 * Math.abs(Math.cos(state.animPhase * 5));
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(ex - Math.max(5, barW) / 2, eyBot - 9, Math.max(5, barW), 5, 2.5);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Labels on left setup
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 11px Inter, Tajawal, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(tr('canvas.burette'), burX + 28, 42);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(`V = ${state.V.toFixed(1)} mL`, burX + 28, 59);
+
+    // Right status & color-change strip card
+    const rx = 400, ry = 28, rw = 315, rh = 256;
+    ctx.fillStyle = '#111c32';
+    ctx.strokeStyle = res.zone === 'eq' ? '#52d1c0' : '#475569';
+    ctx.lineWidth = res.zone === 'eq' ? 2.4 : 1.6;
+    ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 10); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#52d1c0';
+    ctx.font = 'bold 12.5px Inter, Tajawal, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(tr('canvas.colorScale'), rx + 16, ry + 28);
+
+    // 4-step color strip
+    const swX = rx + 16, swW = rw - 32, swY = ry + 42, swH = 22;
+    const colGrad = ctx.createLinearGradient(swX, 0, swX + swW, 0);
+    if (state.starch) {
+      colGrad.addColorStop(0, '#1e1b4b');
+      colGrad.addColorStop(0.45, '#312e81');
+      colGrad.addColorStop(0.50, 'rgba(186,230,253,0.28)');
+      colGrad.addColorStop(1, 'rgba(186,230,253,0.28)');
+    } else {
+      colGrad.addColorStop(0, '#92400e');
+      colGrad.addColorStop(0.35, '#d97706');
+      colGrad.addColorStop(0.48, '#fde047');
+      colGrad.addColorStop(0.51, 'rgba(186,230,253,0.28)');
+      colGrad.addColorStop(1, 'rgba(186,230,253,0.28)');
+    }
+    ctx.fillStyle = colGrad;
+    ctx.beginPath(); ctx.roundRect(swX, swY, swW, swH, 6); ctx.fill();
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // Pointer on color strip at V / (2 * Veq)
+    const ptrFrac = Math.min(1, state.V / Math.max(1, res.Veq * 2));
+    const ptrX = swX + ptrFrac * swW;
+    const eqPtrX = swX + 0.5 * swW;
+    ctx.strokeStyle = '#52d1c0'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(eqPtrX, swY - 4); ctx.lineTo(eqPtrX, swY + swH + 4); ctx.stroke();
+    ctx.fillStyle = '#fffdf7';
+    ctx.beginPath(); ctx.arc(ptrX, swY + swH / 2, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#0d1626'; ctx.lineWidth = 1.8; ctx.stroke();
+
+    ctx.fillStyle = '#52d1c0';
+    ctx.font = 'bold 10.5px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Véq=${res.Veq.toFixed(1)}mL`, eqPtrX, swY + swH + 17);
+
+    // Live Zone Banner inside card
+    const zoneCol = res.zone === 'eq' ? '#52d1c0' : (res.zone === 'before' ? '#fbbf24' : '#f87171');
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.beginPath(); ctx.roundRect(rx + 16, ry + 96, rw - 32, 42, 7); ctx.fill();
+    ctx.fillStyle = zoneCol;
+    ctx.font = 'bold 12px Inter, Tajawal, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(tr(`zone.${res.zone}`), rx + rw / 2, ry + 122);
+
+    // Species summary inside card
+    const rows = [
+      { lbl: 'n(I₂)', val: `${res.n_I2.toFixed(2)} mmol`, col: '#e8a33d' },
+      { lbl: 'n(S₂O₃²⁻)', val: `${res.n_S2O3.toFixed(2)} mmol`, col: '#f43f5e' },
+      { lbl: 'n(I⁻)', val: `${res.n_Im.toFixed(2)} mmol`, col: '#3dd9c5' },
+      { lbl: 'n(S₄O₆²⁻)', val: `${res.n_S4O6.toFixed(2)} mmol`, col: '#a78bfa' }
+    ];
+    rows.forEach((r, idx) => {
+      const yy = ry + 160 + idx * 23;
+      ctx.fillStyle = r.col;
+      ctx.font = 'bold 11.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(r.lbl, rx + 20, yy);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'right';
+      ctx.fillText(r.val, rx + rw - 20, yy);
     });
-});
 
-// Démarrer l'animation
-requestAnimationFrame(animate);
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 6. CANVAS 2: MOLES n(V) GRAPH
+  // ============================================================
+  function renderMolesCanvas(targetCanvas = dom.molesCanvas, scale = 1, resRef = null) {
+    const canvas = targetCanvas || dom.molesCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const res = resRef || computeAt(state.V);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 62, padR = 26, padT = 26, padB = 38;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const maxEnd = computeAt(V_BURETTE_MAX);
+    const nMax = Math.max(2, res.n0_I2 * 2.1, maxEnd.n_S2O3 * 1.05, maxEnd.n_Im * 1.05);
+
+    const toX = (v) => padL + (v / V_BURETTE_MAX) * plotW;
+    const toY = (n) => padT + plotH - (n / nMax) * plotH;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const gy = padT + (i / 5) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText((nMax * (1 - i / 5)).toFixed(1), padL - 7, gy + 3);
+    }
+    for (let v = 0; v <= V_BURETTE_MAX; v += 5) {
+      const gx = toX(v);
+      ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${v}`, gx, padT + plotH + 15);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    // Veq vertical dashed marker
+    if (res.Veq <= V_BURETTE_MAX) {
+      const xEq = toX(res.Veq);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232, 163, 61, 0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(xEq, padT); ctx.lineTo(xEq, padT + plotH); ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Véq=${res.Veq.toFixed(1)}`, xEq, padT - 7);
+      ctx.restore();
+    }
+
+    const drawPiecewise = (getter, color, show) => {
+      if (!show) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const pts = [0, Math.min(V_BURETTE_MAX, res.Veq), V_BURETTE_MAX].sort((a, b) => a - b);
+      pts.forEach((vPt, idx) => {
+        const val = getter(computeAt(vPt));
+        const px = toX(vPt), py = toY(val);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawPiecewise(r => r.n_I2, '#e8a33d', dom.showI2.checked);
+    drawPiecewise(r => r.n_S2O3, '#f43f5e', dom.showS2O3.checked);
+    drawPiecewise(r => r.n_Im, '#3dd9c5', dom.showIminus.checked);
+    drawPiecewise(r => r.n_S4O6, '#a78bfa', dom.showS4O6.checked);
+
+    // Current V cursor
+    const cx = toX(state.V);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+    [
+      { val: res.n_I2, col: '#e8a33d', show: dom.showI2.checked },
+      { val: res.n_S2O3, col: '#f43f5e', show: dom.showS2O3.checked },
+      { val: res.n_Im, col: '#3dd9c5', show: dom.showIminus.checked },
+      { val: res.n_S4O6, col: '#a78bfa', show: dom.showS4O6.checked }
+    ].forEach(pt => {
+      if (!pt.show) return;
+      ctx.fillStyle = pt.col;
+      ctx.beginPath(); ctx.arc(cx, toY(pt.val), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 1.3; ctx.stroke();
+    });
+    ctx.restore();
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+    ctx.fillText('n (mmol)', 8, padT - 8);
+    ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+    ctx.fillText(tr('canvas.volAxis'), padL + plotW, h - 6);
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 7. CANVAS 3: STOICHIOMETRIC BARS
+  // ============================================================
+  function renderStoichCanvas(targetCanvas = dom.stoichCanvas, scale = 1, resRef = null) {
+    const canvas = targetCanvas || dom.stoichCanvas;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width / scale;
+    const h = canvas.height / scale;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const res = resRef || computeAt(state.V);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0d1626';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 56, padR = 24, padT = 28, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const maxN = Math.max(1.5, res.n0_I2 * 2.2, res.n_S2O3 * 1.15);
+
+    const bars = [
+      { label: 'I₂', val: res.n_I2, init: res.n0_I2, col: '#e8a33d' },
+      { label: 'S₂O₃²⁻ (excès)', val: res.n_S2O3, init: res.nAdd_S2O3, col: '#f43f5e' },
+      { label: 'I⁻', val: res.n_Im, init: 0, col: '#3dd9c5' },
+      { label: 'S₄O₆²⁻', val: res.n_S4O6, init: 0, col: '#a78bfa' }
+    ];
+
+    // Gridlines
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gy = padT + (i / 4) * plotH;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText((maxN * (1 - i / 4)).toFixed(1), padL - 7, gy + 3);
+    }
+
+    const slotW = plotW / bars.length;
+    const barW = Math.min(72, slotW * 0.48);
+
+    bars.forEach((b, i) => {
+      const cx = padL + slotW * (i + 0.5);
+      const bh = Math.min(plotH, (b.val / maxN) * plotH);
+      const by = padT + plotH - bh;
+
+      // Ghost initial/added bar for reactants
+      if (b.init > 0) {
+        const gh = Math.min(plotH, (b.init / maxN) * plotH);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(cx - barW / 2, padT + plotH - gh, barW, gh);
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = b.col;
+      ctx.beginPath();
+      ctx.roundRect(cx - barW / 2, by, barW, Math.max(2, bh), [6, 6, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#fffdf7';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${b.val.toFixed(2)}`, cx, Math.max(padT + 10, by - 6));
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11.5px JetBrains Mono, monospace';
+      ctx.fillText(b.label, cx, padT + plotH + 18);
+    });
+
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 8. ZOOM MODAL & UI SYNC
+  // ============================================================
+  function renderZoom(resRef = null) {
+    if (!state.zoomTarget || !dom.zoomModal.classList.contains('open')) return;
+    const src = state.zoomTarget === 'titration'
+      ? dom.titrationCanvas
+      : (state.zoomTarget === 'moles' ? dom.molesCanvas : dom.stoichCanvas);
+    const scale = 2;
+    if (dom.zoomCanvas.width !== src.width * scale || dom.zoomCanvas.height !== src.height * scale) {
+      dom.zoomCanvas.width = src.width * scale;
+      dom.zoomCanvas.height = src.height * scale;
+    }
+    if (state.zoomTarget === 'titration') {
+      dom.zoomTitle.textContent = tr('center.titrationTitle');
+      renderTitrationCanvas(dom.zoomCanvas, scale, resRef);
+    } else if (state.zoomTarget === 'moles') {
+      dom.zoomTitle.textContent = tr('center.molesTitle');
+      renderMolesCanvas(dom.zoomCanvas, scale, resRef);
+    } else {
+      dom.zoomTitle.textContent = tr('center.stoichTitle');
+      renderStoichCanvas(dom.zoomCanvas, scale, resRef);
+    }
+  }
+
+  function openZoom(target) {
+    state.zoomTarget = target;
+    dom.zoomModal.classList.add('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'false');
+    renderZoom();
+  }
+  function closeZoom() {
+    state.zoomTarget = null;
+    dom.zoomModal.classList.remove('open');
+    dom.zoomModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function updateUI() {
+    const res = computeAt(state.V);
+
+    dom.valC1.textContent = `${state.C1.toFixed(3)} mol/L`;
+    dom.valV1.textContent = `${state.V1} mL`;
+    dom.valC2.textContent = `${state.C2.toFixed(2)} mol/L`;
+    dom.valSpeed.textContent = `${state.speed.toFixed(2)}×`;
+    dom.valVol.textContent = `${state.V.toFixed(1)} mL`;
+    dom.sliderVol.value = state.V.toFixed(1);
+    dom.chkStarch.checked = state.starch;
+
+    dom.titrationBadge.textContent = `V = ${state.V.toFixed(1)} / Véq = ${res.Veq.toFixed(1)} mL`;
+    dom.titrationBadge.className = `panel-badge ${res.zone === 'eq' ? 'qual-good' : (res.zone === 'before' ? 'qual-crit' : 'qual-over')}`;
+    dom.veqGraphBadge.textContent = `Véq = ${res.Veq.toFixed(2)} mL`;
+    dom.stoichBadge.textContent = tr(`case.${res.zone}`);
+    dom.teleVBadge.textContent = `V = ${state.V.toFixed(1)} mL`;
+
+    dom.teleVeq.textContent = `${res.Veq.toFixed(2)} mL`;
+    dom.teleN0I2.textContent = `${res.n0_I2.toFixed(2)} mmol`;
+    dom.teleNI2.textContent = `${res.n_I2.toFixed(2)} mmol`;
+    dom.teleNS2O3.textContent = `${res.n_S2O3.toFixed(2)} mmol`;
+    dom.teleNIm.textContent = `${res.n_Im.toFixed(2)} mmol`;
+    dom.teleNS4O6.textContent = `${res.n_S4O6.toFixed(2)} mmol`;
+
+    dom.eqBanner.textContent = `Véq = ${res.Veq.toFixed(2)} mL · ${tr(`zone.${res.zone}`)}`;
+    dom.stateBadge.textContent = tr(`case.${res.zone}`);
+    dom.stateBadge.className = `cond-status ${res.zone === 'eq' ? 'ok' : (res.zone === 'before' ? 'warn' : 'bad')}`;
+    const cmp = res.zone === 'eq' ? '=' : (res.zone === 'before' ? '<' : '>');
+    dom.stateScale.textContent = `V = ${state.V.toFixed(1)} mL ${cmp} Véq = ${res.Veq.toFixed(2)} mL`;
+
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === res.zone));
+    document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', b.dataset.stage === state.stage));
+
+    renderEquations(res);
+    renderTitrationCanvas(dom.titrationCanvas, 1, res);
+    renderMolesCanvas(dom.molesCanvas, 1, res);
+    renderStoichCanvas(dom.stoichCanvas, 1, res);
+    renderZoom(res);
+  }
+
+  function applyPreset(preset) {
+    const { Veq } = computeAt(state.V);
+    state.playing = false;
+    updatePlayButtonUI();
+    if (preset === 'before') state.V = Math.max(0, +(Veq * 0.5).toFixed(1));
+    else if (preset === 'eq') state.V = Math.min(V_BURETTE_MAX, +Veq.toFixed(1));
+    else state.V = Math.min(V_BURETTE_MAX, +(Veq * 1.5).toFixed(1));
+    updateUI();
+  }
+
+  function tick(ts) {
+    if (state.lastFrameMs === null) state.lastFrameMs = ts;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameMs) / 1000);
+    state.lastFrameMs = ts;
+    if (state.playing) {
+      state.V += dtReal * 2.2 * state.speed;
+      if (state.V > V_BURETTE_MAX) state.V = 0;
+      state.animPhase += dtReal * state.speed;
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang)));
+    document.querySelectorAll('.stage-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.stage = b.dataset.stage;
+        if (state.stage === 'eq') applyPreset('eq');
+        else if (state.stage === 'starch') { state.starch = !state.starch; updateUI(); }
+        else { state.playing = true; updatePlayButtonUI(); updateUI(); }
+      });
+    });
+    document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+    document.querySelectorAll('.eq-tab').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.eq-tab').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.eqVar = b.dataset.var;
+        renderEquations(computeAt(state.V));
+      });
+    });
+
+    dom.sliderC1.addEventListener('input', e => { state.C1 = parseFloat(e.target.value); updateUI(); });
+    dom.sliderV1.addEventListener('input', e => { state.V1 = parseFloat(e.target.value); updateUI(); });
+    dom.sliderC2.addEventListener('input', e => { state.C2 = parseFloat(e.target.value); updateUI(); });
+    dom.chkStarch.addEventListener('change', e => { state.starch = e.target.checked; updateUI(); });
+    dom.sliderSpeed.addEventListener('input', e => { state.speed = parseFloat(e.target.value); updateUI(); });
+    dom.sliderVol.addEventListener('input', e => {
+      state.playing = false;
+      state.V = parseFloat(e.target.value);
+      updatePlayButtonUI();
+      updateUI();
+    });
+
+    dom.btnPlayPause.addEventListener('click', () => { state.playing = !state.playing; updatePlayButtonUI(); });
+    dom.btnReset.addEventListener('click', () => { state.V = 0; state.playing = true; updatePlayButtonUI(); updateUI(); });
+
+    [dom.showI2, dom.showS2O3, dom.showIminus, dom.showS4O6].forEach(cb => {
+      cb.addEventListener('change', () => {
+        const res = computeAt(state.V);
+        renderMolesCanvas(dom.molesCanvas, 1, res);
+        renderZoom(res);
+      });
+    });
+
+    document.querySelectorAll('.canvas-wrap[data-zoom]').forEach(w => w.addEventListener('click', () => openZoom(w.dataset.zoom)));
+    document.querySelectorAll('.zoom-trigger').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openZoom(b.dataset.zoom); }));
+    dom.zoomCloseBtn.addEventListener('click', closeZoom);
+    dom.zoomModal.addEventListener('click', e => { if (e.target === dom.zoomModal) closeZoom(); });
+    dom.zoomPlayBtn.addEventListener('click', () => dom.btnPlayPause.click());
+    dom.zoomResetBtn.addEventListener('click', () => dom.btnReset.click());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+  }
+
+  window.addEventListener('load', () => {
+    bindEvents();
+    applyLanguage(state.lang);
+    requestAnimationFrame(tick);
+  });
+})();
 </script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
