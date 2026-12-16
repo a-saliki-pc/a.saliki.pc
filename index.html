@@ -323,6 +323,33 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
 }
 .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s, transform 0.6s; }
 .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* ===== BANNIÈRE SIMULATEUR NOTE DU BAC ===== */
+.bac-sim-banner-wrap { padding: 34px 5% 0; }
+.bac-sim-banner {
+  max-width: 1200px; margin: 0 auto;
+  background: linear-gradient(135deg, #16213e 0%, #1c3554 55%, #1d4e4f 100%);
+  color: var(--white); border: 2px solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg); padding: 28px 32px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+}
+.bac-sim-banner-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--accent); color: var(--ink); font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem; font-weight: 800; padding: 4px 11px; border-radius: 4px; margin-bottom: 10px;
+}
+.bac-sim-banner h2 { font-size: 1.55rem; color: var(--white); margin-bottom: 6px; }
+.bac-sim-banner p { color: rgba(255,255,255,0.88); font-size: 0.94rem; max-width: 650px; margin-bottom: 12px; }
+.bac-sim-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.bac-sim-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 600;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22);
+  padding: 4px 10px; border-radius: 20px; color: #d9e6ee;
+}
+@media (max-width: 768px) {
+  .bac-sim-banner { padding: 22px 18px; }
+  .bac-sim-banner h2 { font-size: 1.28rem; }
+}
 </style>
 <link rel="stylesheet" href="assets/darrssy-theme.css">
 </head>
@@ -334,6 +361,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <span class="new-badge">✨ NOUVEAU</span>
     <span class="new-text" data-i18n="banner.text">Découvrez nos nouveaux pôles dédiés aux Mathématiques et aux SVT !</span>
     <div class="new-buttons">
+      <a href="simulateur-bac.html" class="btn-new maths-btn"><i class="fas fa-calculator"></i> <span data-i18n="nav.calcShort">Simulateur BAC</span></a>
       <a href="maths/index.html" target="_blank" class="btn-new maths-btn"><i class="fas fa-square-root-alt"></i> Maths</a>
       <a href="svt/index.html" target="_blank" class="btn-new svt-btn"><i class="fas fa-dna"></i> SVT</a>
     </div>
@@ -449,6 +477,26 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     </a>
   </div>
 </section>
+
+<div class="bac-sim-banner-wrap">
+  <div class="bac-sim-banner fade-in">
+    <div>
+      <div class="bac-sim-banner-badge"><i class="fas fa-calculator"></i> <span data-i18n="bacSim.badge">NOUVEAU · SIMULATEUR BAC MAROC</span></div>
+      <h2 data-i18n="bacSim.title">Estime ta Note Générale du Baccalauréat &amp; découvre ta Mention !</h2>
+      <p data-i18n="bacSim.desc">Choisis ta filière (PC, SVT, SM A/B, Lettres, Éco...), entre ton Régional (25%), ton Contrôle Continu (25%) et simule tes notes du National (50%) avec des conseils motivants.</p>
+      <div class="bac-sim-pills">
+        <span class="bac-sim-pill" data-i18n="bacSim.pill1">✓ 8 Filières · BIOF &amp; Arabe</span>
+        <span class="bac-sim-pill" data-i18n="bacSim.pill2">✓ Calcul note requise au National</span>
+        <span class="bac-sim-pill" data-i18n="bacSim.pill3">✓ Coach Motivation FR / AR</span>
+      </div>
+    </div>
+    <div>
+      <a href="simulateur-bac.html" class="btn btn-primary" style="white-space:nowrap;">
+        <i class="fas fa-rocket"></i> <span data-i18n="bacSim.cta">Simuler ma note du BAC</span>
+      </a>
+    </div>
+  </div>
+</div>
 
 <section id="classes">
   <svg class="instrument instrument--classes-tubes" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -674,8 +722,15 @@ const trad = {
     'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
     'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.ressources': 'Ressources',
     'nav.admin': 'Administration', 'nav.connexion': 'Connexion', 'nav.qcm': 'QCM',
-    'nav.maths': 'Maths', 'nav.svt': 'SVT',
-    'banner.text': 'Découvrez nos nouveaux pôles dédiés aux Mathématiques et aux SVT !',
+    'nav.maths': 'Maths', 'nav.svt': 'SVT', 'nav.calcShort': 'Simulateur BAC',
+    'banner.text': 'Découvrez nos nouveaux pôles Maths/SVT et le Simulateur Note du BAC !',
+    'bacSim.badge': 'NOUVEAU · SIMULATEUR BAC MAROC',
+    'bacSim.title': 'Estime ta Note Générale du Baccalauréat & découvre ta Mention !',
+    'bacSim.desc': 'Choisis ta filière (PC, SVT, SM A/B, Lettres, Éco...), entre ton Régional (25%), ton Contrôle Continu (25%) et simule tes notes du National (50%) avec des conseils motivants.',
+    'bacSim.pill1': '✓ 8 Filières · BIOF & Arabe',
+    'bacSim.pill2': '✓ Calcul note requise au National',
+    'bacSim.pill3': '✓ Coach Motivation FR / AR',
+    'bacSim.cta': 'Simuler ma note du BAC',
     'hero.tag': 'Plateforme Physique-Chimie · Lycée Maroc',
     'hero.titre1': 'Réussis ton Bac avec', 'hero.titre2': 'DARRSSY',
     'hero.desc': 'Cours, exercices, examens et simulations interactives pour réussir ton Bac en Physique-Chimie.',
@@ -719,8 +774,15 @@ const trad = {
     'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
     'nav.examens': 'الامتحانات', 'nav.simulations': 'المحاكاة', 'nav.ressources': 'الموارد',
     'nav.admin': 'الإدارة', 'nav.connexion': 'تسجيل الدخول', 'nav.qcm': 'اختبار',
-    'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض',
-    'banner.text': 'اكتشف الأقسام الجديدة المخصصة للرياضيات وعلوم الحياة والأرض !',
+    'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض', 'nav.calcShort': 'محاكي الباك',
+    'banner.text': 'اكتشف أقسام الرياضيات وعلوم الحياة والأرض ومحاكي نقطة البكالوريا الجديد !',
+    'bacSim.badge': 'جديد · محاكي نقطة البكالوريا بالمغرب',
+    'bacSim.title': 'احسب وتوقع معدلك العام للبكالوريا واكتشف ميزتك !',
+    'bacSim.desc': 'اختر شعبتك (علوم فيزيائية، SVT، علوم رياضية، آداب، اقتصاد...)، أدخل نقطة الجهوي والمراقبة المستمرة وجرب توقعات الامتحان الوطني مع نصائح محفزة.',
+    'bacSim.pill1': '✓ 8 شعب · مسلك فرنسية وعربي',
+    'bacSim.pill2': '✓ حساب النقطة المطلوبة في الوطني',
+    'bacSim.pill3': '✓ نصائح تحفيزية بالعربية والفرنسية',
+    'bacSim.cta': 'احسب نقطتي الآن',
     'hero.tag': 'منصة الفيزياء والكيمياء · الثانوية المغربية',
     'hero.titre1': 'انجح في الباكالوريا مع', 'hero.titre2': 'DARRSSY',
     'hero.desc': 'دروس، تمارين، امتحانات ومحاكاة تفاعلية للنجاح في الباكالوريا.',
