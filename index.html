@@ -350,6 +350,62 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   .bac-sim-banner { padding: 22px 18px; }
   .bac-sim-banner h2 { font-size: 1.28rem; }
 }
+@keyframes bacPulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 163, 61, 0.7), 0 4px 14px rgba(22, 33, 62, 0.22); transform: scale(1); }
+  50% { box-shadow: 0 0 0 8px rgba(232, 163, 61, 0), 0 6px 20px rgba(42, 157, 143, 0.42); transform: scale(1.03); }
+}
+@keyframes bacLiveBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.28; transform: scale(0.75); }
+}
+@keyframes bacShimmer {
+  0% { left: -70%; }
+  55%, 100% { left: 135%; }
+}
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #ff5a5f;
+  display: inline-block; flex-shrink: 0; box-shadow: 0 0 6px rgba(255, 90, 95, 0.85);
+  animation: bacLiveBlink 1.15s ease-in-out infinite;
+}
+.btn-new.sim-pulse-btn {
+  background: var(--accent); color: var(--ink); border-color: #ffffff;
+  font-weight: 800; animation: bacPulseGlow 1.9s infinite;
+}
+.btn-new.sim-pulse-btn:hover {
+  background: #ffffff; color: var(--ink); border-color: var(--accent);
+}
+.nav-sim-pill {
+  background: rgba(232, 163, 61, 0.22); border: 1.5px solid var(--accent);
+  color: #8c5508 !important; border-radius: 50px; padding: 5px 12px;
+  font-weight: 800 !important; font-size: 0.82rem !important;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  animation: bacPulseGlow 2.1s infinite;
+}
+.nav-sim-pill::after { display: none !important; }
+.nav-sim-pill:hover { background: var(--accent); color: var(--ink) !important; }
+.btn-sim-hero {
+  background: linear-gradient(120deg, #2a9d8f 0%, #1d7a70 100%);
+  color: #ffffff; border-color: #3dd9c5; position: relative; overflow: hidden;
+  animation: bacPulseGlow 2s infinite;
+}
+.btn-sim-hero::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+  transform: skewX(-20deg); animation: bacShimmer 3.2s infinite; pointer-events: none;
+}
+.btn-sim-hero:hover {
+  background: var(--accent); color: var(--ink); border-color: var(--accent);
+}
+.sim-new-tag {
+  background: var(--accent); color: var(--ink); font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+}
+.btn-sim-hero:hover .sim-new-tag { background: var(--ink); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .live-dot, .btn-new.sim-pulse-btn, .nav-sim-pill, .btn-sim-hero, .btn-sim-hero::after {
+    animation: none !important;
+  }
+}
 </style>
 <link rel="stylesheet" href="assets/darrssy-theme.css">
 </head>
@@ -361,7 +417,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <span class="new-badge">✨ NOUVEAU</span>
     <span class="new-text" data-i18n="banner.text">Découvrez nos nouveaux pôles dédiés aux Mathématiques et aux SVT !</span>
     <div class="new-buttons">
-      <a href="simulateur-bac.html" class="btn-new maths-btn"><i class="fas fa-calculator"></i> <span data-i18n="nav.calcShort">Simulateur BAC</span></a>
+      <a href="simulateur-bac.html" class="btn-new sim-pulse-btn"><span class="live-dot"></span><i class="fas fa-calculator"></i> <span data-i18n="nav.calcShort">Simulateur BAC</span></a>
       <a href="maths/index.html" target="_blank" class="btn-new maths-btn"><i class="fas fa-square-root-alt"></i> Maths</a>
       <a href="svt/index.html" target="_blank" class="btn-new svt-btn"><i class="fas fa-dna"></i> SVT</a>
     </div>
@@ -385,6 +441,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="simulations.html" data-i18n="nav.simulations">Simulations</a></li>
     <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li>
     <li><a href="ressources.html" data-i18n="nav.ressources">Ressources</a></li>
+    <li><a href="simulateur-bac.html" class="nav-sim-pill"><span class="live-dot"></span> <span data-i18n="nav.calcShort">Simulateur BAC</span></a></li>
     <li><a href="maths/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li><a href="svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li>
@@ -431,6 +488,12 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
         </a>
         <a href="#classes" class="btn btn-outline">
           <i class="fas fa-book"></i> <span data-i18n="hero.btn2">Voir les classes</span>
+        </a>
+        <a href="simulateur-bac.html" class="btn btn-sim-hero">
+          <span class="live-dot"></span>
+          <i class="fas fa-calculator"></i>
+          <span data-i18n="hero.btnSim">Simulateur Note BAC</span>
+          <span class="sim-new-tag" data-i18n="hero.newTag">NOUVEAU</span>
         </a>
       </div>
     </div>
@@ -735,6 +798,7 @@ const trad = {
     'hero.titre1': 'Réussis ton Bac avec', 'hero.titre2': 'DARRSSY',
     'hero.desc': 'Cours, exercices, examens et simulations interactives pour réussir ton Bac en Physique-Chimie.',
     'hero.btn1': 'Commencer maintenant', 'hero.btn2': 'Voir les classes',
+    'hero.btnSim': 'Simulateur Note BAC', 'hero.newTag': 'NOUVEAU',
     'hero.card': 'Simulations interactives',
     'hero.cardDesc': 'Manipule les lois en direct : dipôle RC, ondes, mécanique, chimie…',
     'hero.cardCta': 'Lancer une simulation gratuite',
@@ -787,6 +851,7 @@ const trad = {
     'hero.titre1': 'انجح في الباكالوريا مع', 'hero.titre2': 'DARRSSY',
     'hero.desc': 'دروس، تمارين، امتحانات ومحاكاة تفاعلية للنجاح في الباكالوريا.',
     'hero.btn1': 'ابدأ الآن', 'hero.btn2': 'شاهد المستويات',
+    'hero.btnSim': 'محاكي نقطة الباك', 'hero.newTag': 'جديد',
     'hero.card': 'محاكاة تفاعلية',
     'hero.cardDesc': 'جرّب القوانين مباشرة: ثنائي القطب RC، الموجات، الميكانيك والكيمياء…',
     'hero.cardCta': 'ابدأ محاكاة مجانية الآن',
