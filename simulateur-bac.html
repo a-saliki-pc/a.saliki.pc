@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur Note Générale du Bac Marocain | DARRSSY — دَرْسِي</title>
+<meta name="description" content="Calcule et simule ta note générale du Baccalauréat marocain (PC, SVT, SM, Lettres, Éco) avec Examen Régional, Contrôle Continu et Examen National sur DARRSSY.">
+<link rel="icon" type="image/png" href="assets/logo-darrssy (1).png">
+<link rel="apple-touch-icon" href="assets/logo-darrssy (1).png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="assets/darrssy-theme.css">
+<style>
+:root {
+  --primary: #16213e; --primary-light: #2a9d8f; --primary-dark: #0f1a30;
+  --accent: #e8a33d; --accent-dark: #c17f1e; --success: #2a9d8f;
+  --danger: #c0483f; --violet: #7c6fba; --dark: #16213e;
+  --gray: #5b6b7a; --gray-light: #93a3b0; --border: #d9d2bb;
+  --light: #faf6ec; --white: #fffdf7; --ink: #16213e;
+  --bg-soft: #f9f6ee;
+  --shadow-sm: 0 1px 0 rgba(22, 33, 62, 0.06);
+  --shadow: 6px 6px 0 rgba(22, 33, 62, 0.09);
+  --shadow-lg: 10px 10px 0 rgba(22, 33, 62, 0.12);
+  --radius: 8px; --radius-sm: 5px; --radius-md: 10px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', 'Tajawal', sans-serif;
+  color: var(--ink); line-height: 1.6; overflow-x: hidden;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Inter', sans-serif; }
+a { text-decoration: none; color: inherit; }
+h1, h2, h3 { font-family: 'Fraunces', 'Tajawal', serif; letter-spacing: -0.01em; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: rgba(250, 246, 236, 0.94); backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--ink); z-index: 1000;
+  padding: 10px 5%; display: flex; justify-content: space-between; align-items: center;
+}
+.logo { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.logo-img-wrap { width: 48px; height: 48px; border-radius: 50%; background: var(--white); padding: 2px; border: 2px solid var(--ink); outline: 1px dashed var(--accent); outline-offset: 3px; flex-shrink: 0; }
+.logo-img-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.logo-texte { display: flex; flex-direction: column; line-height: 1; }
+.logo-texte .titre { font-family: 'Fraunces', 'Tajawal', serif; font-size: 1.38rem; font-weight: 700; color: var(--ink); }
+.logo-texte .arabe { font-size: 0.72rem; font-weight: 700; color: var(--primary-light); font-family: 'Tajawal', sans-serif; margin-top: 1px; }
+.nav-links { display: flex; gap: 22px; list-style: none; align-items: center; }
+.nav-links a { color: var(--ink); font-weight: 500; font-size: 0.9rem; transition: color 0.25s; position: relative; }
+.nav-links a:hover, .nav-links a.active-link { color: var(--primary-light); font-weight: 700; }
+.nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.28s; }
+.nav-links a:hover::after, .nav-links a.active-link::after { width: 100%; }
+.lang-switcher { display: flex; background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius-sm); overflow: hidden; }
+.lang-btn { background: transparent; border: none; color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; padding: 7px 13px; cursor: pointer; transition: var(--transition); }
+.lang-btn.actif { background: var(--ink); color: var(--white); }
+.menu-toggle { display: none; font-size: 1.4rem; cursor: pointer; color: var(--primary); background: none; border: none; }
+
+.sim-hero {
+  background: radial-gradient(circle at 85% 20%, rgba(42,157,143,0.28) 0%, transparent 45%), radial-gradient(circle at 12% 85%, rgba(232,163,61,0.16) 0%, transparent 42%), linear-gradient(135deg, #0a1120 0%, #16213e 55%, #152e3e 100%);
+  color: var(--white); padding: 112px 5% 54px; border-bottom: 3px solid var(--ink);
+  position: relative; overflow: hidden;
+}
+.sim-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(42,157,143,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(42,157,143,0.08) 1px, transparent 1px);
+  background-size: 46px 46px; pointer-events: none;
+}
+.sim-hero-inner { max-width: 1220px; margin: 0 auto; position: relative; z-index: 2; }
+.hero-formula-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.hero-formula-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700;
+  color: #e4eef5; background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(116,198,187,0.36); padding: 5px 12px; border-radius: 30px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.hero-formula-pill strong { color: var(--accent); }
+
+.sim-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(232,163,61,0.16); border: 1px solid rgba(232,163,61,0.45);
+  color: var(--accent); padding: 5px 14px; border-radius: 30px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700; margin-bottom: 14px;
+}
+.sim-hero h1 { font-size: 2.35rem; margin-bottom: 10px; line-height: 1.18; }
+.sim-hero p { max-width: 740px; opacity: 0.9; font-size: 1rem; }
+
+.sim-main { max-width: 1220px; margin: 34px auto 70px; padding: 0 5%; display: grid; grid-template-columns: 1.28fr 0.82fr; gap: 28px; align-items: start; }
+
+.panel {
+  background: #ffffff; border: 2px solid var(--ink); border-top: 4px solid var(--ink);
+  border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); margin-bottom: 22px;
+}
+.panel--teal { border-top-color: var(--primary-light); }
+.panel--amber { border-top-color: var(--accent); }
+.panel--violet { border-top-color: var(--violet); }
+.panel--navy { border-top-color: var(--ink); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px dashed var(--border); }
+.panel-head h2 { font-size: 1.2rem; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+.step-num {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--accent);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  box-shadow: 2px 2px 0 var(--primary-light);
+}
+
+/* Goal Planner Panel */
+.goal-clarify-badge {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 0.77rem; font-weight: 700;
+  background: rgba(42,157,143,0.12); color: #0f5f55; border: 1px solid rgba(42,157,143,0.35);
+  padding: 5px 11px; border-radius: 6px; margin-bottom: 12px;
+}
+.goal-cards-grid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px;
+}
+.goal-card-btn {
+  border: 2px solid var(--border); background: var(--bg-soft); border-radius: var(--radius-sm);
+  padding: 10px 8px; text-align: center; cursor: pointer; transition: var(--transition);
+  font-family: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.goal-card-btn:hover { border-color: var(--primary-light); transform: translateY(-2px); }
+.goal-card-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 4px 4px 0 var(--accent); }
+.goal-card-btn strong { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 800; }
+.goal-card-btn.active strong { color: var(--accent); }
+.goal-card-btn span { font-size: 0.7rem; font-weight: 700; opacity: 0.85; line-height: 1.2; }
+
+.planner-kpi-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+}
+.planner-kpi {
+  background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 10px; text-align: center;
+}
+.planner-kpi-label { font-size: 0.72rem; color: var(--gray); font-weight: 700; display: block; margin-bottom: 3px; }
+.planner-kpi-val { font-family: 'JetBrains Mono', monospace; font-size: 1.18rem; font-weight: 800; color: var(--ink); }
+.planner-kpi.is-ok { background: #ECFDF5; border-color: #10B981; }
+.planner-kpi.is-ok .planner-kpi-val { color: #047857; }
+.planner-kpi.is-warn { background: #FFFBEB; border-color: #F59E0B; }
+.planner-kpi.is-warn .planner-kpi-val { color: #B45309; }
+.planner-kpi.is-bad { background: #FEF2F2; border-color: #EF4444; }
+.planner-kpi.is-bad .planner-kpi-val { color: #B91C1C; }
+
+.planner-status-banner {
+  padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.86rem; font-weight: 700;
+  margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; border: 1.5px solid;
+}
+.planner-status-banner.is-ok { background: #ECFDF5; border-color: #10B981; color: #065F46; }
+.planner-status-banner.is-warn { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
+.planner-status-banner.is-bad { background: #FEF2F2; border-color: #EF4444; color: #991B1B; }
+
+.strategy-header {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 10px;
+}
+.strategy-header h3 { font-size: 1.04rem; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.strategy-tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+}
+.strategy-tab {
+  border: 1.5px solid var(--ink); background: #ffffff; color: var(--ink);
+  border-radius: 50px; padding: 6px 13px; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; transition: var(--transition); font-family: inherit;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.strategy-tab.active { background: var(--ink); color: var(--accent); box-shadow: 2px 2px 0 var(--primary-light); }
+.strategy-tab:hover:not(.active) { border-color: var(--primary-light); }
+
+.strong-picker {
+  padding: 10px 12px; border-radius: var(--radius-sm); background: #F0FDFA;
+  border: 1.5px dashed var(--primary-light); margin-bottom: 14px;
+}
+.strong-picker-title { font-size: 0.79rem; font-weight: 700; color: #0f5f55; margin-bottom: 8px; }
+.strong-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.strong-pill {
+  padding: 5px 11px; border-radius: 50px; border: 1.5px solid var(--border);
+  background: #ffffff; color: var(--ink); font-size: 0.76rem; font-weight: 700;
+  cursor: pointer; transition: var(--transition); font-family: inherit;
+}
+.strong-pill.active { background: var(--primary-light); color: #ffffff; border-color: var(--ink); }
+
+.proposed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.proposed-card {
+  border: 1.5px solid var(--border); border-inline-start: 4px solid var(--primary-light);
+  border-radius: var(--radius-sm); padding: 12px; background: var(--bg-soft);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.proposed-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.proposed-card-title { font-weight: 800; font-size: 0.88rem; color: var(--ink); }
+.proposed-card-controls { display: flex; align-items: center; gap: 10px; }
+.proposed-card-meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 0.73rem; color: var(--gray); font-family: 'JetBrains Mono', monospace;
+}
+.mini-bar { height: 5px; width: 100%; border-radius: 99px; background: #e5dfd0; overflow: hidden; }
+.mini-bar-fill { height: 100%; background: var(--primary-light); border-radius: 99px; transition: width 0.2s ease; }
+
+.planner-actions-row {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding-top: 10px; border-top: 1px dashed var(--border);
+}
+.btn-apply-plan {
+  background: var(--primary-light); color: #ffffff; border: 2px solid var(--ink);
+  padding: 10px 18px; border-radius: var(--radius-sm); font-weight: 800; font-size: 0.86rem;
+  cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 3px 3px 0 var(--ink); transition: var(--transition);
+}
+.btn-apply-plan:hover:not(:disabled) { background: var(--ink); color: var(--accent); transform: translate(-1px, -1px); }
+.btn-apply-plan:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.apply-feedback { font-size: 0.8rem; font-weight: 700; color: #047857; }
+.planner-disclaimer { font-size: 0.74rem; color: var(--gray); margin-top: 8px; line-height: 1.45; }
+
+.branch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.branch-card {
+  text-align: start; border: 2px solid var(--border); background: var(--light); border-radius: var(--radius-sm);
+  padding: 12px; cursor: pointer; transition: var(--transition); font-family: inherit; color: var(--ink);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.branch-card:hover { border-color: var(--primary-light); transform: translateY(-2px); }
+.branch-card.active { border-color: var(--ink); background: rgba(42,157,143,0.12); box-shadow: 4px 4px 0 var(--ink); }
+.branch-card strong { font-size: 0.88rem; }
+.branch-card span { font-size: 0.73rem; color: var(--gray); font-family: 'JetBrains Mono', monospace; }
+
+.option-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.opt-pill {
+  flex: 1; min-width: 170px; padding: 10px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--light); cursor: pointer; font-weight: 700; font-size: 0.85rem; color: var(--ink); font-family: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition);
+}
+.opt-pill.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+.score-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+  padding: 12px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--light); margin-bottom: 10px;
+}
+.score-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.coef-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+  background: var(--ink); color: var(--accent); padding: 2px 8px; border-radius: 3px;
+}
+.range-slider { width: 100%; accent-color: var(--primary-light); cursor: pointer; height: 6px; }
+.num-input {
+  width: 78px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.95rem; text-align: center; background: var(--white); color: var(--ink);
+}
+
+.cc-toggle-btn {
+  background: transparent; border: 1.5px solid var(--ink); border-radius: 50px; padding: 4px 12px;
+  font-size: 0.76rem; font-weight: 700; cursor: pointer; color: var(--ink); font-family: inherit;
+}
+.cc-toggle-btn.active { background: var(--ink); color: var(--white); }
+
+/* Result Sticky Card */
+.result-sticky { position: sticky; top: 86px; }
+.result-card {
+  background: var(--ink); color: var(--white); border: 2px solid var(--ink); border-radius: var(--radius);
+  padding: 24px; box-shadow: var(--shadow-lg); margin-bottom: 20px;
+}
+.ring-wrap { position: relative; width: 170px; height: 170px; margin: 12px auto 16px; }
+.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 11; }
+.ring-fg { fill: none; stroke: var(--accent); stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease, stroke 0.3s ease; }
+.ring-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-score { font-family: 'JetBrains Mono', monospace; font-size: 2.15rem; font-weight: 800; line-height: 1; }
+.ring-over { font-size: 0.78rem; opacity: 0.72; margin-top: 4px; }
+
+.mention-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 16px; border-radius: 50px;
+  font-weight: 800; font-size: 0.88rem; margin: 0 auto 16px;
+}
+.breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.bd-box { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 10px 8px; text-align: center; }
+.bd-box span { display: block; font-size: 0.72rem; opacity: 0.8; }
+.bd-box strong { font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: #3dd9c5; }
+
+.coach-box {
+  background: rgba(232,163,61,0.12); border: 1.5px solid rgba(232,163,61,0.45); border-radius: 8px;
+  padding: 15px; font-size: 0.88rem; line-height: 1.55; margin-bottom: 14px;
+}
+.coach-title { font-weight: 800; color: var(--accent); margin-bottom: 4px; display: flex; align-items: center; gap: 7px; }
+.coach-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn-coach {
+  padding: 7px 13px; border-radius: 5px; font-size: 0.78rem; font-weight: 700;
+  background: var(--white); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.btn-coach:hover { background: var(--accent); transform: translateY(-1px); }
+
+.target-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.target-chip {
+  padding: 5px 11px; border-radius: 50px; border: 1.5px solid var(--ink); background: var(--light);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+}
+.target-chip.active { background: var(--ink); color: var(--accent); }
+.target-result {
+  padding: 12px 14px; border-radius: 6px; background: rgba(42,157,143,0.1); border-inline-start: 4px solid var(--primary-light);
+  font-size: 0.86rem; font-weight: 600;
+}
+
+.scenario-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--light); margin-top: 8px;
+}
+.btn-solid {
+  background: var(--ink); color: var(--white); border: 2px solid var(--ink); padding: 8px 16px;
+  border-radius: var(--radius-sm); font-weight: 700; font-size: 0.84rem; cursor: pointer; font-family: inherit;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-solid:hover { background: var(--primary-light); border-color: var(--primary-light); }
+.btn-outline-dark {
+  background: var(--white); color: var(--ink); border: 2px solid var(--ink); padding: 7px 14px;
+  border-radius: var(--radius-sm); font-weight: 700; font-size: 0.82rem; cursor: pointer; font-family: inherit;
+}
+
+footer { background: var(--light); border-top: 2px solid var(--ink); color: var(--ink); padding: 48px 5% 24px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; max-width: 1200px; margin: 0 auto 30px; }
+.footer-brand .footer-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.footer-logo-wrap { width: 48px; height: 48px; border-radius: 50%; background: var(--white); padding: 2px; border: 2px solid var(--ink); }
+.footer-logo-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.footer-col h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; margin-bottom: 14px; }
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 8px; font-size: 0.88rem; color: var(--gray); }
+.footer-bottom { border-top: 1px dashed var(--border); padding-top: 20px; text-align: center; color: var(--gray); font-size: 0.85rem; }
+
+@media (max-width: 980px) {
+  .sim-main { grid-template-columns: 1fr; }
+  .result-sticky { position: static; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .sim-hero h1 { font-size: 1.75rem; }
+  .goal-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .planner-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proposed-grid { grid-template-columns: 1fr; }
+  .schools-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== MENTIONS ROADMAP (ADMIS / AB / BIEN / TRES BIEN) ===== */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.milestone-card {
+  border: 2px solid var(--ink);
+  border-top-width: 5px;
+  border-radius: var(--radius-sm);
+  background: var(--light);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: var(--transition);
+}
+.milestone-card:hover { transform: translateY(-2px); box-shadow: 4px 4px 0 rgba(22,33,62,0.1); }
+.milestone-card--p { border-top-color: var(--violet); }
+.milestone-card--ab { border-top-color: var(--accent); }
+.milestone-card--b { border-top-color: #0284c7; }
+.milestone-card--tb { border-top-color: var(--primary-light); }
+.milestone-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.milestone-goal-tag {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 800;
+  padding: 2px 8px; border-radius: 4px; background: var(--ink); color: var(--white);
+}
+.milestone-score {
+  font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 800; color: var(--ink); line-height: 1.1;
+}
+.milestone-status { font-size: 0.76rem; font-weight: 700; }
+.milestone-meter { width: 100%; height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.milestone-meter-fill { height: 100%; border-radius: 99px; background: var(--primary-light); transition: width 0.3s ease; }
+.btn-apply-goal {
+  margin-top: auto; padding: 7px 10px; border-radius: 4px; border: 1.5px solid var(--ink);
+  background: var(--white); color: var(--ink); font-weight: 700; font-size: 0.78rem;
+  cursor: pointer; font-family: inherit; transition: var(--transition);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-apply-goal:hover:not(:disabled) { background: var(--ink); color: var(--accent); }
+.btn-apply-goal:disabled { opacity: 0.45; cursor: not-allowed; }
+.prep-cta-strip {
+  padding: 15px 16px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #16213e 0%, #1c3554 100%);
+  color: var(--white); border: 1.5px solid var(--ink);
+}
+.prep-cta-title { font-weight: 800; font-size: 0.94rem; color: var(--accent); margin-bottom: 4px; display: flex; align-items: center; gap: 7px; }
+.prep-cta-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.prep-cta-links a {
+  padding: 6px 12px; border-radius: 4px; background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.28); color: var(--white); font-size: 0.78rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.prep-cta-links a.primary-prep { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.prep-cta-links a:hover { transform: translateY(-1px); background: var(--white); color: var(--ink); }
+@media (max-width: 600px) { .roadmap-grid { grid-template-columns: 1fr; } }
+/* Post-BAC Orientation & Medicine Simulation */
+.preselect-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius-md); background: linear-gradient(135deg, #064E3B 0%, #0F766E 55%, #0284C7 100%); color: #fff; margin-bottom: 14px; }
+.preselect-score-box { text-align: end; }
+.preselect-num { font-family: 'JetBrains Mono', monospace; font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
+.schools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.school-card { border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 14px; background: var(--bg-soft); transition: all 0.2s; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.school-card.med-highlight { border-color: #0D9488; background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%); box-shadow: 0 4px 14px rgba(13,148,136,0.10); }
+.school-card.is-eligible { border-color: #10B981; background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%); }
+.school-card.is-close { border-color: #F59E0B; background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%); }
+.school-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.school-title-wrap { display: flex; align-items: flex-start; gap: 10px; }
+.school-icon { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0; background: #E0F2FE; color: #0284C7; }
+.school-card.med-highlight .school-icon { background: #CCFBF1; color: #0F766E; }
+.school-name { font-weight: 800; font-size: 0.92rem; color: var(--dark); line-height: 1.25; }
+.school-sub { font-size: 0.76rem; color: var(--gray); line-height: 1.35; margin-top: 2px; }
+.school-status-pill { font-size: 0.72rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.school-status-pill.ok { background: #D1FAE5; color: #065F46; }
+.school-status-pill.close { background: #FEF3C7; color: #92400E; }
+.school-status-pill.reach { background: #F1F5F9; color: #475569; }
+.school-metrics { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.78rem; }
+.school-threshold { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--dark); }
+.school-target-nat { font-weight: 700; color: var(--primary); font-size: 0.78rem; }
+.school-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-size: 0.76rem; }
+.school-prep-link { color: var(--primary); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.school-prep-link:hover { text-decoration: underline; }
+.school-ext-link { color: var(--primary-light); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.school-ext-link:hover { text-decoration: underline; }
+.schools-disclaimer { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: #F8FAFC; border: 1px solid var(--border); font-size: 0.77rem; color: var(--gray); line-height: 1.45; }
+@media (max-width: 720px) { .schools-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-img-wrap"><img src="assets/logo-darrssy (1).png" alt="DARRSSY" onerror="this.onerror=null;this.src='assets/logo-darrssy.png';"></div>
+    <div class="logo-texte">
+      <span class="titre">DARRSSY</span>
+      <span class="arabe">دَرْسِي</span>
+    </div>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html" data-t="nav.home">Accueil</a></li>
+    <li><a href="cours.html" data-t="nav.cours">Cours</a></li>
+    <li><a href="exercices.html" data-t="nav.exercices">Exercices</a></li>
+    <li><a href="examens.html" data-t="nav.examens">Examens</a></li>
+    <li><a href="simulations.html" data-t="nav.simulations">Simulations</a></li>
+    <li><a href="simulateur-bac.html" class="active-link" data-t="nav.calc">Simulateur BAC</a></li>
+    <li>
+      <div class="lang-switcher">
+        <button type="button" class="lang-btn actif" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="ar">AR</button>
+      </div>
+    </li>
+  </ul>
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+</nav>
+
+<header class="sim-hero">
+  <div class="sim-hero-inner">
+    <div class="sim-kicker"><i class="fas fa-calculator"></i> <span data-t="hero.badge">SIMULATEUR BAC MAROC · 25% + 25% + 50%</span></div>
+    <h1 data-t="hero.title">Simule ta Note Générale du Baccalauréat</h1>
+    <p data-t="hero.desc">Choisis ta filière, ton option (BIOF ou Arabe), saisis ton Régional, ton Contrôle Continu et teste tes objectifs à l'Examen National avec notre coach de motivation.</p>
+    <div class="hero-formula-pills">
+      <span class="hero-formula-pill"><strong>25%</strong> <span data-t="res.reg">Régional (25%)</span></span>
+      <span class="hero-formula-pill"><strong>25%</strong> <span data-t="res.cc">Contrôle (25%)</span></span>
+      <span class="hero-formula-pill"><strong>50%</strong> <span data-t="res.nat">National (50%)</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="sim-main">
+  <div>
+    <!-- STEP 1: FILIERE & OPTION -->
+    <section class="panel panel--navy">
+      <div class="panel-head">
+        <h2><span class="step-num">1</span> <span data-t="step1.title">Choisis ta filière et ton option</span></h2>
+      </div>
+      <div class="branch-grid" id="branchGrid"></div>
+      <div class="option-pills" id="optionPills"></div>
+    </section>
+
+    <!-- STEP 2: REGIONAL + CONTROLE CONTINU -->
+    <section class="panel panel--amber">
+      <div class="panel-head">
+        <h2><span class="step-num">2</span> <span data-t="step2.title">Examen Régional (25%) &amp; Contrôle Continu 2ème BAC (25%)</span></h2>
+        <button type="button" class="cc-toggle-btn" id="btnToggleSemesters" data-t="step2.toggleSem">Détailler S1 + S2</button>
+      </div>
+
+      <div class="score-row">
+        <div>
+          <div class="score-row-top">
+            <strong data-t="step2.regionalLabel">Note Examen Régional (1ère BAC)</strong>
+            <span class="coef-badge">25 %</span>
+          </div>
+          <input type="range" class="range-slider" id="regSlider" min="0" max="20" step="0.25">
+        </div>
+        <input type="number" class="num-input" id="regInput" min="0" max="20" step="0.25">
+      </div>
+
+      <div id="ccSingleWrap">
+        <div class="score-row">
+          <div>
+            <div class="score-row-top">
+              <strong data-t="step2.ccLabel">Moyenne Contrôle Continu (2ème BAC)</strong>
+              <span class="coef-badge">25 %</span>
+            </div>
+            <input type="range" class="range-slider" id="ccSlider" min="0" max="20" step="0.25">
+          </div>
+          <input type="number" class="num-input" id="ccInput" min="0" max="20" step="0.25">
+        </div>
+      </div>
+
+      <div id="ccSplitWrap" style="display:none;">
+        <div class="score-row">
+          <div>
+            <div class="score-row-top">
+              <strong data-t="step2.s1Label">Contrôle Continu — Semestre 1 (S1)</strong>
+              <span class="coef-badge">12.5 %</span>
+            </div>
+            <input type="range" class="range-slider" id="s1Slider" min="0" max="20" step="0.25">
+          </div>
+          <input type="number" class="num-input" id="s1Input" min="0" max="20" step="0.25">
+        </div>
+        <div class="score-row">
+          <div>
+            <div class="score-row-top">
+              <strong data-t="step2.s2Label">Contrôle Continu — Semestre 2 (S2)</strong>
+              <span class="coef-badge">12.5 %</span>
+            </div>
+            <input type="range" class="range-slider" id="s2Slider" min="0" max="20" step="0.25">
+          </div>
+          <input type="number" class="num-input" id="s2Input" min="0" max="20" step="0.25">
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: TARGET GENERAL AVERAGE & PROPOSED NATIONAL SUBJECT MARKS -->
+    <section class="panel panel--teal" id="targetPlannerPanel">
+      <div class="panel-head">
+        <h2><span class="step-num">3</span> <span data-t="planner.stepTitle">Objectif de Moyenne Générale &amp; Plan par Matière</span></h2>
+      </div>
+      <div class="goal-clarify-badge">
+        <i class="fas fa-circle-info"></i>
+        <span data-t="planner.goalClarify">Ces choix fixent ton objectif de MOYENNE GÉNÉRALE FINALE du BAC (et non uniquement celle du National).</span>
+      </div>
+      <div class="goal-cards-grid" id="plannerGoalGrid">
+        <button type="button" class="goal-card-btn" data-goal="10">
+          <strong>10/20</strong>
+          <span data-t="planner.goal10">Réussir · Admis</span>
+        </button>
+        <button type="button" class="goal-card-btn" data-goal="12">
+          <strong>12/20</strong>
+          <span data-t="planner.goal12">Assez Bien</span>
+        </button>
+        <button type="button" class="goal-card-btn active" data-goal="14">
+          <strong>14/20</strong>
+          <span data-t="planner.goal14">Mention Bien</span>
+        </button>
+        <button type="button" class="goal-card-btn" data-goal="16">
+          <strong>16/20</strong>
+          <span data-t="planner.goal16">Très Bien</span>
+        </button>
+        <button type="button" class="goal-card-btn" data-goal="18">
+          <strong>18/20</strong>
+          <span data-t="planner.goal18">Excellence</span>
+        </button>
+      </div>
+
+      <div class="planner-kpi-grid" id="plannerKpiGrid"></div>
+      <div class="planner-status-banner is-ok" id="plannerStatusBanner"></div>
+
+      <div class="strategy-header">
+        <h3><i class="fas fa-sliders" style="color:var(--primary-light);"></i> <span data-t="planner.subjectsHeading">Les notes à viser dans chaque matière du National</span></h3>
+      </div>
+
+      <div class="strategy-tabs" id="strategyTabs">
+        <button type="button" class="strategy-tab active" data-strategy="balanced"><i class="fas fa-scale-balanced"></i> <span data-t="planner.stratBalanced">Plan équilibré</span></button>
+        <button type="button" class="strategy-tab" data-strategy="strong"><i class="fas fa-star"></i> <span data-t="planner.stratStrong">Plan points forts</span></button>
+        <button type="button" class="strategy-tab" data-strategy="custom"><i class="fas fa-pen-to-square"></i> <span data-t="planner.stratCustom">Plan personnalisé</span></button>
+      </div>
+
+      <div class="strong-picker" id="strongSubjectsWrap" style="display:none;">
+        <div class="strong-picker-title" data-t="planner.strongHint">Sélectionne tes matières fortes pour viser plus haut dessus et alléger les autres :</div>
+        <div class="strong-pills" id="strongSubjectsList"></div>
+      </div>
+
+      <div class="proposed-grid" id="proposedSubjectsGrid"></div>
+
+      <div class="planner-actions-row">
+        <button type="button" class="btn-apply-plan" id="btnApplyPlanToSim">
+          <i class="fas fa-wand-magic-sparkles"></i> <span data-t="planner.applyBtn">Appliquer ce plan à ma simulation</span>
+        </button>
+        <span class="apply-feedback" id="applyPlanFeedback"></span>
+      </div>
+      <div class="planner-disclaimer" data-t="planner.disclaimer">Estimation pédagogique basée sur les coefficients officiels de ta filière. Ces projections sont des objectifs de travail et non des résultats officiels.</div>
+    </section>
+
+    <!-- STEP 4: ACTUAL NATIONAL SUBJECTS -->
+    <section class="panel panel--navy" id="actualNationalPanel">
+      <div class="panel-head">
+        <h2><span class="step-num">4</span> <span data-t="step3.title">Examen National (50%) — Tes notes actuelles par matière</span></h2>
+        <button type="button" class="btn-outline-dark" id="btnResetScores"><i class="fas fa-rotate-left"></i> <span data-t="step3.reset">Réinitialiser</span></button>
+      </div>
+      <div id="nationalSubjectsList"></div>
+    </section>
+
+    <!-- STEP 5: MENTION ROADMAP (MINIMUM NATIONAL NEEDED) -->
+    <section class="panel panel--violet" id="roadmapPanel">
+      <div class="panel-head">
+        <h2><span class="step-num">5</span> <i class="fas fa-route" style="color:var(--primary-light);"></i> <span data-t="roadmap.title">Feuille de Route : Ton objectif à l'Examen National</span></h2>
+      </div>
+      <p style="font-size:0.86rem;color:var(--gray);margin-bottom:14px;" data-t="roadmap.desc">D'après ton Régional et ton Contrôle Continu actuels, voici la moyenne exacte à viser à l'Examen National pour décrocher chaque palier :</p>
+      <div class="roadmap-grid" id="roadmapGrid"></div>
+      <div class="prep-cta-strip" id="roadmapPrepCta"></div>
+    </section>
+
+    <!-- STEP 6: POST-BAC ORIENTATION & MEDICINE SIMULATION -->
+    <section class="panel panel--teal" id="orientationPanel">
+      <div class="panel-head">
+        <h2><span class="step-num">6</span> <i class="fas fa-user-doctor" style="color:#0D9488;"></i> <span data-t="orient.title">Simulation Médecine & Grandes Écoles Post-BAC</span></h2>
+      </div>
+      <p style="font-size:0.86rem;color:var(--gray);margin-bottom:14px;" data-t="orient.desc">Estimation selon la formule officielle de présélection au Maroc (75% Examen National + 25% Examen Régional) et les seuils indicatifs des dernières sessions :</p>
+      <div class="preselect-banner" id="preselectBanner"></div>
+      <div class="schools-grid" id="schoolsGrid"></div>
+      <div class="schools-disclaimer" id="schoolsDisclaimer"></div>
+    </section>
+
+    <!-- STEP 7: SAVED SCENARIOS -->
+    <section class="panel panel--amber" id="savedScenariosPanel">
+      <div class="panel-head">
+        <h2><span class="step-num">7</span> <i class="fas fa-bookmark" style="color:var(--accent);"></i> <span data-t="save.title">Mes Scénarios Sauvegardés</span></h2>
+      </div>
+      <form id="saveScenarioForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="scenarioNameInput" class="num-input" style="flex:1;min-width:200px;text-align:start;" placeholder="Ex: Objectif Mention Très Bien...">
+        <button type="submit" class="btn-solid"><i class="fas fa-save"></i> <span data-t="save.btn">Sauvegarder ce scénario</span></button>
+      </form>
+      <div id="savedScenariosList" style="margin-top:12px;"></div>
+    </section>
+  </div>
+
+  <!-- RIGHT STICKY DASHBOARD -->
+  <aside class="result-sticky">
+    <div class="result-card">
+      <div style="text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--accent);font-weight:700;" id="activeBranchTag">—</div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 140 140">
+            <circle class="ring-bg" cx="70" cy="70" r="58"></circle>
+            <circle class="ring-fg" id="scoreRingCircle" cx="70" cy="70" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-score" id="finalScoreDisplay">0.00</div>
+            <div class="ring-over">/ 20</div>
+          </div>
+        </div>
+        <div class="mention-pill" id="mentionBadge">—</div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-box"><span data-t="res.reg">Régional (25%)</span><strong id="bdReg">0.00</strong></div>
+        <div class="bd-box"><span data-t="res.cc">Contrôle (25%)</span><strong id="bdCc">0.00</strong></div>
+        <div class="bd-box"><span data-t="res.nat">National (50%)</span><strong id="bdNat">0.00</strong></div>
+      </div>
+
+      <div class="coach-box" id="coachBox"></div>
+    </div>
+
+    <!-- REVERSE TARGET CALCULATOR -->
+    <div class="panel">
+      <h3 style="font-size:1.05rem;margin-bottom:6px;"><i class="fas fa-bullseye" style="color:var(--primary-light);"></i> <span data-t="target.title">Combien me faut-il au National ?</span></h3>
+      <p style="font-size:0.82rem;color:var(--gray);margin-bottom:8px;" data-t="target.desc">Choisis ta moyenne générale cible pour voir la note exacte requise à l'Examen National :</p>
+      <div class="target-chips" id="targetChips">
+        <button type="button" class="target-chip" data-goal="10">10</button>
+        <button type="button" class="target-chip" data-goal="12">12</button>
+        <button type="button" class="target-chip active" data-goal="14">14</button>
+        <button type="button" class="target-chip" data-goal="16">16</button>
+        <button type="button" class="target-chip" data-goal="18">18</button>
+      </div>
+      <div class="target-result" id="targetResultBox"></div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="footer-logo-wrap"><img src="assets/logo-darrssy (1).png" alt="DARRSSY" onerror="this.onerror=null;this.src='assets/logo-darrssy.png';"></div>
+        <div><strong style="font-family:'Fraunces',serif;font-size:1.3rem;">DARRSSY</strong><div style="font-size:0.75rem;color:var(--primary-light);font-weight:700;">دَرْسِي</div></div>
+      </div>
+      <p style="color:var(--gray);font-size:0.86rem;" data-t="footer.desc">La plateforme éducative marocaine dédiée à la réussite des lycéens.</p>
+    </div>
+    <div class="footer-col">
+      <h4 data-t="footer.nav">Navigation</h4>
+      <ul>
+        <li><a href="index.html" data-t="nav.home">Accueil</a></li>
+        <li><a href="cours.html" data-t="nav.cours">Cours</a></li>
+        <li><a href="exercices.html" data-t="nav.exercices">Exercices</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-t="footer.prep">Préparation BAC</h4>
+      <ul>
+        <li><a href="examens.html" data-t="nav.examens">Examens</a></li>
+        <li><a href="simulations.html" data-t="nav.simulations">Simulations</a></li>
+        <li><a href="qcm.html" data-t="nav.qcm">QCM</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-t="footer.contact">Contact</h4>
+      <ul>
+        <li><a href="mailto:contact@darrssy.com">contact@darrssy.com</a></li>
+        <li data-t="footer.country">Maroc</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 <strong>DARRSSY</strong> — <span data-t="footer.rights">Tous droits réservés.</span></div>
+</footer>
+
+<script>
+(function () {
+  var STORAGE_KEY = "darrssy-bac-sim-v1";
+
+  // Indicative Moroccan post-BAC pre-selection thresholds (75% National + 25% Regional)
+  var MOROCCO_SCHOOLS = [
+    {
+      id: "medecine",
+      isMedicine: true,
+      icon: "fa-stethoscope",
+      nameFr: "Médecine, Pharmacie & Médecine Dentaire (FMP / FMD)",
+      nameAr: "كليات الطب والصيدلة وطب الأسنان",
+      descFr: "Concours commun des facultés publiques (Rabat, Casa, Fès, Marrakech, Oujda, Tanger, Agadir, Errachidia, Béni Mellal, Laâyoune).",
+      descAr: "المباراة المشتركة للكليات العمومية للطب والصيدلة وطب الأسنان بالمغرب.",
+      thresholds: { pc: 12.00, svt: 12.00, sma: 12.00, smb: 12.00 },
+      prepHref: "examens.html",
+      prepFr: "Préparer les annales & concours",
+      prepAr: "التحضير عبر الامتحانات السابقة",
+      officialUrl: "https://www.cursussup.gov.ma/",
+      officialFr: "Portail CursusSup",
+      officialAr: "بوابة CursusSup",
+      detailUrl: "",
+    },
+    {
+      id: "ensa",
+      icon: "fa-gears",
+      nameFr: "ENSA — Écoles Nationales des Sciences Appliquées",
+      nameAr: "المدارس الوطنية للعلوم التطبيقية (ENSA)",
+      descFr: "Formation d'ingénieurs d'État (Génie Informatique, Industriel, Civil, Électrique...).",
+      descAr: "تكوين مهندسي الدولة في المعلوميات، الهندسة المدنية، الصناعية والكهربائية.",
+      thresholds: { sma: 12.00, smb: 12.00, pc: 13.50, svt: 15.00 },
+      prepHref: "cours.html",
+      prepFr: "Réviser Maths & Physique",
+      prepAr: "مراجعة دروس الرياضيات والفيزياء",
+      officialUrl: "https://www.cursussup.gov.ma/",
+      officialFr: "Portail CursusSup",
+      officialAr: "بوابة CursusSup",
+      detailUrl: "",
+    },
+    {
+      id: "ensam",
+      icon: "fa-microchip",
+      nameFr: "ENSAM — Arts et Métiers (Meknès, Casablanca, Rabat)",
+      nameAr: "المدرسة الوطنية العليا للفنون والمهن (ENSAM)",
+      descFr: "Ingénierie mécanique, énergétique, électromécanique et intelligence artificielle.",
+      descAr: "الهندسة الميكانيكية، الطاقية، الكهروميكانيك والذكاء الاصطناعي.",
+      thresholds: { sma: 12.50, smb: 12.50, pc: 14.50, svt: 16.00 },
+      prepHref: "exercices.html",
+      prepFr: "S'entraîner sur les exercices",
+      prepAr: "التدرب على التمارين المصححة",
+      officialUrl: "https://www.cursussup.gov.ma/",
+      officialFr: "Portail CursusSup",
+      officialAr: "بوابة CursusSup",
+      detailUrl: "",
+    },
+    {
+      id: "encg",
+      icon: "fa-chart-pie",
+      nameFr: "ENCG — Écoles Nationales de Commerce et de Gestion",
+      nameAr: "المدارس الوطنية للتجارة والتسيير (ENCG)",
+      descFr: "Audit, finance, marketing, management et commerce international (TAFEM).",
+      descAr: "التدقيق، المالية، التسويق، التسيير والتجارة الدولية.",
+      thresholds: { eco: 12.00, sgc: 12.00, sma: 12.50, smb: 12.50, pc: 13.80, svt: 14.50 },
+      prepHref: "examens.html",
+      prepFr: "Annales & préparation",
+      prepAr: "مواضيع للتحضير",
+      officialUrl: "https://www.cursussup.gov.ma/",
+      officialFr: "Portail CursusSup",
+      officialAr: "بوابة CursusSup",
+      detailUrl: "",
+    },
+    {
+      id: "cpge",
+      icon: "fa-square-root-variable",
+      nameFr: "CPGE — Classes Préparatoires aux Grandes Écoles",
+      nameAr: "الأقسام التحضيرية للمدارس العليا (CPGE)",
+      descFr: "Filières MPSI, PCSI, TSI et ECS menant aux grandes écoles d'ingénieurs et de commerce (CNC / France).",
+      descAr: "شعب MPSI وPCSI وECS للولوج إلى كبرى مدارس المهندسين والتجارة.",
+      thresholds: { sma: 13.00, smb: 13.00, pc: 14.50, eco: 13.50, sgc: 14.00 },
+      prepHref: "simulations.html",
+      prepFr: "Explorer les simulations labo",
+      prepAr: "استكشاف المحاكاة التفاعلية",
+      officialUrl: "https://www.cpge.ac.ma/",
+      officialFr: "Portail CPGE",
+      officialAr: "بوابة CPGE",
+      detailUrl: "",
+    },
+    {
+      id: "iav",
+      icon: "fa-seedling",
+      nameFr: "IAV Hassan II / ENAM — Agronomie, Vétérinaire & Topographie",
+      nameAr: "معهد الحسن الثاني للزراعة والبيطرة / مكناس",
+      descFr: "Médecine vétérinaire, génie rural, industries agroalimentaires et topographie.",
+      descAr: "الطب البيطري، الهندسة الطبوغرافية، الهندسة القروية والفلاحة.",
+      thresholds: { pc: 13.80, svt: 13.80, sma: 13.20, smb: 13.50 },
+      prepHref: "cours.html",
+      prepFr: "Consulter les cours PC/SVT",
+      prepAr: "مراجعة دروس الفيزياء والعلوم",
+      officialUrl: "https://apesa.iav.ac.ma/",
+      officialFr: "Portail IAV (APESA)",
+      officialAr: "بوابة IAV",
+      detailUrl: "",
+    },
+    {
+      id: "ena",
+      icon: "fa-compass-drafting",
+      nameFr: "ENA — École Nationale d'Architecture",
+      nameAr: "المدرسة الوطنية للهندسة المعمارية (ENA)",
+      descFr: "Architecture et urbanisme (Rabat, Fès, Marrakech, Tétouan, Agadir, Oujda).",
+      descAr: "الهندسة المعمارية والتعمير بمختلف المدن المغربية.",
+      thresholds: { sma: 14.00, smb: 14.00, pc: 14.50, svt: 15.00, eco: 15.00, lettres: 14.50, sh: 14.50 },
+      prepHref: "ressources.html",
+      prepFr: "Voir fiches & ressources",
+      prepAr: "موارد وملخصات شاملة",
+      officialUrl: "https://www.concoursena.ma/",
+      officialFr: "Portail ENA",
+      officialAr: "بوابة ENA",
+      detailUrl: "",
+    },
+    {
+      id: "ispits",
+      icon: "fa-kit-medical",
+      nameFr: "ISPITS — Instituts des Professions Infirmières et Techniques de Santé",
+      nameAr: "المعاهد العليا للمهن التمريضية وتقنيات الصحة (ISPITS)",
+      descFr: "Soins infirmiers, sage-femme, kinésithérapie, radiologie et laboratoire.",
+      descAr: "التمريض، التوليد، الترويض الطبي، الأشعة والتحليلات المخبرية.",
+      thresholds: { svt: 12.00, pc: 12.50, sma: 13.00, smb: 13.00, lettres: 12.50, sh: 12.50 },
+      prepHref: "qcm.html",
+      prepFr: "Tester tes acquis QCM",
+      prepAr: "اختبار المعلومات QCM",
+      officialUrl: "https://ispits.sante.gov.ma/",
+      officialFr: "Portail ISPITS",
+      officialAr: "بوابة ISPITS",
+      detailUrl: "",
+    },
+    {
+      id: "fst",
+      icon: "fa-atom",
+      nameFr: "FST — Facultés des Sciences et Techniques",
+      nameAr: "كليات العلوم والتقنيات (FST)",
+      descFr: "Tronc commun MIP / BCG menant à la licence sciences & techniques ou cycle d'ingénieur FST.",
+      descAr: "مسالك MIP وBCG للولوج إلى الإجازة العلمية أو سلك المهندسين.",
+      thresholds: { sma: 11.50, smb: 11.50, pc: 12.50, svt: 12.50 },
+      prepHref: "simulations.html",
+      prepFr: "Comprendre avec le Labo",
+      prepAr: "الفهم عبر المختبر التفاعلي",
+      officialUrl: "https://www.cursussup.gov.ma/",
+      officialFr: "Portail CursusSup",
+      officialAr: "بوابة CursusSup",
+      detailUrl: "",
+    },
+    {
+      id: "est",
+      icon: "fa-laptop-code",
+      nameFr: "EST — Écoles Supérieures de Technologie (DUT / Licence)",
+      nameAr: "المدارس العليا للتكنولوجيا (EST)",
+      descFr: "Formation professionnalisante courte (Bac+2 / Bac+3) en génie logiciel, réseaux, finance et logistique.",
+      descAr: "تكوين تطبيقي في المعلوميات، الشبكات، التسيير واللوجستيك.",
+      thresholds: { pc: 12.00, svt: 12.20, sma: 11.50, smb: 11.50, eco: 12.00, sgc: 12.00, lettres: 12.50, sh: 12.50 },
+      prepHref: "ressources.html",
+      prepFr: "Accéder aux fiches PDF",
+      prepAr: "تحميل الملخصات PDF",
+      officialUrl: "https://www.cursussup.gov.ma/",
+      officialFr: "Portail CursusSup",
+      officialAr: "بوابة CursusSup",
+      detailUrl: "",
+    },
+    {
+      id: "ens",
+      icon: "fa-chalkboard-user",
+      nameFr: "ENS / FSE — Écoles Normales Supérieures (Métiers de l'Enseignement)",
+      nameAr: "المدارس العليا للأساتذة وعلوم التربية",
+      descFr: "Licences d'éducation (Physique-Chimie, Maths, SVT, Français, Arabe, Philosophie...).",
+      descAr: "إجازات التربية في الفيزياء والكيمياء، الرياضيات، العلوم، اللغات والفلسفة.",
+      thresholds: { pc: 12.00, svt: 12.00, sma: 11.50, smb: 11.50, eco: 12.00, sgc: 12.00, lettres: 11.50, sh: 11.50 },
+      prepHref: "cours.html",
+      prepFr: "Consulter les cours DARRSSY",
+      prepAr: "مراجعة دروس منصة درسي",
+      officialUrl: "https://www.cursussup.gov.ma/",
+      officialFr: "Portail CursusSup",
+      officialAr: "بوابة CursusSup",
+      detailUrl: "",
+    },
+  ];
+
+  var BRANCHES = [
+    {
+      id: "pc",
+      nameFr: "Sciences Physiques (PC)",
+      nameAr: "العلوم الفيزيائية",
+      tagFr: "Coef total: 23",
+      tagAr: "مجموع المعاملات: 23",
+      subjects: [
+        { id: "pc", coef: 7, nameFr: "Physique-Chimie", nameAr: "الفيزياء والكيمياء" },
+        { id: "math", coef: 7, nameFr: "Mathématiques", nameAr: "الرياضيات" },
+        { id: "svt", coef: 5, nameFr: "SVT", nameAr: "علوم الحياة والأرض" },
+        { id: "en", coef: 2, nameFr: "Anglais", nameAr: "الإنجليزية" },
+        { id: "philo", coef: 2, nameFr: "Philosophie", nameAr: "الفلسفة" },
+      ],
+    },
+    {
+      id: "svt",
+      nameFr: "SVT",
+      nameAr: "علوم الحياة والأرض",
+      tagFr: "Coef total: 23",
+      tagAr: "مجموع المعاملات: 23",
+      subjects: [
+        { id: "svt", coef: 7, nameFr: "SVT", nameAr: "علوم الحياة والأرض" },
+        { id: "math", coef: 7, nameFr: "Mathématiques", nameAr: "الرياضيات" },
+        { id: "pc", coef: 5, nameFr: "Physique-Chimie", nameAr: "الفيزياء والكيمياء" },
+        { id: "en", coef: 2, nameFr: "Anglais", nameAr: "الإنجليزية" },
+        { id: "philo", coef: 2, nameFr: "Philosophie", nameAr: "الفلسفة" },
+      ],
+    },
+    {
+      id: "sma",
+      nameFr: "Sciences Maths A",
+      nameAr: "العلوم الرياضية أ",
+      tagFr: "Coef total: 23",
+      tagAr: "مجموع المعاملات: 23",
+      subjects: [
+        { id: "math", coef: 9, nameFr: "Mathématiques", nameAr: "الرياضيات" },
+        { id: "pc", coef: 7, nameFr: "Physique-Chimie", nameAr: "الفيزياء والكيمياء" },
+        { id: "svt", coef: 3, nameFr: "SVT", nameAr: "علوم الحياة والأرض" },
+        { id: "en", coef: 2, nameFr: "Anglais", nameAr: "الإنجليزية" },
+        { id: "philo", coef: 2, nameFr: "Philosophie", nameAr: "الفلسفة" },
+      ],
+    },
+    {
+      id: "smb",
+      nameFr: "Sciences Maths B",
+      nameAr: "العلوم الرياضية ب",
+      tagFr: "Coef total: 23",
+      tagAr: "مجموع المعاملات: 23",
+      subjects: [
+        { id: "math", coef: 9, nameFr: "Mathématiques", nameAr: "الرياضيات" },
+        { id: "pc", coef: 7, nameFr: "Physique-Chimie", nameAr: "الفيزياء والكيمياء" },
+        { id: "si", coef: 3, nameFr: "Sciences de l'Ingénieur", nameAr: "علوم المهندس" },
+        { id: "en", coef: 2, nameFr: "Anglais", nameAr: "الإنجليزية" },
+        { id: "philo", coef: 2, nameFr: "Philosophie", nameAr: "الفلسفة" },
+      ],
+    },
+    {
+      id: "lettres",
+      nameFr: "Lettres",
+      nameAr: "الآداب",
+      tagFr: "Coef total: 14",
+      tagAr: "مجموع المعاملات: 14",
+      subjects: [
+        { id: "ar", coef: 4, nameFr: "Langue Arabe", nameAr: "اللغة العربية" },
+        { id: "l2", coef: 4, nameFr: "2ème Langue (Anglais)", nameAr: "اللغة الأجنبية الثانية" },
+        { id: "philo", coef: 3, nameFr: "Philosophie", nameAr: "الفلسفة" },
+        { id: "hg", coef: 3, nameFr: "Histoire-Géographie", nameAr: "التاريخ والجغرافيا" },
+      ],
+    },
+    {
+      id: "sh",
+      nameFr: "Sciences Humaines",
+      nameAr: "العلوم الإنسانية",
+      tagFr: "Coef total: 14",
+      tagAr: "مجموع المعاملات: 14",
+      subjects: [
+        { id: "hg", coef: 4, nameFr: "Histoire-Géographie", nameAr: "التاريخ والجغرافيا" },
+        { id: "philo", coef: 4, nameFr: "Philosophie", nameAr: "الفلسفة" },
+        { id: "ar", coef: 3, nameFr: "Langue Arabe", nameAr: "اللغة العربية" },
+        { id: "l2", coef: 3, nameFr: "2ème Langue (Anglais)", nameAr: "اللغة الأجنبية الثانية" },
+      ],
+    },
+    {
+      id: "eco",
+      nameFr: "Sciences Économiques",
+      nameAr: "العلوم الاقتصادية",
+      tagFr: "Coef total: 21",
+      tagAr: "مجموع المعاملات: 21",
+      subjects: [
+        { id: "eco", coef: 6, nameFr: "Économie Générale & Stat", nameAr: "الاقتصاد العام والإحصاء" },
+        { id: "compta", coef: 4, nameFr: "Comptabilité", nameAr: "المحاسبة" },
+        { id: "math", coef: 4, nameFr: "Mathématiques", nameAr: "الرياضيات" },
+        { id: "eoa", coef: 3, nameFr: "Économie & Org. Ent.", nameAr: "تنظيم المقاولات" },
+        { id: "en", coef: 2, nameFr: "Anglais", nameAr: "الإنجليزية" },
+        { id: "philo", coef: 2, nameFr: "Philosophie", nameAr: "الفلسفة" },
+      ],
+    },
+    {
+      id: "sgc",
+      nameFr: "Gestion Comptable (SGC)",
+      nameAr: "علوم التدبير المحاسباتي",
+      tagFr: "Coef total: 21",
+      tagAr: "مجموع المعاملات: 21",
+      subjects: [
+        { id: "compta", coef: 6, nameFr: "Comptabilité & Math Fin.", nameAr: "المحاسبة والرياضيات المالية" },
+        { id: "eoa", coef: 6, nameFr: "Économie & Org. Ent.", nameAr: "تنظيم المقاولات" },
+        { id: "math", coef: 4, nameFr: "Mathématiques", nameAr: "الرياضيات" },
+        { id: "eco", coef: 3, nameFr: "Économie Générale", nameAr: "الاقتصاد العام" },
+        { id: "en", coef: 2, nameFr: "Anglais", nameAr: "الإنجليزية" },
+        { id: "philo", coef: 2, nameFr: "Philosophie", nameAr: "الفلسفة" },
+      ],
+    },
+  ];
+
+  var I18N = {
+    fr: {
+      "nav.home": "Accueil", "nav.cours": "Cours", "nav.exercices": "Exercices",
+      "orient.title": "Simulation Médecine & Grandes Écoles Post-BAC",
+      "orient.desc": "Estimation selon la formule officielle de présélection au Maroc (75% Examen National + 25% Examen Régional) et les seuils indicatifs des dernières sessions :",
+      "nav.examens": "Examens", "nav.simulations": "Simulations", "nav.calc": "Simulateur BAC", "nav.qcm": "QCM",
+      "hero.badge": "SIMULATEUR BAC MAROC · 25% + 25% + 50%",
+      "hero.title": "Simule ta Note Générale du Baccalauréat",
+      "hero.desc": "Choisis ta filière, ton option (BIOF ou Arabe), saisis ton Régional, ton Contrôle Continu et teste tes objectifs à l'Examen National avec notre coach de motivation.",
+      "step1.title": "Choisis ta filière et ton option",
+      "step2.title": "Examen Régional (25%) & Contrôle Continu 2ème BAC (25%)",
+      "step2.toggleSem": "Détailler S1 + S2",
+      "step2.toggleSingle": "Saisir moyenne globale",
+      "step2.regionalLabel": "Note Examen Régional (1ère BAC)",
+      "step2.ccLabel": "Moyenne Contrôle Continu (2ème BAC)",
+      "step2.s1Label": "Contrôle Continu — Semestre 1 (S1)",
+      "step2.s2Label": "Contrôle Continu — Semestre 2 (S2)",
+      "step3.title": "Examen National (50%) — Tes notes actuelles par matière",
+      "step3.reset": "Réinitialiser",
+      "planner.stepTitle": "Objectif de Moyenne Générale & Plan par Matière",
+      "planner.goalClarify": "Ces choix fixent ton objectif de MOYENNE GÉNÉRALE FINALE du BAC (et non uniquement celle du National).",
+      "planner.goal10": "Réussir · Admis",
+      "planner.goal12": "Assez Bien",
+      "planner.goal14": "Mention Bien",
+      "planner.goal16": "Très Bien",
+      "planner.goal18": "Excellence",
+      "planner.subjectsHeading": "Les notes à viser dans chaque matière du National",
+      "planner.stratBalanced": "Plan équilibré",
+      "planner.stratStrong": "Plan points forts",
+      "planner.stratCustom": "Plan personnalisé",
+      "planner.strongHint": "Sélectionne tes matières fortes pour viser plus haut dessus et alléger les autres :",
+      "planner.applyBtn": "Appliquer ce plan à ma simulation",
+      "planner.disclaimer": "Estimation pédagogique basée sur les coefficients officiels de ta filière. Ces projections sont des objectifs de travail et non des résultats officiels.",
+      planner: {
+        kpiTarget: "Objectif moyenne générale",
+        kpiReqNat: "Moyenne nationale requise",
+        kpiProjNat: "Moyenne nationale estimée",
+        kpiProjGen: "Moyenne générale estimée",
+        statusAlready: "Objectif {{goal}}/20 déjà acquis grâce au Régional et au Contrôle Continu ! Même avec 0/20 au National, ton objectif est atteint.",
+        statusImpossible: "Objectif {{goal}}/20 mathématiquement impossible avec ces notes : il faudrait {{req}}/20 au National (moyenne générale max atteignable : {{max}}/20).",
+        statusAchieved: "Plan valide ! Ces notes donnent {{projNat}}/20 au National et {{projGen}}/20 de moyenne générale (objectif {{goal}}/20 atteint).",
+        statusClose: "Presque atteint : ce plan donne {{projGen}}/20 de moyenne générale (il manque {{gap}} pt pour {{goal}}/20).",
+        statusShort: "Plan en dessous de l'objectif : {{projGen}}/20 estimé contre {{goal}}/20 visé (augmente certaines matières ou change de stratégie).",
+        contribLabel: "Impact National :",
+        weightLabel: "Poids :",
+        strongNone: "Aucune matière forte sélectionnée : plan équilibré appliqué.",
+        appliedToast: "Plan appliqué à tes notes de simulation (Étape 4) !",
+        goalPillLabel: "Cible {{goal}}/20",
+      },
+      "save.title": "Mes Scénarios Sauvegardés",
+      "save.btn": "Sauvegarder ce scénario",
+      "res.reg": "Régional (25%)", "res.cc": "Contrôle (25%)", "res.nat": "National (50%)",
+      "target.title": "Combien me faut-il au National ?",
+      "target.desc": "Choisis ta moyenne générale cible pour voir la note exacte requise à l'Examen National :",
+      "footer.desc": "La plateforme éducative marocaine dédiée à la réussite des lycéens.",
+      "footer.nav": "Navigation", "footer.prep": "Préparation BAC", "footer.contact": "Contact",
+      "footer.country": "Maroc", "footer.rights": "Tous droits réservés.",
+      optBiof: "Option Française (BIOF)",
+      optAr: "Option Arabe (مسلك عربي)",
+      coef: "Coef",
+      loadBtn: "Charger",
+      noSaved: "Aucun scénario enregistré pour l'instant.",
+      placeholderScenario: "Ex: Objectif Mention Très Bien...",
+      mentions: {
+        tb: { label: "Mention Très Bien", bg: "#2a9d8f", color: "#fff" },
+        b: { label: "Mention Bien", bg: "#0284c7", color: "#fff" },
+        ab: { label: "Mention Assez Bien", bg: "#e8a33d", color: "#16213e" },
+        p: { label: "Mention Passable", bg: "#7c6fba", color: "#fff" },
+        rat: { label: "Rattrapage", bg: "#d97706", color: "#fff" },
+        prep: { label: "À renforcer avant l'examen", bg: "#c0483f", color: "#fff" },
+      },
+      coach: {
+        high: "Performance exceptionnelle ! Garde ce rythme avec des examens nationaux complets et vise l'excellence.",
+        good: "Très belle trajectoire vers la Mention ! Un dernier effort ciblé sur ta matière à fort coefficient peut te propulser au palier supérieur.",
+        pass: "Tu valides ton Bac ! En travaillant les exercices types et les annales sur DARRSSY, tu peux décrocher facilement Assez Bien ou Bien.",
+        rat: "Tu es très proche de la réussite ! Concentre-toi dès aujourd'hui sur tes matières principales (fort coefficient) — chaque point gagné compte double.",
+        low: "Ne te décourage jamais : c'est une simulation de départ ! Commence chapitre par chapitre dès aujourd'hui avec nos cours et simulations.",
+        leverage: "Levier n°1 identifié :",
+        btnCours: "Réviser les Cours", btnEx: "Exercices Corrigés", btnExam: "Annales BAC", btnSims: "Simulations PC",
+      },
+      targetImpossible: "Avec ce Régional et ce Contrôle Continu, viser {{goal}}/20 demande {{req}}/20 au National (max atteignable : {{max}}/20).",
+      targetOk: "Pour atteindre {{goal}}/20 de moyenne générale, il te faut {{req}}/20 de moyenne à l'Examen National !",
+      targetAlready: "Objectif {{goal}}/20 déjà atteint avec seulement {{req}}/20 au National — continue sur cette lancée !",
+      "roadmap.title": "Feuille de Route : Ton objectif à l'Examen National",
+      "roadmap.desc": "D'après ton Régional et ton Contrôle Continu actuels, voici la moyenne minimum à obtenir à l'Examen National pour chaque mention :",
+      roadmapLabels: {
+        p: { title: "Admis (Réussite)", sub: "Minimum 10/20" },
+        ab: { title: "Mention Assez Bien", sub: "12/20 et +" },
+        b: { title: "Mention Bien", sub: "14/20 et +" },
+        tb: { title: "Mention Très Bien", sub: "16/20 et +" },
+      },
+      roadmapStatus: {
+        locked: "Déjà acquis (0.00 suffit)",
+        easy: "Objectif très accessible !",
+        reachable: "Totalement à ta portée !",
+        challenge: "Beau défi de champion !",
+        impossible: "Hors de portée (max {{max}}/20)",
+      },
+      roadmapApply: "Simuler ce palier",
+      roadmapImpossibleBtn: " > 20 / 20",
+      roadmapPrepTitle: "Passe à l'action dès maintenant sur DARRSSY !",
+      roadmapPrepBody: "Chaque point gagné à l'Examen National compte pour 50 % de ta note finale. Entraîne-toi sur les sujets nationaux et les ressources DARRSSY pour atteindre ton objectif :",
+      roadmapLinks: {
+        examens: "Annales Examens Nationaux",
+        ressources: "Ressources & Fiches PDF",
+        cours: "Cours Physique-Chimie",
+        exercices: "Exercices Corrigés",
+        simulations: "Simulations Interactives",
+      },
+      orient: {
+        title: "Simulation Médecine & Grandes Écoles Post-BAC",
+        desc: "Estimation selon la formule officielle de présélection au Maroc (75% Examen National + 25% Examen Régional) et les seuils indicatifs des dernières sessions :",
+        preselectLabel: "Ta Note de Présélection Estimée (75% Nat + 25% Rég)",
+        preselectFormula: "Calcul : 0.75 × {{nat}} + 0.25 × {{reg}}",
+        seuilLabel: "Seuil indicatif :",
+        statusOk: "Présélectionné !",
+        statusClose: "Très proche",
+        statusReach: "À préparer",
+        needNat: "National requis : {{req}} / 20",
+        needNatImpossible: "Seuil > 20 au National (selon Régional)",
+        marginOk: "Marge actuelle : +{{margin}} pts",
+        medBadge: "Priorité Santé",
+        detailLink: "Fiche école",
+        disclaimer: "Note importante : Ces seuils sont des estimations indicatives basées sur les dernières sessions (et certaines écoles comme les CPGE ou EST utilisent aussi des pondérations spécifiques par matière). Les seuils officiels de chaque année sont fixés par le Ministère (MESRSI / CursusSup) après proclamation des résultats du BAC.",
+      },
+    },
+    ar: {
+      "nav.home": "الرئيسية", "nav.cours": "الدروس", "nav.exercices": "التمارين",
+      "orient.title": "محاكاة الطب والمدارس العليا بعد البكالوريا",
+      "orient.desc": "تقدير حظوظ الانتقاء الأولي حسب الصيغة المعتمدة بالمغرب (75% الامتحان الوطني + 25% الامتحان الجهوي) والعتبات التقريبية للسنوات الأخيرة:",
+      "nav.examens": "الامتحانات", "nav.simulations": "المحاكاة", "nav.calc": "محاكي البكالوريا", "nav.qcm": "اختبار",
+      "hero.badge": "محاكي نقطة البكالوريا بالمغرب · 25% + 25% + 50%",
+      "hero.title": "احسب وتوقع معدلك العام للبكالوريا",
+      "hero.desc": "اختر مسلكك (علوم فيزيائية، SVT، علوم رياضية، آداب، اقتصاد...) وخيارك (فرنسية أو عربية)، أدخل نقطة الجهوي والمراقبة المستمرة، وجرب توقعاتك للامتحان الوطني مع نصائح محفزة.",
+      "step1.title": "اختر الشعبة والمسلك والخيار",
+      "step2.title": "الامتحان الجهوي (25%) والمراقبة المستمرة للسنة الثانية (25%)",
+      "step2.toggleSem": "تفصيل الدورة 1 + الدورة 2",
+      "step2.toggleSingle": "إدخال المعدل الإجمالي",
+      "step2.regionalLabel": "نقطة الامتحان الجهوي (الأولى باك)",
+      "step2.ccLabel": "معدل المراقبة المستمرة (الثانية باك)",
+      "step2.s1Label": "المراقبة المستمرة — الدورة الأولى",
+      "step2.s2Label": "المراقبة المستمرة — الدورة الثانية",
+      "step3.title": "الامتحان الوطني (50%) — نقطك الحالية في المواد",
+      "step3.reset": "إعادة ضبط",
+      "planner.stepTitle": "المعدل العام المستهدف وخطة نقط المواد",
+      "planner.goalClarify": "هذه الاختيارات تحدد هدفك للمعدل العام النهائي للبكالوريا وليس معدل الامتحان الوطني فقط.",
+      "planner.goal10": "النجاح · مقبول",
+      "planner.goal12": "ميزة مستحسن",
+      "planner.goal14": "ميزة حسن",
+      "planner.goal16": "ميزة حسن جداً",
+      "planner.goal18": "التميز",
+      "planner.subjectsHeading": "النقط المقترحة لتحقيق هدفك في كل مادة من مواد الامتحان الوطني",
+      "planner.stratBalanced": "خطة متوازنة",
+      "planner.stratStrong": "خطة المواد القوية",
+      "planner.stratCustom": "خطة مخصصة",
+      "planner.strongHint": "اختر المواد التي تتقنها لرفع نقطتها المستهدفة وتخفيف الضغط على المواد الأخرى:",
+      "planner.applyBtn": "تطبيق هذه الخطة على محاكاتي",
+      "planner.disclaimer": "تقدير بيداغوجي يعتمد على المعاملات الرسمية لشعبتك. هذه النقط المقترحة أهداف للمراجعة وليست نتائج رسمية.",
+      planner: {
+        kpiTarget: "المعدل العام المستهدف",
+        kpiReqNat: "المعدل المطلوب في الوطني",
+        kpiProjNat: "المعدل الوطني المتوقع",
+        kpiProjGen: "المعدل العام المتوقع",
+        statusAlready: "هدف {{goal}}/20 مضمون مسبقاً بفضل الجهوي والمراقبة المستمرة!",
+        statusImpossible: "هدف {{goal}}/20 غير ممكن حسابياً بهذه النقط: يتطلب {{req}}/20 في الوطني (أقصى معدل عام ممكن: {{max}}/20).",
+        statusAchieved: "خطة ناجحة! هذه النقط تمنحك {{projNat}}/20 في الوطني و{{projGen}}/20 كمعدل عام (تم بلوغ هدف {{goal}}/20).",
+        statusClose: "قريب جداً من الهدف: هذه الخطة تعطي {{projGen}}/20 كمعدل عام (ينقصك {{gap}} ن لبلوغ {{goal}}/20).",
+        statusShort: "الخطة أقل من الهدف: المعدل المتوقع {{projGen}}/20 مقابل {{goal}}/20 المستهدف.",
+        contribLabel: "المساهمة في الوطني:",
+        weightLabel: "النسبة:",
+        strongNone: "لم تختر أي مادة قوية بعد: تم تطبيق الخطة المتوازنة.",
+        appliedToast: "تم تطبيق النقط المقترحة في الخطوة 4 بنجاح!",
+        goalPillLabel: "هدف {{goal}}/20",
+      },
+      "save.title": "السيناريوهات المحفوظة",
+      "save.btn": "حفظ هذا السيناريو",
+      "res.reg": "الجهوي (25%)", "res.cc": "المراقبة (25%)", "res.nat": "الوطني (50%)",
+      "target.title": "كم أحتاج في الامتحان الوطني؟",
+      "target.desc": "اختر المعدل العام الذي تطمح إليه لمعرفة النقطة المطلوبة في الامتحان الوطني:",
+      "footer.desc": "المنصة التعليمية المغربية المخصصة لنجاح تلاميذ الثانوية.",
+      "footer.nav": "التنقل", "footer.prep": "التحضير للباك", "footer.contact": "اتصل بنا",
+      "footer.country": "المغرب", "footer.rights": "جميع الحقوق محفوظة.",
+      optBiof: "خيار فرنسية (BIOF)",
+      optAr: "مسلك عربي",
+      coef: "المعامل",
+      loadBtn: "تحميل",
+      noSaved: "لا توجد سيناريوهات محفوظة بعد.",
+      placeholderScenario: "مثال: هدف ميزة حسن جداً...",
+      mentions: {
+        tb: { label: "ميزة حسن جداً", bg: "#2a9d8f", color: "#fff" },
+        b: { label: "ميزة حسن", bg: "#0284c7", color: "#fff" },
+        ab: { label: "ميزة مستحسن", bg: "#e8a33d", color: "#16213e" },
+        p: { label: "مقبول", bg: "#7c6fba", color: "#fff" },
+        rat: { label: "استدراكية", bg: "#d97706", color: "#fff" },
+        prep: { label: "تحتاج للمزيد من التحضير", bg: "#c0483f", color: "#fff" },
+      },
+      coach: {
+        high: "أداء رائع ومتميز! حافظ على هذا الإيقاع وتدرب على الامتحانات الوطنية الكاملة لضمان التفوق.",
+        good: "مسار ممتاز نحو الميزة! مجهود إضافي مركز في المواد ذات المعامل العالي سيرفع معدلك بشكل كبير.",
+        pass: "أنت في طريق النجاح! بالمواظبة على التمارين والامتحانات السابقة على دَرْسِي يمكنك بلوغ ميزة مستحسن أو حسن بسهولة.",
+        rat: "أنت قريب جداً من النجاح! ركز من اليوم على مواد التخصص ذات المعامل الكبير — كل نقطة إضافية تصنع الفارق.",
+        low: "لا تفقد الأمل أبداً: هذه مجرد محاكاة للبداية! ابدأ درساً بدرس من اليوم باستعمال دروسنا والمحاكيات التفاعلية.",
+        leverage: "أقوى رافعة للنقطة لديك:",
+        btnCours: "مراجعة الدروس", btnEx: "تمارين مصححة", btnExam: "امتحانات وطنية", btnSims: "محاكاة تفاعلية",
+      },
+      targetImpossible: "باحتساب الجهوي والمراقبة المستمرة، بلوغ {{goal}}/20 يتطلب {{req}}/20 في الوطني (أقصى معدل ممكن حالياً: {{max}}/20).",
+      targetOk: "لتحقيق معدل عام {{goal}}/20، تحتاج إلى الحصول على {{req}}/20 في الامتحان الوطني!",
+      targetAlready: "هدف {{goal}}/20 مضمون عملياً بمجرد الحصول على {{req}}/20 في الوطني — واصل العمل الممتاز!",
+      "roadmap.title": "خارطة الطريق: ما تحتاجه في الامتحان الوطني",
+      "roadmap.desc": "انطلاقاً من نقطتك في الجهوي والمراقبة المستمرة، إليك أقل معدل مطلوب في الامتحان الوطني لتحقيق كل ميزة:",
+      roadmapLabels: {
+        p: { title: "النجاح (مقبول)", sub: "معدل 10/20" },
+        ab: { title: "ميزة مستحسن", sub: "معدل 12/20+" },
+        b: { title: "ميزة حسن", sub: "معدل 14/20+" },
+        tb: { title: "ميزة حسن جداً", sub: "معدل 16/20+" },
+      },
+      roadmapStatus: {
+        locked: "مضمون بنسبة كبيرة!",
+        easy: "هدف سهل وفي المتناول!",
+        reachable: "في متناولك بالتركيز!",
+        challenge: "تحدي الأبطال — يمكنك فعلها!",
+        impossible: "يتجاوز 20/20 (الأقصى {{max}}/20)",
+      },
+      roadmapApply: "تطبيق هذا الهدف",
+      roadmapImpossibleBtn: "أكثر من 20/20",
+      roadmapPrepTitle: "ابدأ الاستعداد القوي الآن مع موارد دَرْسِي!",
+      roadmapPrepBody: "الامتحان الوطني يمثل 50% من معدلك العام. استعمل امتحاناتنا الوطنية، الدروس، التمارين والمحاكاة لرفع نقطتك:",
+      roadmapLinks: {
+        examens: "الامتحانات الوطنية السابقة",
+        ressources: "الموارد والملخصات",
+        cours: "دروس الفيزياء والكيمياء",
+        exercices: "تمارين مع التصحيح",
+        simulations: "محاكاة تفاعلية",
+      },
+      orient: {
+        title: "محاكاة الطب والمدارس العليا بعد البكالوريا",
+        desc: "تقدير حظوظ الانتقاء الأولي حسب الصيغة المعتمدة بالمغرب (75% الامتحان الوطني + 25% الامتحان الجهوي) والعتبات التقريبية للسنوات الأخيرة:",
+        preselectLabel: "معدل الانتقاء الأولي التقديري (75% وطني + 25% جهوي)",
+        preselectFormula: "الحساب: 0.75 × {{nat}} + 0.25 × {{reg}}",
+        seuilLabel: "العتبة التقريبية:",
+        statusOk: "عتبة متجاوزة !",
+        statusClose: "قريب جداً",
+        statusReach: "للاستعداد",
+        needNat: "الوطني المطلوب: {{req}} / 20",
+        needNatImpossible: "العتبة تتجاوز 20 في الوطني",
+        marginOk: "الفائض الحالي: +{{margin}} ن",
+        medBadge: "أولوية الطب",
+        detailLink: "تفاصيل المؤسسة",
+        disclaimer: "ملاحظة هامة: هذه العتبات تقديرية مستوحاة من الدورات الأخيرة (وبعض المؤسسات مثل CPGE وEST تعتمد معاملات خاصة حسب المواد). يتم الإعلان عن عتبات الانتقاء الرسمية كل سنة من طرف الوزارة ومنصة توجيهي (CursusSup) بعد صدور نتائج البكالوريا.",
+      },
+    },
+  };
+
+  var state = {
+    lang: localStorage.getItem("darrssy-lang") || "fr",
+    branchId: "pc",
+    optionLang: "biof",
+    regional: 13.5,
+    splitSemesters: false,
+    cc: 14.0,
+    s1: 14.0,
+    s2: 14.0,
+    nationalScores: { pc: 15, math: 14, svt: 13, en: 15, philo: 12 },
+    targetGoal: 14,
+    planStrategy: "balanced",
+    strongSubjects: [],
+    proposedScores: {},
+  };
+
+  function clamp20(val) {
+    var n = parseFloat(val);
+    if (isNaN(n) || !isFinite(n)) return 0;
+    return Math.min(20, Math.max(0, Math.round(n * 4) / 4));
+  }
+
+  function getBranch() {
+    return BRANCHES.find(function (b) { return b.id === state.branchId; }) || BRANCHES[0];
+  }
+
+  function getRegAndCc() {
+    var reg = clamp20(state.regional);
+    var cc = state.splitSemesters
+      ? (clamp20(state.s1) + clamp20(state.s2)) / 2
+      : clamp20(state.cc);
+    return { reg: reg, cc: cc };
+  }
+
+  function calculateRequiredNational(targetGeneral, reg, cc) {
+    var goal = parseFloat(targetGeneral);
+    if (isNaN(goal)) goal = 10;
+    var raw = (goal - 0.25 * reg - 0.25 * cc) / 0.5;
+    var maxPossible = 0.25 * reg + 0.25 * cc + 0.5 * 20;
+    var status = raw <= 0 ? "already" : raw > 20 ? "impossible" : "achievable";
+    return {
+      goal: goal,
+      raw: raw,
+      clampedReq: Math.min(20, Math.max(0, raw)),
+      status: status,
+      maxPossible: maxPossible,
+    };
+  }
+
+  function calculateWeightedNational(subjects, scoresMap) {
+    var weightedSum = 0;
+    var totalCoef = 0;
+    var details = [];
+    subjects.forEach(function (sub) {
+      totalCoef += sub.coef;
+    });
+    subjects.forEach(function (sub) {
+      var sc = clamp20(scoresMap[sub.id]);
+      var pts = sc * sub.coef;
+      weightedSum += pts;
+      details.push({
+        id: sub.id,
+        sub: sub,
+        coef: sub.coef,
+        score: sc,
+        weightedPoints: pts,
+        contribution: totalCoef > 0 ? pts / totalCoef : 0,
+        weightPct: totalCoef > 0 ? (sub.coef / totalCoef) * 100 : 0,
+      });
+    });
+    var nationalAvg = totalCoef > 0 ? weightedSum / totalCoef : 0;
+    return {
+      weightedSum: weightedSum,
+      totalCoef: totalCoef,
+      nationalAvg: nationalAvg,
+      details: details,
+    };
+  }
+
+  function rebalanceQuarterScores(subjects, initialMap, targetNat) {
+    var map = {};
+    var totalCoef = 0;
+    subjects.forEach(function (sub) {
+      map[sub.id] = clamp20(initialMap[sub.id]);
+      totalCoef += sub.coef;
+    });
+    if (totalCoef <= 0) return map;
+
+    function getAvg() {
+      var sum = 0;
+      subjects.forEach(function (sub) { sum += map[sub.id] * sub.coef; });
+      return sum / totalCoef;
+    }
+
+    // Refine with 0.25 steps so weighted average hits >= targetNat as closely as possible without exceeding [0, 20]
+    for (var iter = 0; iter < 120; iter++) {
+      var cur = getAvg();
+      var diff = targetNat - cur;
+      if (Math.abs(diff) < 1e-4) break;
+      var step = diff > 0 ? 0.25 : -0.25;
+      var bestSub = null;
+      var bestNewErr = Math.abs(diff);
+
+      subjects.forEach(function (sub) {
+        var cand = clamp20(map[sub.id] + step);
+        if (cand === map[sub.id]) return;
+        var nextAvg = cur + ((cand - map[sub.id]) * sub.coef) / totalCoef;
+        var err = Math.abs(targetNat - nextAvg);
+        // Prefer staying >= targetNat slightly if step up gets within half a step
+        if (err < bestNewErr - 1e-6 || (diff > 0 && cur < targetNat && nextAvg >= targetNat && nextAvg - targetNat <= 0.25 && cur + 1e-4 < targetNat && err <= bestNewErr + 0.08)) {
+          bestNewErr = err;
+          bestSub = sub;
+        }
+      });
+
+      if (!bestSub) break;
+      map[bestSub.id] = clamp20(map[bestSub.id] + step);
+    }
+
+    // Final guarantee pass: if slightly short of targetNat and a +0.25 bump fits cleanly
+    var finalAvg = getAvg();
+    if (targetNat <= 20 && finalAvg + 1e-4 < targetNat) {
+      var ordered = subjects.slice().sort(function (a, b) { return a.coef - b.coef; });
+      for (var j = 0; j < ordered.length; j++) {
+        var s = ordered[j];
+        if (map[s.id] <= 19.75) {
+          map[s.id] = clamp20(map[s.id] + 0.25);
+          if (getAvg() + 1e-4 >= targetNat) break;
+        }
+      }
+    }
+    return map;
+  }
+
+  function generateProposedScores(branch, reqInfo, strategy, strongIds) {
+    var out = {};
+    if (reqInfo.status === "already") {
+      branch.subjects.forEach(function (sub) { out[sub.id] = 0; });
+      return out;
+    }
+    if (reqInfo.status === "impossible") {
+      branch.subjects.forEach(function (sub) { out[sub.id] = 20; });
+      return out;
+    }
+
+    var targetNat = reqInfo.clampedReq;
+    var validSet = {};
+    var validCount = 0;
+    (strongIds || []).forEach(function (id) {
+      if (branch.subjects.some(function (s) { return s.id === id; }) && !validSet[id]) {
+        validSet[id] = true;
+        validCount++;
+      }
+    });
+
+    if (strategy !== "strong" || validCount === 0 || validCount === branch.subjects.length) {
+      branch.subjects.forEach(function (sub) { out[sub.id] = clamp20(targetNat); });
+      return rebalanceQuarterScores(branch.subjects, out, targetNat);
+    }
+
+    var weakCoefSum = 0;
+    branch.subjects.forEach(function (sub) {
+      if (!validSet[sub.id]) weakCoefSum += sub.coef;
+    });
+    var weakCapDrop = targetNat * weakCoefSum;
+    var rawStrong = {};
+    var surplus = 0;
+    branch.subjects.forEach(function (sub) {
+      if (validSet[sub.id]) {
+        rawStrong[sub.id] = Math.min(20, targetNat + 2.0);
+        surplus += (rawStrong[sub.id] - targetNat) * sub.coef;
+      }
+    });
+    if (surplus > weakCapDrop && surplus > 0) {
+      var scale = weakCapDrop / surplus;
+      surplus = 0;
+      branch.subjects.forEach(function (sub) {
+        if (validSet[sub.id]) {
+          rawStrong[sub.id] = targetNat + (rawStrong[sub.id] - targetNat) * scale;
+          surplus += (rawStrong[sub.id] - targetNat) * sub.coef;
+        }
+      });
+    }
+    var weakDrop = weakCoefSum > 0 ? surplus / weakCoefSum : 0;
+    branch.subjects.forEach(function (sub) {
+      out[sub.id] = validSet[sub.id]
+        ? clamp20(rawStrong[sub.id])
+        : clamp20(Math.max(0, Math.min(20, targetNat - weakDrop)));
+    });
+    return rebalanceQuarterScores(branch.subjects, out, targetNat);
+  }
+
+  function ensureNationalDefaults() {
+    var b = getBranch();
+    b.subjects.forEach(function (sub) {
+      if (typeof state.nationalScores[sub.id] !== "number") {
+        state.nationalScores[sub.id] = 13;
+      }
+      if (typeof state.proposedScores[sub.id] !== "number") {
+        state.proposedScores[sub.id] = 13;
+      }
+    });
+  }
+
+  function syncProposedFromStrategy() {
+    if (state.planStrategy === "custom") {
+      ensureNationalDefaults();
+      return;
+    }
+    var b = getBranch();
+    var rc = getRegAndCc();
+    var reqInfo = calculateRequiredNational(state.targetGoal, rc.reg, rc.cc);
+    state.proposedScores = generateProposedScores(b, reqInfo, state.planStrategy, state.strongSubjects);
+  }
+
+  function calculateResults() {
+    var b = getBranch();
+    var rc = getRegAndCc();
+    var w = calculateWeightedNational(b.subjects, state.nationalScores);
+    var bestLeverage = null;
+    w.details.forEach(function (d) {
+      var potentialGain = (20 - d.score) * d.coef;
+      if (!bestLeverage || potentialGain > bestLeverage.potentialGain) {
+        bestLeverage = { sub: d.sub, potentialGain: potentialGain };
+      }
+    });
+
+    var generalAvg = 0.25 * rc.reg + 0.25 * rc.cc + 0.5 * w.nationalAvg;
+    var maxPossible = 0.25 * rc.reg + 0.25 * rc.cc + 0.5 * 20;
+
+    return {
+      reg: rc.reg,
+      cc: rc.cc,
+      nationalAvg: w.nationalAvg,
+      totalCoef: w.totalCoef,
+      nationalDetails: w.details,
+      generalAvg: generalAvg,
+      maxPossible: maxPossible,
+      bestLeverage: bestLeverage,
+    };
+  }
+
+  function loadScenarios() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveScenariosList(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function applyLangUI() {
+    var t = I18N[state.lang] || I18N.fr;
+    var html = document.getElementById("htmlRoot");
+    html.setAttribute("lang", state.lang);
+    html.setAttribute("dir", state.lang === "ar" ? "rtl" : "ltr");
+
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var k = el.getAttribute("data-t");
+      if (t[k]) el.textContent = t[k];
+    });
+    document.querySelectorAll(".lang-btn").forEach(function (btn) {
+      btn.classList.toggle("actif", btn.getAttribute("data-lang") === state.lang);
+    });
+    var scInp = document.getElementById("scenarioNameInput");
+    if (scInp) scInp.placeholder = t.placeholderScenario;
+    var togBtn = document.getElementById("btnToggleSemesters");
+    if (togBtn) {
+      togBtn.textContent = state.splitSemesters ? t["step2.toggleSingle"] : t["step2.toggleSem"];
+      togBtn.classList.toggle("active", state.splitSemesters);
+    }
+  }
+
+  function renderBranchesAndOptions() {
+    var isAr = state.lang === "ar";
+    var t = I18N[state.lang] || I18N.fr;
+    document.getElementById("branchGrid").innerHTML = BRANCHES.map(function (b) {
+      var active = b.id === state.branchId ? " active" : "";
+      return (
+        '<button type="button" class="branch-card' + active + '" data-branch="' + b.id + '">' +
+        "<strong>" + (isAr ? b.nameAr : b.nameFr) + "</strong>" +
+        "<span>" + (isAr ? b.tagAr : b.tagFr) + "</span></button>"
+      );
+    }).join("");
+
+    document.getElementById("optionPills").innerHTML =
+      '<button type="button" class="opt-pill' + (state.optionLang === "biof" ? " active" : "") + '" data-opt="biof"><i class="fas fa-language"></i> ' + t.optBiof + "</button>" +
+      '<button type="button" class="opt-pill' + (state.optionLang === "ar" ? " active" : "") + '" data-opt="ar"><i class="fas fa-font"></i> ' + t.optAr + "</button>";
+
+    document.querySelectorAll("[data-branch]").forEach(function (btn) {
+      btn.onclick = function () {
+        state.branchId = btn.getAttribute("data-branch");
+        state.strongSubjects = state.strongSubjects.filter(function (id) {
+          return getBranch().subjects.some(function (s) { return s.id === id; });
+        });
+        ensureNationalDefaults();
+        syncProposedFromStrategy();
+        renderAll();
+      };
+    });
+    document.querySelectorAll("[data-opt]").forEach(function (btn) {
+      btn.onclick = function () {
+        state.optionLang = btn.getAttribute("data-opt");
+        renderBranchesAndOptions();
+        updateResultsOnly();
+      };
+    });
+  }
+
+  function syncGoalButtons() {
+    document.querySelectorAll("[data-goal]").forEach(function (btn) {
+      var g = Number(btn.getAttribute("data-goal"));
+      btn.classList.toggle("active", g === state.targetGoal);
+    });
+  }
+
+  function selectGeneralTarget(goal, fromRoadmap) {
+    state.targetGoal = Number(goal) || 14;
+    if (state.planStrategy === "custom") {
+      state.planStrategy = "balanced";
+    }
+    syncProposedFromStrategy();
+    syncGoalButtons();
+    renderTargetPlanner();
+    updateResultsOnly();
+    if (fromRoadmap) {
+      var el = document.getElementById("targetPlannerPanel");
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function updatePlannerSummaryOnly() {
+    var b = getBranch();
+    var rc = getRegAndCc();
+    var reqInfo = calculateRequiredNational(state.targetGoal, rc.reg, rc.cc);
+    var w = calculateWeightedNational(b.subjects, state.proposedScores);
+    var projectedGen = 0.25 * rc.reg + 0.25 * rc.cc + 0.5 * w.nationalAvg;
+    var t = I18N[state.lang] || I18N.fr;
+    var p = t.planner;
+
+    var statusType = "is-ok";
+    var statusIcon = "fa-circle-check";
+    var statusMsg = "";
+
+    if (reqInfo.status === "impossible") {
+      statusType = "is-bad";
+      statusIcon = "fa-triangle-exclamation";
+      statusMsg = p.statusImpossible
+        .replace("{{goal}}", state.targetGoal)
+        .replace("{{req}}", reqInfo.raw.toFixed(2))
+        .replace("{{max}}", reqInfo.maxPossible.toFixed(2));
+    } else if (reqInfo.status === "already") {
+      statusType = "is-ok";
+      statusIcon = "fa-circle-check";
+      statusMsg = p.statusAlready.replace("{{goal}}", state.targetGoal);
+    } else if (projectedGen >= state.targetGoal - 0.01) {
+      statusType = "is-ok";
+      statusIcon = "fa-circle-check";
+      statusMsg = p.statusAchieved
+        .replace("{{projNat}}", w.nationalAvg.toFixed(2))
+        .replace("{{projGen}}", projectedGen.toFixed(2))
+        .replace("{{goal}}", state.targetGoal);
+    } else if (projectedGen >= state.targetGoal - 0.75) {
+      statusType = "is-warn";
+      statusIcon = "fa-bolt";
+      statusMsg = p.statusClose
+        .replace("{{projGen}}", projectedGen.toFixed(2))
+        .replace("{{gap}}", (state.targetGoal - projectedGen).toFixed(2))
+        .replace("{{goal}}", state.targetGoal);
+    } else {
+      statusType = "is-bad";
+      statusIcon = "fa-circle-exclamation";
+      statusMsg = p.statusShort
+        .replace("{{projGen}}", projectedGen.toFixed(2))
+        .replace("{{goal}}", state.targetGoal);
+    }
+
+    var kpiGrid = document.getElementById("plannerKpiGrid");
+    if (kpiGrid) {
+      var reqDisplay = reqInfo.status === "impossible"
+        ? "> 20.00"
+        : Math.max(0, reqInfo.raw).toFixed(2);
+      kpiGrid.innerHTML =
+        '<div class="planner-kpi">' +
+          '<span class="planner-kpi-label">' + esc(p.kpiTarget) + "</span>" +
+          '<span class="planner-kpi-val">' + state.targetGoal.toFixed(2) + " / 20</span>" +
+        "</div>" +
+        '<div class="planner-kpi ' + (reqInfo.status === "impossible" ? "is-bad" : reqInfo.status === "already" ? "is-ok" : "") + '">' +
+          '<span class="planner-kpi-label">' + esc(p.kpiReqNat) + "</span>" +
+          '<span class="planner-kpi-val">' + reqDisplay + "</span>" +
+        "</div>" +
+        '<div class="planner-kpi">' +
+          '<span class="planner-kpi-label">' + esc(p.kpiProjNat) + "</span>" +
+          '<span class="planner-kpi-val">' + w.nationalAvg.toFixed(2) + "</span>" +
+        "</div>" +
+        '<div class="planner-kpi ' + statusType + '">' +
+          '<span class="planner-kpi-label">' + esc(p.kpiProjGen) + "</span>" +
+          '<span class="planner-kpi-val">' + projectedGen.toFixed(2) + " / 20</span>" +
+        "</div>";
+    }
+
+    var banner = document.getElementById("plannerStatusBanner");
+    if (banner) {
+      banner.className = "planner-status-banner " + statusType;
+      banner.innerHTML = '<i class="fas ' + statusIcon + '" style="margin-top:2px;"></i><span>' + esc(statusMsg) + "</span>";
+    }
+
+    // Update strategy tabs active state & individual proposed subject contribution bars cleanly without losing input focus
+    document.querySelectorAll("[data-strategy]").forEach(function (tab) {
+      tab.classList.toggle("active", tab.getAttribute("data-strategy") === state.planStrategy);
+    });
+
+    w.details.forEach(function (d) {
+      var metaEl = document.querySelector('[data-prop-contrib="' + d.id + '"]');
+      if (metaEl) metaEl.textContent = p.contribLabel + " +" + d.contribution.toFixed(2);
+      var barEl = document.querySelector('[data-prop-bar="' + d.id + '"]');
+      if (barEl) barEl.style.width = ((d.score / 20) * 100).toFixed(0) + "%";
+    });
+
+    var applyBtn = document.getElementById("btnApplyPlanToSim");
+    if (applyBtn) applyBtn.disabled = reqInfo.status === "impossible";
+  }
+
+  function renderTargetPlanner() {
+    ensureNationalDefaults();
+    syncGoalButtons();
+    var b = getBranch();
+    var isAr = state.lang === "ar";
+    var t = I18N[state.lang] || I18N.fr;
+    var p = t.planner;
+
+    // Strategy strong-subject selector bar
+    var strongWrap = document.getElementById("strongSubjectsWrap");
+    var strongList = document.getElementById("strongSubjectsList");
+    if (strongWrap && strongList) {
+      strongWrap.style.display = state.planStrategy === "strong" ? "block" : "none";
+      strongList.innerHTML = b.subjects.map(function (sub) {
+        var active = state.strongSubjects.indexOf(sub.id) !== -1 ? " active" : "";
+        return '<button type="button" class="strong-pill' + active + '" data-strong-sub="' + sub.id + '">' +
+          esc(isAr ? sub.nameAr : sub.nameFr) + " (" + t.coef + " " + sub.coef + ")</button>";
+      }).join("");
+
+      strongList.querySelectorAll("[data-strong-sub]").forEach(function (btn) {
+        btn.onclick = function () {
+          var sid = btn.getAttribute("data-strong-sub");
+          var idx = state.strongSubjects.indexOf(sid);
+          if (idx === -1) state.strongSubjects.push(sid);
+          else state.strongSubjects.splice(idx, 1);
+          syncProposedFromStrategy();
+          renderTargetPlanner();
+        };
+      });
+    }
+
+    var w = calculateWeightedNational(b.subjects, state.proposedScores);
+    var grid = document.getElementById("proposedSubjectsGrid");
+    if (grid) {
+      grid.innerHTML = w.details.map(function (d) {
+        var sub = d.sub;
+        var pctBar = Math.round((d.score / 20) * 100);
+        return (
+          '<div class="proposed-card">' +
+            '<div class="proposed-card-top">' +
+              '<span class="proposed-card-title">' + esc(isAr ? sub.nameAr : sub.nameFr) + "</span>" +
+              '<span class="coef-badge">' + t.coef + " " + sub.coef + " · " + Math.round(d.weightPct) + "%</span>" +
+            "</div>" +
+            '<div class="proposed-card-controls">' +
+              '<input type="range" class="range-slider" min="0" max="20" step="0.25" value="' + d.score + '" data-prop-slider="' + sub.id + '">' +
+              '<input type="number" class="num-input" min="0" max="20" step="0.25" value="' + d.score + '" data-prop-input="' + sub.id + '">' +
+            "</div>" +
+            '<div class="mini-bar"><div class="mini-bar-fill" data-prop-bar="' + sub.id + '" style="width:' + pctBar + '%"></div></div>' +
+            '<div class="proposed-card-meta">' +
+              '<span data-prop-contrib="' + sub.id + '">' + esc(p.contribLabel) + " +" + d.contribution.toFixed(2) + "</span>" +
+              "<span>" + esc(p.weightLabel) + " " + d.weightPct.toFixed(1) + "%</span>" +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      b.subjects.forEach(function (sub) {
+        var sl = grid.querySelector('[data-prop-slider="' + sub.id + '"]');
+        var inp = grid.querySelector('[data-prop-input="' + sub.id + '"]');
+        sl.oninput = function () {
+          var v = clamp20(sl.value);
+          state.planStrategy = "custom";
+          state.proposedScores[sub.id] = v;
+          inp.value = v;
+          updatePlannerSummaryOnly();
+        };
+        inp.oninput = function () {
+          var v = clamp20(inp.value);
+          state.planStrategy = "custom";
+          state.proposedScores[sub.id] = v;
+          sl.value = v;
+          updatePlannerSummaryOnly();
+        };
+      });
+    }
+
+    updatePlannerSummaryOnly();
+  }
+
+  function bindPairedControl(sliderId, inputId, getter, setter) {
+    var sl = document.getElementById(sliderId);
+    var inp = document.getElementById(inputId);
+    if (!sl || !inp) return;
+    sl.value = getter();
+    inp.value = getter();
+    sl.oninput = function () {
+      var v = clamp20(sl.value);
+      setter(v);
+      inp.value = v;
+      if (state.planStrategy !== "custom") {
+        syncProposedFromStrategy();
+        renderTargetPlanner();
+      } else {
+        updatePlannerSummaryOnly();
+      }
+      updateResultsOnly();
+    };
+    inp.oninput = function () {
+      var v = clamp20(inp.value);
+      setter(v);
+      sl.value = v;
+      if (state.planStrategy !== "custom") {
+        syncProposedFromStrategy();
+        renderTargetPlanner();
+      } else {
+        updatePlannerSummaryOnly();
+      }
+      updateResultsOnly();
+    };
+  }
+
+  function renderNationalSubjects() {
+    ensureNationalDefaults();
+    var b = getBranch();
+    var isAr = state.lang === "ar";
+    var t = I18N[state.lang] || I18N.fr;
+    var w = calculateWeightedNational(b.subjects, state.nationalScores);
+    document.getElementById("nationalSubjectsList").innerHTML = w.details.map(function (d) {
+      var sub = d.sub;
+      return (
+        '<div class="score-row">' +
+        "<div>" +
+        '<div class="score-row-top">' +
+        "<strong>" + esc(isAr ? sub.nameAr : sub.nameFr) + "</strong>" +
+        '<span class="coef-badge">' + t.coef + " " + sub.coef + " · " + Math.round(d.weightPct) + "%</span></div>" +
+        '<input type="range" class="range-slider" min="0" max="20" step="0.25" value="' + d.score + '" data-nat-slider="' + sub.id + '">' +
+        '<div class="proposed-card-meta" style="margin-top:4px;"><span data-nat-contrib="' + sub.id + '">' + esc(t.planner.contribLabel) + " +" + d.contribution.toFixed(2) + "</span></div>" +
+        "</div>" +
+        '<input type="number" class="num-input" min="0" max="20" step="0.25" value="' + d.score + '" data-nat-input="' + sub.id + '">' +
+        "</div>"
+      );
+    }).join("");
+
+    b.subjects.forEach(function (sub) {
+      var sl = document.querySelector('[data-nat-slider="' + sub.id + '"]');
+      var inp = document.querySelector('[data-nat-input="' + sub.id + '"]');
+      sl.oninput = function () {
+        var v = clamp20(sl.value);
+        state.nationalScores[sub.id] = v;
+        inp.value = v;
+        updateResultsOnly();
+      };
+      inp.oninput = function () {
+        var v = clamp20(inp.value);
+        state.nationalScores[sub.id] = v;
+        sl.value = v;
+        updateResultsOnly();
+      };
+    });
+  }
+
+  function updateResultsOnly() {
+    var r = calculateResults();
+    var t = I18N[state.lang] || I18N.fr;
+    var isAr = state.lang === "ar";
+    var b = getBranch();
+    var optLabel = state.optionLang === "biof" ? "BIOF" : isAr ? "عربي" : "Arabe";
+
+    document.getElementById("activeBranchTag").textContent = (isAr ? b.nameAr : b.nameFr) + " · " + optLabel;
+    document.getElementById("finalScoreDisplay").textContent = r.generalAvg.toFixed(2);
+    document.getElementById("bdReg").textContent = r.reg.toFixed(2);
+    document.getElementById("bdCc").textContent = r.cc.toFixed(2);
+    document.getElementById("bdNat").textContent = r.nationalAvg.toFixed(2);
+
+    r.nationalDetails.forEach(function (d) {
+      var natEl = document.querySelector('[data-nat-contrib="' + d.id + '"]');
+      if (natEl) natEl.textContent = t.planner.contribLabel + " +" + d.contribution.toFixed(2);
+    });
+
+    // SVG circle ring (circumference 2 * pi * 58 = 364.4)
+    var circ = 364.4;
+    var pct = Math.min(1, Math.max(0, r.generalAvg / 20));
+    var ring = document.getElementById("scoreRingCircle");
+    ring.style.strokeDashoffset = String(circ * (1 - pct));
+    ring.style.stroke = r.generalAvg >= 14 ? "#3dd9c5" : r.generalAvg >= 10 ? "#e8a33d" : "#f87171";
+
+    var mKey = r.generalAvg >= 16 ? "tb" : r.generalAvg >= 14 ? "b" : r.generalAvg >= 12 ? "ab" : r.generalAvg >= 10 ? "p" : r.generalAvg >= 7 ? "rat" : "prep";
+    var m = t.mentions[mKey];
+    var mBadge = document.getElementById("mentionBadge");
+    mBadge.textContent = m.label;
+    mBadge.style.background = m.bg;
+    mBadge.style.color = m.color;
+
+    var coachMsg = r.generalAvg >= 16 ? t.coach.high : r.generalAvg >= 14 ? t.coach.good : r.generalAvg >= 10 ? t.coach.pass : r.generalAvg >= 7 ? t.coach.rat : t.coach.low;
+    var levText = r.bestLeverage
+      ? "<div style='margin-top:8px;font-size:0.82rem;opacity:0.95;'><strong>" + t.coach.leverage + "</strong> " +
+        (isAr ? r.bestLeverage.sub.nameAr : r.bestLeverage.sub.nameFr) + " (" + t.coef + " " + r.bestLeverage.sub.coef + ")</div>"
+      : "";
+
+    document.getElementById("coachBox").innerHTML =
+      '<div class="coach-title"><i class="fas fa-fire"></i> <span>DARRSSY Coach</span></div>' +
+      "<div>" + coachMsg + "</div>" +
+      levText +
+      '<div class="coach-actions">' +
+      '<a href="cours.html" class="btn-coach"><i class="fas fa-book"></i> ' + t.coach.btnCours + "</a>" +
+      '<a href="exercices.html" class="btn-coach"><i class="fas fa-pen"></i> ' + t.coach.btnEx + "</a>" +
+      '<a href="examens.html" class="btn-coach"><i class="fas fa-file-alt"></i> ' + t.coach.btnExam + "</a>" +
+      '<a href="simulations.html" class="btn-coach"><i class="fas fa-atom"></i> ' + t.coach.btnSims + "</a>" +
+      "</div>";
+
+    // Reverse target calculation using unified helper
+    var reqObj = calculateRequiredNational(state.targetGoal, r.reg, r.cc);
+    var targetBox = document.getElementById("targetResultBox");
+    if (reqObj.status === "impossible") {
+      targetBox.textContent = t.targetImpossible
+        .replace("{{goal}}", state.targetGoal)
+        .replace("{{req}}", reqObj.raw.toFixed(2))
+        .replace("{{max}}", reqObj.maxPossible.toFixed(2));
+    } else if (reqObj.status === "already") {
+      targetBox.textContent = t.targetAlready.replace("{{goal}}", state.targetGoal).replace("{{req}}", "0.00");
+    } else {
+      targetBox.textContent = t.targetOk.replace("{{goal}}", state.targetGoal).replace("{{req}}", reqObj.raw.toFixed(2));
+    }
+
+    renderMentionRoadmap(r, t);
+    renderPostBacOrientation(r, t);
+  }
+
+  function renderMentionRoadmap(r, t) {
+    var grid = document.getElementById("roadmapGrid");
+    var ctaBox = document.getElementById("roadmapPrepCta");
+    if (!grid || !ctaBox) return;
+
+    var tiers = [
+      { key: "p", goal: 10 },
+      { key: "ab", goal: 12 },
+      { key: "b", goal: 14 },
+      { key: "tb", goal: 16 },
+    ];
+
+    grid.innerHTML = tiers.map(function (tier) {
+      var reqObj = calculateRequiredNational(tier.goal, r.reg, r.cc);
+      var reqRaw = reqObj.raw;
+      var displayReq = Math.max(0, reqRaw).toFixed(2);
+      var lbl = t.roadmapLabels[tier.key];
+      var isImpossible = reqObj.status === "impossible";
+      var statusMsg = "";
+      var barPct = 0;
+
+      if (reqRaw <= 0) {
+        statusMsg = t.roadmapStatus.locked;
+        barPct = 5;
+      } else if (reqRaw <= 10) {
+        statusMsg = t.roadmapStatus.easy;
+        barPct = Math.round((reqRaw / 20) * 100);
+      } else if (reqRaw <= 14.5) {
+        statusMsg = t.roadmapStatus.reachable;
+        barPct = Math.round((reqRaw / 20) * 100);
+      } else if (reqRaw <= 20) {
+        statusMsg = t.roadmapStatus.challenge;
+        barPct = Math.round((reqRaw / 20) * 100);
+      } else {
+        statusMsg = t.roadmapStatus.impossible.replace("{{max}}", reqObj.maxPossible.toFixed(2));
+        barPct = 100;
+      }
+
+      return (
+        '<article class="milestone-card milestone-card--' + tier.key + '">' +
+        '<div class="milestone-top">' +
+        '<strong>' + lbl.title + "</strong>" +
+        '<span class="milestone-goal-tag">' + lbl.sub + "</span></div>" +
+        '<div class="milestone-score">' + (isImpossible ? "> 20.00" : displayReq) + '<span style="font-size:0.82rem;color:var(--gray);"> / 20</span></div>' +
+        '<div class="milestone-meter"><div class="milestone-meter-fill" style="width:' + barPct + '%;' + (isImpossible ? "background:var(--danger);" : "") + '"></div></div>' +
+        '<div class="milestone-status" style="color:' + (isImpossible ? "var(--danger)" : "var(--primary-light)") + ';">' + statusMsg + "</div>" +
+        '<button type="button" class="btn-apply-goal" data-roadmap-goal="' + tier.goal + '"' + (isImpossible ? " disabled" : "") + ">" +
+        '<i class="fas fa-magic"></i> ' + (isImpossible ? t.roadmapImpossibleBtn : t.roadmapApply) +
+        "</button></article>"
+      );
+    }).join("");
+
+    ctaBox.innerHTML =
+      '<div class="prep-cta-title"><i class="fas fa-bolt"></i> <span>' + t.roadmapPrepTitle + "</span></div>" +
+      '<div style="font-size:0.83rem;opacity:0.9;">' + t.roadmapPrepBody + "</div>" +
+      '<div class="prep-cta-links">' +
+      '<a href="examens.html" class="primary-prep"><i class="fas fa-file-signature"></i> ' + t.roadmapLinks.examens + "</a>" +
+      '<a href="ressources.html"><i class="fas fa-folder-open"></i> ' + t.roadmapLinks.ressources + "</a>" +
+      '<a href="cours.html"><i class="fas fa-book"></i> ' + t.roadmapLinks.cours + "</a>" +
+      '<a href="exercices.html"><i class="fas fa-pen"></i> ' + t.roadmapLinks.exercices + "</a>" +
+      '<a href="simulations.html"><i class="fas fa-atom"></i> ' + t.roadmapLinks.simulations + "</a>" +
+      "</div>";
+
+    grid.querySelectorAll("[data-roadmap-goal]").forEach(function (btn) {
+      btn.onclick = function () {
+        if (btn.disabled) return;
+        selectGeneralTarget(Number(btn.getAttribute("data-roadmap-goal")), true);
+      };
+    });
+  }
+
+  function renderPostBacOrientation(r, t) {
+    var banner = document.getElementById("preselectBanner");
+    var grid = document.getElementById("schoolsGrid");
+    var disc = document.getElementById("schoolsDisclaimer");
+    if (!banner || !grid || !disc) return;
+
+    var o = t.orient;
+    var preselectScore = Math.round((0.75 * r.nationalAvg + 0.25 * r.reg) * 100) / 100;
+
+    banner.innerHTML =
+      "<div>" +
+        "<div style=\"font-weight:800;font-size:0.98rem;\">" + esc(o.preselectLabel) + "</div>" +
+        "<div style=\"font-size:0.78rem;opacity:0.88;margin-top:3px;\">" +
+          esc(o.preselectFormula.replace("{{nat}}", r.nationalAvg.toFixed(2)).replace("{{reg}}", r.reg.toFixed(2))) +
+        "</div>" +
+      "</div>" +
+      "<div class=\"preselect-score-box\">" +
+        "<div class=\"preselect-num\">" + preselectScore.toFixed(2) + " <span style=\"font-size:0.9rem;font-weight:600;opacity:0.85;\">/ 20</span></div>" +
+      "</div>";
+
+    var eligibleSchools = MOROCCO_SCHOOLS.filter(function (s) {
+      return typeof s.thresholds[state.branchId] === "number";
+    });
+
+    grid.innerHTML = eligibleSchools.map(function (s) {
+      var seuil = s.thresholds[state.branchId];
+      var diff = preselectScore - seuil;
+      var reqNatSchool = (seuil - 0.25 * r.reg) / 0.75;
+      var statusCls = "reach";
+      var cardCls = s.isMedicine ? " med-highlight" : "";
+      var statusText = o.statusReach;
+
+      if (diff >= 0) {
+        statusCls = "ok";
+        cardCls += " is-eligible";
+        statusText = o.statusOk;
+      } else if (diff >= -1.25) {
+        statusCls = "close";
+        cardCls += " is-close";
+        statusText = o.statusClose;
+      }
+
+      var targetHtml = "";
+      if (diff >= 0) {
+        targetHtml = "<span class=\"school-target-nat\" style=\"color:#059669;\">" +
+          esc(o.marginOk.replace("{{margin}}", diff.toFixed(2))) + "</span>";
+      } else if (reqNatSchool > 20) {
+        targetHtml = "<span class=\"school-target-nat\" style=\"color:#DC2626;\">" + esc(o.needNatImpossible) + "</span>";
+      } else {
+        targetHtml = "<span class=\"school-target-nat\">" +
+          esc(o.needNat.replace("{{req}}", Math.max(0, reqNatSchool).toFixed(2))) + "</span>";
+      }
+
+      var name = state.lang === "ar" ? s.nameAr : s.nameFr;
+      var desc = state.lang === "ar" ? s.descAr : s.descFr;
+      var prepLabel = state.lang === "ar" ? s.prepAr : s.prepFr;
+      var officialLabel = state.lang === "ar" ? (s.officialAr || "بوابة التسجيل") : (s.officialFr || "Portail officiel");
+      var medTag = s.isMedicine ? "<span style=\"background:#CCFBF1;color:#0F766E;font-size:0.68rem;font-weight:800;padding:2px 7px;border-radius:999px;margin-inline-start:6px;\">" + esc(o.medBadge) + "</span>" : "";
+      var detailLinkHtml = s.detailUrl
+        ? "<a class=\"school-prep-link\" href=\"" + esc(s.detailUrl) + "\"><i class=\"fas fa-circle-info\"></i> " + esc(o.detailLink) + "</a>"
+        : "";
+      var officialLinkHtml = s.officialUrl
+        ? "<a class=\"school-ext-link\" href=\"" + esc(s.officialUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\"><i class=\"fas fa-arrow-up-right-from-square\"></i> " + esc(officialLabel) + "</a>"
+        : "";
+
+      return "<div class=\"school-card" + cardCls + "\">" +
+        "<div>" +
+          "<div class=\"school-head\">" +
+            "<div class=\"school-title-wrap\">" +
+              "<div class=\"school-icon\"><i class=\"fas " + esc(s.icon) + "\"></i></div>" +
+              "<div>" +
+                "<div class=\"school-name\">" + esc(name) + medTag + "</div>" +
+                "<div class=\"school-sub\">" + esc(desc) + "</div>" +
+              "</div>" +
+            "</div>" +
+            "<span class=\"school-status-pill " + statusCls + "\">" + esc(statusText) + "</span>" +
+          "</div>" +
+        "</div>" +
+        "<div>" +
+          "<div class=\"school-metrics\">" +
+            "<span class=\"school-threshold\">" + esc(o.seuilLabel) + " " + seuil.toFixed(2) + "/20</span>" +
+            targetHtml +
+          "</div>" +
+          "<div class=\"school-foot\" style=\"margin-top:6px;\">" +
+            "<a class=\"school-prep-link\" href=\"" + esc(s.prepHref) + "\"><i class=\"fas fa-graduation-cap\"></i> " + esc(prepLabel) + "</a>" +
+            detailLinkHtml +
+            officialLinkHtml +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    }).join("");
+
+    disc.textContent = o.disclaimer;
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderSavedScenarios() {
+    var list = loadScenarios();
+    var t = I18N[state.lang] || I18N.fr;
+    var el = document.getElementById("savedScenariosList");
+    if (!list.length) {
+      el.innerHTML = '<div style="font-size:0.84rem;color:var(--gray);">' + t.noSaved + "</div>";
+      return;
+    }
+    el.innerHTML = list.map(function (sc) {
+      var goalTag = sc.targetGoal ? " · " + t.planner.goalPillLabel.replace("{{goal}}", sc.targetGoal) : "";
+      return (
+        '<div class="scenario-row">' +
+        "<div><strong>" + esc(sc.name) + '</strong> <span style="font-family:\'JetBrains Mono\',monospace;font-size:0.8rem;color:var(--primary-light);">(' + Number(sc.avg).toFixed(2) + "/20" + esc(goalTag) + ")</span></div>" +
+        '<div style="display:flex;gap:6px;">' +
+        '<button type="button" class="btn-outline-dark" data-load-sc="' + esc(sc.id) + '">' + t.loadBtn + "</button>" +
+        '<button type="button" class="btn-outline-dark" data-del-sc="' + esc(sc.id) + '"><i class="fas fa-trash"></i></button>' +
+        "</div></div>"
+      );
+    }).join("");
+
+    document.querySelectorAll("[data-load-sc]").forEach(function (btn) {
+      btn.onclick = function () {
+        var found = loadScenarios().find(function (x) { return x.id === btn.getAttribute("data-load-sc"); });
+        if (!found) return;
+        state.branchId = found.branchId || "pc";
+        state.optionLang = found.optionLang || "biof";
+        state.regional = typeof found.regional === "number" ? found.regional : 12;
+        state.cc = typeof found.cc === "number" ? found.cc : 12;
+        state.s1 = typeof found.s1 === "number" ? found.s1 : state.cc;
+        state.s2 = typeof found.s2 === "number" ? found.s2 : state.cc;
+        state.splitSemesters = !!found.splitSemesters;
+        state.nationalScores = Object.assign({}, found.nationalScores || {});
+        state.targetGoal = Number(found.targetGoal) || 14;
+        state.planStrategy = found.planStrategy || "balanced";
+        state.strongSubjects = Array.isArray(found.strongSubjects) ? found.strongSubjects.slice() : [];
+        if (found.proposedScores && typeof found.proposedScores === "object") {
+          state.proposedScores = Object.assign({}, found.proposedScores);
+        } else {
+          state.planStrategy = "balanced";
+          syncProposedFromStrategy();
+        }
+        renderAll();
+      };
+    });
+    document.querySelectorAll("[data-del-sc]").forEach(function (btn) {
+      btn.onclick = function () {
+        var next = loadScenarios().filter(function (x) { return x.id !== btn.getAttribute("data-del-sc"); });
+        saveScenariosList(next);
+        renderSavedScenarios();
+      };
+    });
+  }
+
+  function renderAll() {
+    ensureNationalDefaults();
+    syncProposedFromStrategy();
+    applyLangUI();
+    renderBranchesAndOptions();
+    document.getElementById("ccSingleWrap").style.display = state.splitSemesters ? "none" : "block";
+    document.getElementById("ccSplitWrap").style.display = state.splitSemesters ? "block" : "none";
+    bindPairedControl("regSlider", "regInput", function () { return state.regional; }, function (v) { state.regional = v; });
+    bindPairedControl("ccSlider", "ccInput", function () { return state.cc; }, function (v) { state.cc = v; });
+    bindPairedControl("s1Slider", "s1Input", function () { return state.s1; }, function (v) { state.s1 = v; });
+    bindPairedControl("s2Slider", "s2Input", function () { return state.s2; }, function (v) { state.s2 = v; });
+    renderTargetPlanner();
+    renderNationalSubjects();
+    updateResultsOnly();
+    renderSavedScenarios();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("menuToggle").onclick = function () {
+      document.getElementById("navLinks").classList.toggle("active");
+    };
+    document.querySelectorAll(".lang-btn").forEach(function (btn) {
+      btn.onclick = function () {
+        state.lang = btn.getAttribute("data-lang");
+        localStorage.setItem("darrssy-lang", state.lang);
+        renderAll();
+      };
+    });
+    document.getElementById("btnToggleSemesters").onclick = function () {
+      state.splitSemesters = !state.splitSemesters;
+      renderAll();
+    };
+    document.getElementById("btnResetScores").onclick = function () {
+      state.regional = 12; state.cc = 12; state.s1 = 12; state.s2 = 12;
+      getBranch().subjects.forEach(function (s) { state.nationalScores[s.id] = 12; });
+      syncProposedFromStrategy();
+      renderAll();
+    };
+    document.querySelectorAll("[data-goal]").forEach(function (chip) {
+      chip.onclick = function () {
+        selectGeneralTarget(Number(chip.getAttribute("data-goal")), false);
+      };
+    });
+    document.querySelectorAll("[data-strategy]").forEach(function (tab) {
+      tab.onclick = function () {
+        state.planStrategy = tab.getAttribute("data-strategy") || "balanced";
+        syncProposedFromStrategy();
+        renderTargetPlanner();
+      };
+    });
+    var applyPlanBtn = document.getElementById("btnApplyPlanToSim");
+    if (applyPlanBtn) {
+      applyPlanBtn.onclick = function () {
+        if (applyPlanBtn.disabled) return;
+        getBranch().subjects.forEach(function (s) {
+          state.nationalScores[s.id] = clamp20(state.proposedScores[s.id]);
+        });
+        renderNationalSubjects();
+        updateResultsOnly();
+        var fb = document.getElementById("applyPlanFeedback");
+        if (fb) {
+          var t = I18N[state.lang] || I18N.fr;
+          fb.textContent = t.planner.appliedToast;
+          setTimeout(function () { fb.textContent = ""; }, 3500);
+        }
+      };
+    }
+    document.getElementById("saveScenarioForm").onsubmit = function (e) {
+      e.preventDefault();
+      var nameInp = document.getElementById("scenarioNameInput");
+      var nm = String(nameInp.value || "").trim() || getBranch().nameFr;
+      var res = calculateResults();
+      var list = loadScenarios();
+      list.unshift({
+        id: "sc-" + Date.now().toString(36),
+        name: nm,
+        branchId: state.branchId,
+        optionLang: state.optionLang,
+        regional: state.regional,
+        cc: state.cc,
+        s1: state.s1,
+        s2: state.s2,
+        splitSemesters: state.splitSemesters,
+        targetGoal: state.targetGoal,
+        planStrategy: state.planStrategy,
+        strongSubjects: state.strongSubjects.slice(),
+        proposedScores: Object.assign({}, state.proposedScores),
+        nationalScores: Object.assign({}, state.nationalScores),
+        avg: res.generalAvg,
+      });
+      saveScenariosList(list.slice(0, 8));
+      nameInp.value = "";
+      renderSavedScenarios();
+    };
+
+    syncProposedFromStrategy();
+    renderAll();
+  });
+})();
+</script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
