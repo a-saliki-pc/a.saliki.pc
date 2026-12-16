@@ -2,7 +2,7 @@
 <html lang="fr" dir="ltr" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Simulateur Note Générale du Bac Marocain | DARRSSY — دَرْسِي</title>
 <meta name="description" content="Calcule et simule ta note générale du Baccalauréat marocain (PC, SVT, SM, Lettres, Éco) avec Examen Régional, Contrôle Continu et Examen National sur DARRSSY.">
 <link rel="icon" type="image/png" href="assets/logo-darrssy (1).png">
@@ -422,6 +422,31 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
 .school-ext-link:hover { text-decoration: underline; }
 .schools-disclaimer { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: #F8FAFC; border: 1px solid var(--border); font-size: 0.77rem; color: var(--gray); line-height: 1.45; }
 @media (max-width: 720px) { .schools-grid { grid-template-columns: 1fr; } }
+
+/* Fixed Mobile Live Score Bar (shown on iPhone / tablet <= 980px) */
+.mobile-score-bar { display: none; }
+@media (max-width: 980px) {
+  .mobile-score-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 950;
+    background: rgba(22, 33, 62, 0.97); backdrop-filter: blur(10px);
+    color: #ffffff; border-top: 3px solid var(--accent);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgba(10, 17, 32, 0.35);
+  }
+  .msb-left { min-width: 0; }
+  .msb-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .msb-score { font-family: 'JetBrains Mono', monospace; font-size: 1.38rem; font-weight: 800; line-height: 1; color: #3dd9c5; }
+  .msb-mention { font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .msb-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; color: #c9d6df; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msb-btn {
+    background: var(--accent); color: var(--ink); border: 2px solid var(--accent);
+    border-radius: var(--radius-sm); padding: 8px 13px; font-weight: 800; font-size: 0.8rem;
+    cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
 </style>
 </head>
 <body>
@@ -635,7 +660,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
   </div>
 
   <!-- RIGHT STICKY DASHBOARD -->
-  <aside class="result-sticky">
+  <aside class="result-sticky" id="resultDashboardCard">
     <div class="result-card">
       <div style="text-align:center;">
         <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--accent);font-weight:700;" id="activeBranchTag">—</div>
@@ -676,6 +701,19 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     </div>
   </aside>
 </main>
+
+<div class="mobile-score-bar" id="mobileScoreBar" role="region" aria-live="polite">
+  <div class="msb-left">
+    <div class="msb-top">
+      <span class="msb-score" id="msbScore">0.00</span><span style="font-size:0.78rem;opacity:0.75;">/20</span>
+      <span class="msb-mention" id="msbMention">—</span>
+    </div>
+    <div class="msb-sub" id="msbSub">Rég: 0.00 · CC: 0.00 · Nat: 0.00</div>
+  </div>
+  <button type="button" class="msb-btn" id="msbDetailsBtn">
+    <i class="fas fa-chart-pie"></i> <span data-t="mobile.details">Détails</span>
+  </button>
+</div>
 
 <footer>
   <div class="footer-grid">
@@ -1065,6 +1103,8 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
       "save.title": "Mes Scénarios Sauvegardés",
       "save.btn": "Sauvegarder ce scénario",
       "res.reg": "Régional (25%)", "res.cc": "Contrôle (25%)", "res.nat": "National (50%)",
+      "mobile.details": "Détails",
+      mobileMini: "Rég {{reg}} · CC {{cc}} · Nat {{nat}}",
       "target.title": "Combien me faut-il au National ?",
       "target.desc": "Choisis ta moyenne générale cible pour voir la note exacte requise à l'Examen National :",
       "footer.desc": "La plateforme éducative marocaine dédiée à la réussite des lycéens.",
@@ -1190,6 +1230,8 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
       "save.title": "السيناريوهات المحفوظة",
       "save.btn": "حفظ هذا السيناريو",
       "res.reg": "الجهوي (25%)", "res.cc": "المراقبة (25%)", "res.nat": "الوطني (50%)",
+      "mobile.details": "التفاصيل",
+      mobileMini: "جهوي {{reg}} · مراقبة {{cc}} · وطني {{nat}}",
       "target.title": "كم أحتاج في الامتحان الوطني؟",
       "target.desc": "اختر المعدل العام الذي تطمح إليه لمعرفة النقطة المطلوبة في الامتحان الوطني:",
       "footer.desc": "المنصة التعليمية المغربية المخصصة لنجاح تلاميذ الثانوية.",
@@ -1878,6 +1920,25 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     mBadge.style.background = m.bg;
     mBadge.style.color = m.color;
 
+    var msbScore = document.getElementById("msbScore");
+    var msbMention = document.getElementById("msbMention");
+    var msbSub = document.getElementById("msbSub");
+    if (msbScore) {
+      msbScore.textContent = r.generalAvg.toFixed(2);
+      msbScore.style.color = r.generalAvg >= 14 ? "#3dd9c5" : r.generalAvg >= 10 ? "#e8a33d" : "#f87171";
+    }
+    if (msbMention) {
+      msbMention.textContent = m.label;
+      msbMention.style.background = m.bg;
+      msbMention.style.color = m.color;
+    }
+    if (msbSub) {
+      msbSub.textContent = t.mobileMini
+        .replace("{{reg}}", r.reg.toFixed(2))
+        .replace("{{cc}}", r.cc.toFixed(2))
+        .replace("{{nat}}", r.nationalAvg.toFixed(2));
+    }
+
     var coachMsg = r.generalAvg >= 16 ? t.coach.high : r.generalAvg >= 14 ? t.coach.good : r.generalAvg >= 10 ? t.coach.pass : r.generalAvg >= 7 ? t.coach.rat : t.coach.low;
     var levText = r.bestLeverage
       ? "<div style='margin-top:8px;font-size:0.82rem;opacity:0.95;'><strong>" + t.coach.leverage + "</strong> " +
@@ -2162,6 +2223,13 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     document.getElementById("menuToggle").onclick = function () {
       document.getElementById("navLinks").classList.toggle("active");
     };
+    var msbBtn = document.getElementById("msbDetailsBtn");
+    if (msbBtn) {
+      msbBtn.onclick = function () {
+        var card = document.getElementById("resultDashboardCard");
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    }
     document.querySelectorAll(".lang-btn").forEach(function (btn) {
       btn.onclick = function () {
         state.lang = btn.getAttribute("data-lang");
