@@ -128,7 +128,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === 'GET' && pathname === '/api/darrssy-ai/health') {
+  if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/api/darrssy-ai/health') {
+    if (req.method === 'HEAD') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end();
+      return;
+    }
     sendJson(res, 200, {
       ok: true,
       configured: Boolean(process.env.GEMINI_API_KEY),
