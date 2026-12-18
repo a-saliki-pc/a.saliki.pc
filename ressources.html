@@ -309,6 +309,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="qcm.html" data-i18n="nav.qcm">QCM</a></li>
     <li><a href="ressources.html" class="actif" data-i18n="nav.ressources">Ressources</a></li>
     <li><a href="simulateur-bac.html" data-i18n="nav.calc">Simulateur BAC</a></li>
+    <li><a href="planificateur-bac.html" data-i18n="nav.planner">Planificateur</a></li>
     <li><a href="maths/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li><a href="svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li>
@@ -682,7 +683,7 @@ const trad = {
     'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
     'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.ressources': 'Ressources', 'nav.calc': 'Simulateur BAC',
     'nav.maths': 'Maths', 'nav.svt': 'SVT',
-    'nav.admin': 'Administration', 'nav.connexion': 'Connexion', 'nav.qcm': 'QCM', // AJOUT
+    'nav.admin': 'Administration', 'nav.connexion': 'Connexion', 'nav.qcm': 'QCM', 'nav.planner': 'Planificateur', // AJOUT
     'res.titre1': 'Outils &', 'res.titre2': 'Ressources',
     'res.desc': "Fiches de révision, formulaire complet, calculateur interactif, tableau périodique et convertisseur d'unités.",
     'tab.fiches': 'Fiches', 'tab.formulaire': 'Formulaire', 'tab.calculateur': 'Calculateur',
@@ -716,7 +717,7 @@ const trad = {
     'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
     'nav.examens': 'الامتحانات', 'nav.simulations': 'المحاكاة', 'nav.ressources': 'الموارد', 'nav.calc': 'محاكي البكالوريا',
     'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض',
-    'nav.admin': 'الإدارة', 'nav.connexion': 'تسجيل الدخول', 'nav.qcm': 'اختبار', // AJOUT
+    'nav.admin': 'الإدارة', 'nav.connexion': 'تسجيل الدخول', 'nav.qcm': 'اختبار', 'nav.planner': 'مخطط المراجعة', // AJOUT
     'res.titre1': 'أدوات و', 'res.titre2': 'موارد',
     'res.desc': 'بطاقات المراجعة، الصيغ الكاملة، الحاسبة التفاعلية، الجدول الدوري ومحول الوحدات.',
     'tab.fiches': 'البطاقات', 'tab.formulaire': 'الصيغ', 'tab.calculateur': 'الحاسبة',
@@ -1311,5 +1312,7 @@ function afficherConstantes() {
 }
 </script>
 <script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="ai-assistant/darrssy-ai.css">
+<script defer src="ai-assistant/darrssy-ai.js"></script>
 </body>
 </html>

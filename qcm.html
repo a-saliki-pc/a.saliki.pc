@@ -190,6 +190,7 @@ nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(250, 246, 236
     <li><a href="qcm.html" class="actif" data-i18n="nav.qcm">QCM</a></li>
     <li><a href="ressources.html" data-i18n="nav.ressources">Ressources</a></li>
     <li><a href="simulateur-bac.html" data-i18n="nav.calc">Simulateur BAC</a></li>
+    <li><a href="planificateur-bac.html" data-i18n="nav.planner">Planificateur</a></li>
     <li><a href="maths/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li><a href="svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li>
@@ -376,7 +377,7 @@ const BANQUE_QUESTIONS = [
 
 const trad = {
   fr: {
-    'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.qcm': 'QCM', 'nav.ressources': 'Ressources', 'nav.calc': 'Simulateur BAC', 'nav.maths': 'Maths', 'nav.svt': 'SVT', 'nav.connexion': 'Connexion',
+    'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.qcm': 'QCM', 'nav.planner': 'Planificateur', 'nav.ressources': 'Ressources', 'nav.calc': 'Simulateur BAC', 'nav.maths': 'Maths', 'nav.svt': 'SVT', 'nav.connexion': 'Connexion',
     'qcm.titre1': 'QCM', 'qcm.titre2': 'interactifs',
     'qcm.desc': 'Testez vos connaissances en Physique-Chimie. 10 questions tirées au hasard. Correction immédiate.',
     'filtre.tous': 'Tous niveaux', 'niveau.tronc': 'Tronc Commun', 'niveau.1bac': '1ère Bac', 'niveau.2bacpc': '2ème Bac PC', 'niveau.2bacsvt': '2ème Bac SVT',
@@ -387,7 +388,7 @@ const trad = {
     'msg.excellent': 'Excellent ! Tu maîtrises ce sujet ! 🎉', 'msg.bien': 'Bien joué ! Continue comme ça ! 👍', 'msg.moyen': 'Pas mal ! Révise un peu plus. 💪', 'msg.reviser': 'Courage ! Relis tes cours et recommence. 📚'
   },
   ar: {
-    'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.simulations': 'المحاكاة', 'nav.qcm': 'اختبار', 'nav.ressources': 'الموارد', 'nav.calc': 'محاكي البكالوريا', 'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض', 'nav.connexion': 'تسجيل الدخول',
+    'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.simulations': 'المحاكاة', 'nav.qcm': 'اختبار', 'nav.planner': 'مخطط المراجعة', 'nav.ressources': 'الموارد', 'nav.calc': 'محاكي البكالوريا', 'nav.maths': 'الرياضيات', 'nav.svt': 'علوم الحياة والأرض', 'nav.connexion': 'تسجيل الدخول',
     'qcm.titre1': 'اختبارات', 'qcm.titre2': 'تفاعلية',
     'qcm.desc': 'اختبر معلوماتك في الفيزياء والكيمياء. 10 أسئلة عشوائية. تصحيح فوري.',
     'filtre.tous': 'جميع المستويات', 'niveau.tronc': 'الجذع المشترك', 'niveau.1bac': 'الأولى باك', 'niveau.2bacpc': 'الثانية باك ع.ف', 'niveau.2bacsvt': 'الثانية باك ع.ح.أ',
@@ -646,5 +647,7 @@ function afficherEcranFinal() {
 }
 </script>
 <script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="ai-assistant/darrssy-ai.css">
+<script defer src="ai-assistant/darrssy-ai.js"></script>
 </body>
 </html>
