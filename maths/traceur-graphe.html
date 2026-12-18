@@ -440,6 +440,7 @@ canvas { width: 100%; height: 100%; display: block; }
     <li><a href="calculateur-limites.html" data-i18n="nav.limites">Limites</a></li>
     <li><a href="maths-formules.html" data-i18n="nav.formules">Formules</a></li>
     <li><a href="maths-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../planificateur-bac.html" data-i18n="nav.planner">Planificateur</a></li>
     <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li><a href="../svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
@@ -675,7 +676,7 @@ try {
 // ============================================================
 const trad = {
   fr: {
-    'nav.menu': 'Menu Maths', 'nav.home': 'Site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.svt': 'SVT',
+    'nav.menu': 'Menu Maths', 'nav.home': 'Site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM', 'nav.planner': 'Planificateur', 'nav.pc': 'PC', 'nav.svt': 'SVT',
     'title': 'Analyse et Traceur de fonctions',
     'desc': 'Domaine, dérivées, asymptotes, racines, tableau de variation, concavité et courbe — tout en un.',
     'draw': 'Analyser & Tracer', 'addFn': 'Ajouter f(x)', 'export': 'Exporter PNG',
@@ -701,7 +702,7 @@ const trad = {
     'va': 'AV', 'ha': 'AH', 'none': 'Aucune détectée'
   },
   ar: {
-    'nav.menu': 'قائمة الرياضيات', 'nav.home': 'الموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.svt': 'علوم الحياة والأرض',
+    'nav.menu': 'قائمة الرياضيات', 'nav.home': 'الموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار', 'nav.planner': 'مخطط المراجعة', 'nav.pc': 'الفيزياء والكيمياء', 'nav.svt': 'علوم الحياة والأرض',
     'title': 'تحليل ورسم الدوال',
     'desc': 'مجال التعريف، الاشتقاق، المقاربات، الجذور، جدول التغيرات، التقعر والمنحنى — الكل في واحد.',
     'draw': 'تحليل ورسم', 'addFn': 'إضافة دالة', 'export': 'تصدير PNG',
@@ -1748,5 +1749,7 @@ function drawCurve(ctx, exprStr, color, w, h, originX, originY, scale, isDashed)
 }
 </script>
   <script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../ai-assistant/darrssy-ai.css">
+<script defer src="../ai-assistant/darrssy-ai.js"></script>
 </body>
 </html>

@@ -346,6 +346,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="calculateur-limites.html" class="actif" data-i18n="nav.limites">Limites</a></li>
     <li><a href="maths-formules.html" data-i18n="nav.formules">Formules</a></li>
     <li><a href="maths-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../planificateur-bac.html" data-i18n="nav.planner">Planificateur</a></li>
     <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li><a href="../svt/index.html" target="_blank" class="nav-pole nav-pole--svt"><i class="fas fa-dna"></i> <span data-i18n="nav.svt">SVT</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
@@ -529,7 +530,7 @@ let currentGraphData = null;
 
 const trad = {
   fr: {
-    'nav.menu': 'Menu Maths', 'nav.home': 'Site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.svt': 'SVT',
+    'nav.menu': 'Menu Maths', 'nav.home': 'Site', 'nav.maths_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices', 'nav.examens': 'Examens', 'nav.traceur': 'Traceur', 'nav.limites': 'Limites', 'nav.formules': 'Formules', 'nav.qcm': 'QCM', 'nav.planner': 'Planificateur', 'nav.pc': 'PC', 'nav.svt': 'SVT',
     'title': 'Calculateur de limites',
     'desc': 'Entrez une fonction, choisissez la valeur cible et découvrez le résultat détaillé étape par étape avec les méthodes du programme marocain.',
     'calc': 'Calculer', 'result.lbl': 'Résultat de la limite', 'method.title': 'Méthode de calcul détaillée',
@@ -573,7 +574,7 @@ const trad = {
     'FI': 'Forme Indéterminée'
   },
   ar: {
-    'nav.menu': 'قائمة الرياضيات', 'nav.home': 'الموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.svt': 'علوم الحياة والأرض',
+    'nav.menu': 'قائمة الرياضيات', 'nav.home': 'الموقع', 'nav.maths_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين', 'nav.examens': 'الامتحانات', 'nav.traceur': 'راسم الدوال', 'nav.limites': 'حاسبة النهايات', 'nav.formules': 'الصيغ', 'nav.qcm': 'اختبار', 'nav.planner': 'مخطط المراجعة', 'nav.pc': 'الفيزياء والكيمياء', 'nav.svt': 'علوم الحياة والأرض',
     'title': 'حاسبة النهايات',
     'desc': 'أدخل دالة، اختر القيمة المستهدفة واكتشف النتيجة مفصلة خطوة بخطوة مع طرق منهاج البكالوريا المغربي.',
     'calc': 'حساب', 'result.lbl': 'نتيجة النهاية', 'method.title': 'طريقة الحساب المفصلة',
@@ -1364,5 +1365,7 @@ function drawLimitGraph(expr, target, limitResult, limitExists) {
 }
 </script>
 <script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../ai-assistant/darrssy-ai.css">
+<script defer src="../ai-assistant/darrssy-ai.js"></script>
 </body>
 </html>
