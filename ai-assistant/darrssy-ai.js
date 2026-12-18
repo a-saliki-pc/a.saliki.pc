@@ -6,7 +6,7 @@
 
   var STORAGE_KEY = 'darrssy_ai_session_v1';
   // Replace with your live Render service URL once deployed:
-  var RENDER_API_ENDPOINT = 'https://YOUR-RENDER-SERVICE.onrender.com/api/darrssy-ai/chat';
+  var RENDER_API_ENDPOINT = 'https://darrssy-ai.onrender.com/api/darrssy-ai/chat';
   var scriptEl = doc.currentScript || doc.querySelector('script[src*="darrssy-ai.js"]');
   var baseDir = (function () {
     if (!scriptEl || !scriptEl.src) return 'ai-assistant/';
