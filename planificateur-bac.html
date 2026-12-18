@@ -1,0 +1,3461 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Planificateur d'Études BAC | DARRSSY — دَرْسِي</title>
+<meta name="description" content="Planificateur interactif de révision et emploi du temps hebdomadaire pour les élèves du Baccalauréat marocain (PC, SVT, SM, Éco).">
+<link rel="icon" type="image/png" href="assets/logo-darrssy (1).png">
+<link rel="apple-touch-icon" href="assets/logo-darrssy (1).png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="assets/darrssy-theme.css">
+<style>
+:root {
+  --primary: #16213e;
+  --primary-light: #2a9d8f;
+  --primary-dark: #0f1a30;
+  --cyan: #0284c7;
+  --cyan-soft: #e0f2fe;
+  --accent: #e8a33d;
+  --accent-dark: #c17f1e;
+  --success: #2a9d8f;
+  --danger: #c0483f;
+  --violet: #7c6fba;
+  --dark: #16213e;
+  --gray: #5b6b7a;
+  --gray-light: #93a3b0;
+  --border: #d9d2bb;
+  --light: #faf6ec;
+  --white: #fffdf7;
+  --ink: #16213e;
+  --bg-soft: #f9f6ee;
+  --shadow-sm: 0 1px 0 rgba(22, 33, 62, 0.06);
+  --shadow: 6px 6px 0 rgba(22, 33, 62, 0.09);
+  --shadow-lg: 10px 10px 0 rgba(22, 33, 62, 0.12);
+  --radius: 8px;
+  --radius-sm: 5px;
+  --radius-md: 10px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', 'Inter', 'Tajawal', sans-serif;
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+[dir="rtl"] body { font-family: 'Tajawal', 'Poppins', 'Inter', sans-serif; }
+a { text-decoration: none; color: inherit; }
+h1, h2, h3, h4 { font-family: 'Fraunces', 'Poppins', 'Tajawal', serif; letter-spacing: -0.01em; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4 { font-family: 'Tajawal', sans-serif; letter-spacing: 0; }
+
+/* ===== NAVIGATION (Matches DARRSSY) ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: rgba(250, 246, 236, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--ink);
+  z-index: 1000;
+  padding: 10px 5%;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.logo { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.logo-img-wrap {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--white); padding: 2px;
+  border: 2px solid var(--ink);
+  outline: 1px dashed var(--accent); outline-offset: 3px;
+  flex-shrink: 0;
+}
+.logo-img-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.logo-texte { display: flex; flex-direction: column; line-height: 1; }
+.logo-texte .titre { font-family: 'Fraunces', 'Tajawal', serif; font-size: 1.38rem; font-weight: 700; color: var(--ink); }
+.logo-texte .arabe { font-size: 0.72rem; font-weight: 700; color: var(--primary-light); font-family: 'Tajawal', sans-serif; margin-top: 1px; }
+.nav-links { display: flex; gap: 18px; list-style: none; align-items: center; }
+.nav-links a { color: var(--ink); font-weight: 500; font-size: 0.88rem; transition: color 0.25s; position: relative; white-space: nowrap; }
+.nav-links a:hover, .nav-links a.active-link { color: var(--primary-light); font-weight: 700; }
+.nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.28s; }
+.nav-links a:hover::after, .nav-links a.active-link::after { width: 100%; }
+.lang-switcher { display: flex; background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius-sm); overflow: hidden; }
+.lang-btn { background: transparent; border: none; color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; padding: 7px 13px; cursor: pointer; transition: var(--transition); }
+.lang-btn.actif { background: var(--ink); color: var(--white); }
+.menu-toggle { display: none; font-size: 1.4rem; cursor: pointer; color: var(--primary); background: none; border: none; }
+
+/* ===== HERO BANNER ===== */
+.planner-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(2, 132, 199, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(42, 157, 143, 0.22) 0%, transparent 42%),
+    linear-gradient(135deg, #0a1120 0%, #16213e 55%, #123347 100%);
+  color: var(--white);
+  padding: 104px 5% 36px;
+  border-bottom: 3px solid var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.planner-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(42,157,143,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(42,157,143,0.08) 1px, transparent 1px);
+  background-size: 46px 46px; pointer-events: none;
+}
+.planner-hero-inner {
+  max-width: 1320px; margin: 0 auto; position: relative; z-index: 2;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
+}
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(2, 132, 199, 0.22); border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc; padding: 5px 14px; border-radius: 30px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; margin-bottom: 12px;
+}
+.planner-hero h1 { font-size: 2.15rem; margin-bottom: 8px; line-height: 1.18; }
+.planner-hero p { max-width: 680px; opacity: 0.9; font-size: 0.96rem; }
+.hero-meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.hero-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
+  color: #e4eef5; background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(116,198,187,0.38); padding: 6px 13px; border-radius: 30px;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.hero-pill strong { color: var(--accent); }
+.hero-pill.countdown-pill { background: rgba(232,163,61,0.18); border-color: rgba(232,163,61,0.55); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 10px 18px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.86rem;
+  cursor: pointer; border: 2px solid var(--ink); transition: var(--transition);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: inherit; white-space: nowrap;
+}
+.btn-accent { background: var(--accent); color: var(--ink); border-color: var(--accent); box-shadow: 3px 3px 0 rgba(0,0,0,0.25); }
+.btn-accent:hover { background: #f3b453; transform: translateY(-2px); }
+.btn-cyan { background: var(--cyan); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.btn-cyan:hover { background: #0369a1; transform: translate(-1px, -1px); }
+.btn-teal { background: var(--primary-light); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.btn-teal:hover { background: #21867a; transform: translate(-1px, -1px); }
+.btn-navy { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--primary-light); }
+.btn-navy:hover { background: #23335c; transform: translate(-1px, -1px); }
+.btn-ghost-light { background: rgba(255,255,255,0.1); color: #ffffff; border: 1.5px solid rgba(255,255,255,0.45); }
+.btn-ghost-light:hover { background: #ffffff; color: var(--ink); border-color: #ffffff; }
+.btn-outline { background: #ffffff; color: var(--ink); border: 2px solid var(--ink); }
+.btn-outline:hover { background: var(--ink); color: #ffffff; }
+.btn-danger { background: var(--danger); color: #ffffff; border: 2px solid var(--ink); }
+.btn-danger:hover { background: #a83931; }
+.btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+.btn-xs { padding: 4px 8px; font-size: 0.72rem; border-width: 1.5px; }
+
+/* ===== SUB-NAVIGATION TABS ===== */
+.planner-tabs-wrap {
+  max-width: 1320px; margin: 22px auto 0; padding: 0 5%;
+}
+.planner-tabs {
+  background: #ffffff; border: 2px solid var(--ink); border-top: 4px solid var(--cyan);
+  border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+}
+.planner-tabs-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab-pill {
+  padding: 9px 16px; border-radius: var(--radius-sm); border: 2px solid transparent;
+  background: var(--bg-soft); color: var(--ink); font-weight: 700; font-size: 0.85rem;
+  cursor: pointer; transition: var(--transition); font-family: inherit;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.tab-pill:hover { border-color: var(--cyan); background: var(--cyan-soft); }
+.tab-pill.active {
+  background: var(--ink); color: #ffffff; border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--primary-light);
+}
+.tab-pill .tab-badge {
+  background: rgba(42,157,143,0.18); color: var(--ink); font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; padding: 1px 7px; border-radius: 99px; font-weight: 800;
+}
+.tab-pill.active .tab-badge { background: var(--accent); color: var(--ink); }
+
+/* ===== MAIN WORKSPACE ===== */
+.planner-main { max-width: 1320px; margin: 24px auto 70px; padding: 0 5%; }
+.tab-section { display: none; animation: fadeInUp 0.25s ease; }
+.tab-section.active { display: block; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.panel {
+  background: #ffffff; border: 2px solid var(--ink); border-top: 4px solid var(--ink);
+  border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 22px;
+}
+.panel--teal { border-top-color: var(--primary-light); }
+.panel--cyan { border-top-color: var(--cyan); }
+.panel--amber { border-top-color: var(--accent); }
+.panel--violet { border-top-color: var(--violet); }
+.panel-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1.5px dashed var(--border);
+}
+.panel-head h2 { font-size: 1.2rem; display: flex; align-items: center; gap: 10px; color: var(--ink); }
+.panel-head h2 i { color: var(--cyan); }
+
+/* ===== DASHBOARD ===== */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px;
+}
+.kpi-card {
+  background: #ffffff; border: 2px solid var(--ink); border-top: 4px solid var(--cyan);
+  border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 6px; position: relative;
+}
+.kpi-card:nth-child(2) { border-top-color: var(--primary-light); }
+.kpi-card:nth-child(3) { border-top-color: var(--accent); }
+.kpi-card:nth-child(4) { border-top-color: var(--violet); }
+.kpi-top { display: flex; justify-content: space-between; align-items: center; }
+.kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi-icon {
+  width: 34px; height: 34px; border-radius: 6px; background: var(--bg-soft); border: 1.5px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink); font-size: 0.95rem;
+}
+.kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
+.kpi-sub { font-size: 0.78rem; color: var(--gray); font-weight: 500; }
+
+.dash-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 22px; align-items: start; }
+.today-list, .upcoming-list { display: flex; flex-direction: column; gap: 10px; }
+.agenda-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+  border-inline-start: 5px solid var(--cyan); background: var(--bg-soft); transition: var(--transition);
+}
+.agenda-item:hover { border-color: var(--ink); transform: translateY(-1px); }
+.agenda-item.done { opacity: 0.68; background: #f1f5f9; }
+.agenda-item.done .agenda-title { text-decoration: line-through; }
+.agenda-time {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
+  background: #ffffff; border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; white-space: nowrap;
+}
+.agenda-info { flex: 1; min-width: 0; }
+.agenda-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agenda-meta { font-size: 0.76rem; color: var(--gray); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ===== WEEKLY TIMETABLE ===== */
+.timetable-toolbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+.view-toggle { display: inline-flex; background: var(--bg-soft); border: 2px solid var(--ink); border-radius: var(--radius-sm); overflow: hidden; }
+.view-btn {
+  padding: 7px 14px; border: none; background: transparent; color: var(--ink);
+  font-weight: 700; font-size: 0.82rem; cursor: pointer; font-family: inherit;
+  display: inline-flex; align-items: center; gap: 6px; transition: var(--transition);
+}
+.view-btn.active { background: var(--ink); color: #ffffff; }
+
+.timetable-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.weekly-grid {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #ffffff;
+}
+.weekly-grid th, .weekly-grid td {
+  border-bottom: 1.5px solid var(--border);
+  border-inline-end: 1.5px solid var(--border);
+  vertical-align: top;
+}
+.weekly-grid th:last-child, .weekly-grid td:last-child { border-inline-end: none; }
+.weekly-grid tr:last-child td, .weekly-grid tr:last-child th { border-bottom: none; }
+
+.weekly-grid thead th {
+  background: var(--ink); color: #ffffff; padding: 12px 10px; text-align: center;
+  font-family: 'Fraunces', 'Tajawal', serif; font-size: 0.94rem; font-weight: 700;
+}
+.weekly-grid thead th.period-col-head {
+  width: 135px; background: #0f1a30; color: var(--accent);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; text-transform: uppercase;
+}
+.weekly-grid thead th.is-today-col {
+  background: #0c4a6e; color: #ffffff; box-shadow: inset 0 -3px 0 var(--accent);
+}
+.weekly-grid thead th .day-status-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-inline-start: 6px;
+  background: #3dd9c5; vertical-align: middle;
+}
+.weekly-grid thead th.is-off-day { opacity: 0.72; }
+.weekly-grid thead th.is-off-day .day-status-dot { background: #94a3b8; }
+
+.period-cell-head {
+  background: var(--bg-soft); padding: 12px 10px; text-align: center;
+}
+.period-name { font-weight: 800; font-size: 0.88rem; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.period-hours { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--cyan); font-weight: 700; margin-top: 4px; }
+.period-disabled-tag {
+  display: inline-block; margin-top: 5px; font-size: 0.68rem; font-weight: 700;
+  background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px;
+}
+
+.slot-cell {
+  padding: 8px; min-height: 150px; background: #ffffff; position: relative; transition: background 0.2s;
+}
+.slot-cell.is-today-cell { background: #f0f9ff; }
+.slot-cell.is-off-cell { background: #f8fafc; }
+.slot-cell-head {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; min-height: 22px;
+}
+.slot-add-btn {
+  width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border);
+  background: var(--bg-soft); color: var(--ink); cursor: pointer; font-size: 0.74rem;
+  display: inline-flex; align-items: center; justify-content: center; transition: var(--transition);
+  margin-inline-start: auto;
+}
+.slot-add-btn:hover { background: var(--cyan); color: #ffffff; border-color: var(--ink); transform: scale(1.08); }
+.unavail-badge {
+  font-size: 0.67rem; font-weight: 700; background: #fef3c7; color: #92400e;
+  border: 1px solid #f59e0b; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;
+  max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.sessions-stack { display: flex; flex-direction: column; gap: 7px; }
+.session-card {
+  background: var(--bg-soft); border: 1.5px solid var(--ink); border-inline-start: 5px solid var(--cyan);
+  border-radius: 6px; padding: 8px 9px; font-size: 0.78rem; transition: var(--transition);
+  box-shadow: 2px 2px 0 rgba(22, 33, 62, 0.08); position: relative;
+}
+.session-card:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 rgba(22, 33, 62, 0.14); }
+.session-card.completed { opacity: 0.72; background: #ecfdf5; }
+.session-card.completed .sc-chapter { text-decoration: line-through; }
+.session-card.is-break {
+  background: #fffbeb; border-style: dashed; border-inline-start-color: var(--accent);
+}
+.sc-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
+.sc-time { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; font-weight: 700; color: var(--gray); }
+.sc-subject {
+  display: inline-block; font-weight: 800; font-size: 0.72rem; padding: 2px 7px;
+  border-radius: 4px; color: #ffffff; margin-bottom: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sc-chapter { font-weight: 700; color: var(--ink); font-size: 0.8rem; line-height: 1.3; margin-bottom: 4px; word-break: break-word; }
+.sc-activity { font-size: 0.7rem; color: var(--gray); display: flex; align-items: center; gap: 5px; }
+.sc-notes-dot { color: var(--cyan); margin-inline-start: auto; }
+.sc-actions {
+  display: flex; align-items: center; gap: 4px; margin-top: 6px; padding-top: 5px;
+  border-top: 1px dashed var(--border); flex-wrap: wrap;
+}
+.sc-btn {
+  border: 1px solid var(--border); background: #ffffff; color: var(--ink); border-radius: 4px;
+  padding: 2px 6px; font-size: 0.69rem; cursor: pointer; transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.sc-btn:hover { border-color: var(--ink); background: var(--ink); color: #ffffff; }
+.sc-btn.check-btn.checked { background: var(--success); color: #ffffff; border-color: var(--success); }
+.sc-btn.del-btn:hover { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+.slot-empty-hint {
+  text-align: center; padding: 18px 6px; color: var(--gray-light); font-size: 0.74rem;
+  border: 1.5px dashed #e2dcc8; border-radius: 6px; cursor: pointer; transition: var(--transition);
+}
+.slot-empty-hint:hover { border-color: var(--cyan); color: var(--cyan); background: #f0f9ff; }
+
+/* Daily View */
+.daily-day-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.day-pill {
+  flex: 1; min-width: 95px; padding: 9px 10px; border: 2px solid var(--border);
+  background: var(--bg-soft); border-radius: var(--radius-sm); cursor: pointer;
+  font-weight: 700; font-size: 0.84rem; color: var(--ink); font-family: inherit;
+  text-align: center; transition: var(--transition);
+}
+.day-pill:hover { border-color: var(--cyan); }
+.day-pill.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+.daily-periods-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.daily-period-box {
+  background: var(--bg-soft); border: 2px solid var(--ink); border-radius: var(--radius);
+  padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.daily-period-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px dashed var(--border); padding-bottom: 8px; }
+
+/* ===== SUBJECTS GRID ===== */
+.subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+.subject-card {
+  background: #ffffff; border: 2px solid var(--ink); border-top: 5px solid var(--cyan);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 10px; transition: var(--transition);
+}
+.subject-card:hover { transform: translateY(-2px); }
+.subj-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.subj-name-wrap { display: flex; align-items: center; gap: 10px; }
+.subj-color-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); flex-shrink: 0; }
+.subj-title { font-weight: 800; font-size: 1rem; color: var(--ink); }
+.subj-prio {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-soft);
+}
+.subj-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.subj-stat { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 5px; padding: 6px 4px; }
+.subj-stat strong { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; color: var(--ink); }
+.subj-stat span { font-size: 0.68rem; color: var(--gray); }
+.progress-track { width: 100%; height: 9px; background: #e8e2d0; border-radius: 99px; overflow: hidden; border: 1px solid rgba(22,33,62,0.12); }
+.progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+/* ===== TASKS MANAGER ===== */
+.tasks-toolbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.filter-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.filter-pill {
+  padding: 7px 14px; border-radius: 50px; border: 2px solid var(--border);
+  background: #ffffff; color: var(--ink); font-weight: 700; font-size: 0.8rem;
+  cursor: pointer; font-family: inherit; transition: var(--transition);
+}
+.filter-pill.active { background: var(--ink); color: #ffffff; border-color: var(--ink); box-shadow: 2px 2px 0 var(--accent); }
+.tasks-list { display: flex; flex-direction: column; gap: 10px; }
+.task-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  background: var(--bg-soft); border: 2px solid var(--ink); border-inline-start: 6px solid var(--cyan);
+  border-radius: var(--radius-sm); padding: 12px 15px; transition: var(--transition);
+}
+.task-row.completed { background: #ecfdf5; border-color: #10b981; opacity: 0.82; }
+.task-row.completed .task-title { text-decoration: line-through; color: var(--gray); }
+.task-row.just-completed { animation: taskPop 0.45s ease; }
+@keyframes taskPop { 0% { transform: scale(1); } 40% { transform: scale(1.02); box-shadow: 0 0 0 4px rgba(42,157,143,0.28); } 100% { transform: scale(1); } }
+.task-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 220px; }
+.task-check {
+  width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--ink); background: #ffffff;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px; transition: var(--transition); color: transparent;
+}
+.task-row.completed .task-check { background: var(--success); border-color: var(--success); color: #ffffff; }
+.task-title { font-weight: 700; font-size: 0.94rem; color: var(--ink); }
+.task-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 0.76rem; color: var(--gray); align-items: center; }
+.prio-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 800;
+  padding: 2px 8px; border-radius: 4px;
+}
+.prio-high { background: #fee2e2; color: #991b1b; }
+.prio-medium { background: #fef3c7; color: #92400e; }
+.prio-low { background: #e0f2fe; color: #075985; }
+.overdue-tag { background: var(--danger); color: #ffffff; font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; }
+
+/* ===== PROGRESS CHARTS ===== */
+.progress-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 22px; align-items: start; }
+.ring-box { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 0; }
+.ring-wrap { position: relative; width: 164px; height: 164px; margin: 10px auto 14px; }
+.ring-wrap svg { transform: rotate(-90deg); width: 164px; height: 164px; }
+.ring-bg { fill: none; stroke: #e5dfd0; stroke-width: 12; }
+.ring-fg { fill: none; stroke: var(--primary-light); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.55s ease; }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-pct { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 800; color: var(--ink); line-height: 1; }
+.ring-sub { font-size: 0.74rem; color: var(--gray); font-weight: 700; margin-top: 4px; }
+
+.chart-bars { display: flex; flex-direction: column; gap: 12px; }
+.chart-row { display: flex; flex-direction: column; gap: 5px; }
+.chart-row-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+.chart-track { height: 14px; background: #ede8d9; border-radius: 99px; overflow: hidden; border: 1px solid rgba(22,33,62,0.12); position: relative; }
+.chart-fill-planned { height: 100%; opacity: 0.35; position: absolute; top: 0; left: 0; border-radius: 99px; transition: width 0.4s ease; }
+[dir="rtl"] .chart-fill-planned { left: auto; right: 0; }
+.chart-fill-done { height: 100%; position: relative; border-radius: 99px; transition: width 0.4s ease; }
+
+/* ===== SMART GENERATOR & BACKUP ===== */
+.gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.select-chip {
+  padding: 6px 12px; border: 1.5px solid var(--border); background: #ffffff; color: var(--ink);
+  border-radius: 50px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  font-family: inherit; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
+}
+.select-chip.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+.select-chip.more-active { background: #0284c7; color: #ffffff; border-color: var(--ink); }
+.select-chip.less-active { background: #f59e0b; color: var(--ink); border-color: var(--ink); }
+
+.backup-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* ===== FORMS & MODALS ===== */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(10, 17, 32, 0.72); backdrop-filter: blur(4px);
+  z-index: 2000; display: none; align-items: center; justify-content: center; padding: 18px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: #ffffff; border: 2.5px solid var(--ink); border-top: 5px solid var(--cyan);
+  border-radius: var(--radius); box-shadow: 12px 12px 0 rgba(10, 17, 32, 0.35);
+  width: 100%; max-width: 660px; max-height: 90vh; overflow-y: auto; padding: 24px;
+  animation: fadeInUp 0.2s ease;
+}
+.modal-box.modal-lg { max-width: 820px; }
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1.5px dashed var(--border);
+}
+.modal-head h3 { font-size: 1.2rem; display: flex; align-items: center; gap: 9px; }
+.modal-close {
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink);
+  background: var(--bg-soft); color: var(--ink); font-size: 1rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+.form-control {
+  width: 100%; padding: 9px 12px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-soft); color: var(--ink); font-family: inherit; font-size: 0.88rem; font-weight: 500;
+  transition: border-color 0.2s;
+}
+.form-control:focus { outline: none; border-color: var(--cyan); background: #ffffff; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+  margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--border);
+}
+
+.warning-banner {
+  background: #fffbeb; border: 2px solid #f59e0b; color: #92400e;
+  border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.82rem; font-weight: 700;
+  margin-bottom: 12px; display: none; align-items: flex-start; gap: 9px;
+}
+.warning-banner.show { display: flex; }
+.warning-banner.is-error { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+
+.unavail-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.unavail-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 5px; padding: 8px 12px; font-size: 0.82rem;
+}
+
+.empty-state {
+  text-align: center; padding: 34px 20px; border: 2px dashed var(--border);
+  border-radius: var(--radius); background: var(--bg-soft); color: var(--gray);
+}
+.empty-state i { font-size: 2.2rem; color: var(--cyan); margin-bottom: 10px; display: block; }
+.empty-state p { font-size: 0.9rem; margin-bottom: 14px; }
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed; bottom: 24px; inset-inline-end: 24px; z-index: 3000;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.toast {
+  background: var(--ink); color: #ffffff; border: 2px solid var(--accent);
+  border-radius: var(--radius-sm); padding: 11px 16px; font-size: 0.86rem; font-weight: 700;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.22); display: flex; align-items: center; gap: 10px;
+  animation: fadeInUp 0.25s ease; pointer-events: auto;
+}
+.toast i { color: #3dd9c5; }
+
+/* ===== FOOTER ===== */
+footer { background: var(--light); border-top: 2px solid var(--ink); color: var(--ink); padding: 48px 5% 24px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; max-width: 1320px; margin: 0 auto 30px; }
+.footer-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.footer-logo-wrap { width: 50px; height: 50px; border-radius: 50%; background: var(--white); padding: 2px; border: 2px solid var(--ink); flex-shrink: 0; }
+.footer-logo-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.footer-col h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; margin-bottom: 14px; color: var(--ink); font-weight: 700; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: var(--gray); }
+.footer-col a:hover { color: var(--primary-light); }
+.footer-bottom {
+  max-width: 1320px; margin: 0 auto; padding-top: 18px; border-top: 1px dashed var(--border);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--gray);
+}
+
+/* ===== PRINT STYLES ===== */
+.print-header { display: none; }
+@media print {
+  body { background: #ffffff !important; color: #000000 !important; }
+  nav, .planner-hero, .planner-tabs-wrap, .timetable-toolbar, .slot-add-btn, .sc-actions, .slot-empty-hint, footer, .toast-container, .modal-backdrop, .tab-section:not(#tab-timetable) {
+    display: none !important;
+  }
+  #tab-timetable { display: block !important; }
+  .planner-main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .panel { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+  .print-header {
+    display: flex !important; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #16213e; padding-bottom: 8px; margin-bottom: 12px;
+  }
+  .timetable-scroll { overflow: visible !important; }
+  .weekly-grid { min-width: 100% !important; font-size: 11px !important; }
+  .slot-cell { min-height: 90px !important; }
+  .session-card { break-inside: avoid; box-shadow: none !important; }
+  @page { size: landscape; margin: 1cm; }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1080px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid, .progress-grid, .gen-grid { grid-template-columns: 1fr; }
+  .daily-periods-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .planner-hero { padding: 92px 4% 28px; }
+  .planner-hero h1 { font-size: 1.65rem; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi-value { font-size: 1.4rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
+  .tab-pill { padding: 8px 11px; font-size: 0.78rem; }
+}
+@media (max-width: 520px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-img-wrap"><img src="assets/logo-darrssy (1).png" alt="DARRSSY" onerror="this.onerror=null;this.src='assets/logo-darrssy.png';"></div>
+    <div class="logo-texte">
+      <span class="titre">DARRSSY</span>
+      <span class="arabe">دَرْسِي</span>
+    </div>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html" data-t="nav.home">Accueil</a></li>
+    <li><a href="cours.html" data-t="nav.cours">Cours</a></li>
+    <li><a href="exercices.html" data-t="nav.exercices">Exercices</a></li>
+    <li><a href="examens.html" data-t="nav.examens">Examens</a></li>
+    <li><a href="simulations.html" data-t="nav.simulations">Simulations</a></li>
+    <li><a href="simulateur-bac.html" data-t="nav.calc">Simulateur BAC</a></li>
+    <li><a href="planificateur-bac.html" class="active-link" data-t="nav.planner">Planificateur</a></li>
+    <li>
+      <div class="lang-switcher">
+        <button type="button" class="lang-btn actif" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="ar">AR</button>
+      </div>
+    </li>
+  </ul>
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+</nav>
+
+<header class="planner-hero">
+  <div class="planner-hero-inner">
+    <div>
+      <div class="hero-kicker"><i class="fas fa-calendar-check"></i> <span data-t="hero.kicker">DARRSSY · PLANIFICATEUR D'ÉTUDES BAC</span></div>
+      <h1 id="heroGreeting">Planificateur de Révision BAC</h1>
+      <p id="heroSubtitle" data-t="hero.subtitle">Organise ta semaine, suis tes tâches et réussis l'Examen National avec méthode.</p>
+      <div class="hero-meta-row">
+        <span class="hero-pill" id="heroBranchPill"><i class="fas fa-graduation-cap"></i> <span>—</span></span>
+        <span class="hero-pill" id="heroTodayPill"><i class="fas fa-calendar-day"></i> <span>—</span></span>
+        <span class="hero-pill countdown-pill" id="heroCountdownPill"><i class="fas fa-hourglass-half"></i> <span>—</span></span>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-accent" id="btnHeroAddSession"><i class="fas fa-plus"></i> <span data-t="action.addSession">Ajouter une séance</span></button>
+      <button type="button" class="btn btn-teal" id="btnHeroSmartPlan"><i class="fas fa-wand-magic-sparkles"></i> <span data-t="action.smartPlan">Générer mon planning</span></button>
+      <button type="button" class="btn btn-ghost-light" id="btnOpenSetup"><i class="fas fa-sliders"></i> <span data-t="action.settings">Profil & Paramètres</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="planner-tabs-wrap">
+  <div class="planner-tabs" role="tablist">
+    <div class="planner-tabs-list">
+      <button type="button" class="tab-pill active" data-tab="dashboard"><i class="fas fa-house"></i> <span data-t="tab.dashboard">Tableau de bord</span></button>
+      <button type="button" class="tab-pill" data-tab="timetable"><i class="fas fa-table-columns"></i> <span data-t="tab.timetable">Emploi du temps</span> <span class="tab-badge" id="badgeSessions">0</span></button>
+      <button type="button" class="tab-pill" data-tab="tasks"><i class="fas fa-list-check"></i> <span data-t="tab.tasks">Tâches & Révisions</span> <span class="tab-badge" id="badgeTasks">0</span></button>
+      <button type="button" class="tab-pill" data-tab="subjects"><i class="fas fa-book-open"></i> <span data-t="tab.subjects">Matières</span></button>
+      <button type="button" class="tab-pill" data-tab="progress"><i class="fas fa-chart-line"></i> <span data-t="tab.progress">Progression</span></button>
+      <button type="button" class="tab-pill" data-tab="generator"><i class="fas fa-wand-magic-sparkles"></i> <span data-t="tab.generator">Planificateur Auto</span></button>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" id="btnPrintTop"><i class="fas fa-print"></i> <span data-t="action.print">Imprimer</span></button>
+  </div>
+</div>
+
+<main class="planner-main">
+  <!-- TAB 1: DASHBOARD -->
+  <section class="tab-section active" id="tab-dashboard">
+    <div class="kpi-grid" id="dashKpis"></div>
+    <div class="dash-grid">
+      <div class="panel panel--cyan">
+        <div class="panel-head">
+          <h2><i class="fas fa-calendar-day"></i> <span data-t="dash.todaySchedule">Programme d'aujourd'hui</span></h2>
+          <button type="button" class="btn btn-cyan btn-sm" id="btnDashAddToday"><i class="fas fa-plus"></i> <span data-t="action.addSession">Ajouter</span></button>
+        </div>
+        <div id="dashTodayList" class="today-list"></div>
+      </div>
+      <div class="panel panel--amber">
+        <div class="panel-head">
+          <h2><i class="fas fa-clock-rotate-left"></i> <span data-t="dash.upcomingRevisions">Prochaines séances & tâches</span></h2>
+          <button type="button" class="btn btn-outline btn-sm" data-goto-tab="tasks"><i class="fas fa-arrow-right"></i> <span data-t="dash.viewTasks">Voir tâches</span></button>
+        </div>
+        <div id="dashUpcomingList" class="upcoming-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: WEEKLY & DAILY TIMETABLE -->
+  <section class="tab-section" id="tab-timetable">
+    <div class="print-header" id="printHeader">
+      <div>
+        <strong style="font-size:16px;">DARRSSY — Emploi du temps BAC</strong>
+        <div id="printMeta" style="font-size:12px;color:#475569;"></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;" id="printDate"></div>
+    </div>
+    <div class="panel panel--cyan">
+      <div class="timetable-toolbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="view-toggle" role="group">
+            <button type="button" class="view-btn active" id="btnViewWeekly"><i class="fas fa-calendar-week"></i> <span data-t="tt.weekly">Vue Semaine</span></button>
+            <button type="button" class="view-btn" id="btnViewDaily"><i class="fas fa-calendar-day"></i> <span data-t="tt.daily">Vue Journée</span></button>
+          </div>
+          <span id="ttSummaryText" style="font-size:0.82rem;color:var(--gray);font-weight:600;"></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-cyan btn-sm" id="btnAddSessionTT"><i class="fas fa-plus"></i> <span data-t="action.addSession">Ajouter une séance</span></button>
+          <button type="button" class="btn btn-teal btn-sm" data-goto-tab="generator"><i class="fas fa-wand-magic-sparkles"></i> <span data-t="action.smartPlan">Générer mon planning</span></button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnPrintTT"><i class="fas fa-print"></i> <span data-t="action.print">Imprimer</span></button>
+        </div>
+      </div>
+
+      <div id="weeklyViewContainer" class="timetable-scroll"></div>
+      <div id="dailyViewContainer" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: TASKS & REVISION -->
+  <section class="tab-section" id="tab-tasks">
+    <div class="panel panel--amber">
+      <div class="panel-head">
+        <h2><i class="fas fa-list-check"></i> <span data-t="tasks.title">Tâches quotidiennes & Révisions</span></h2>
+        <button type="button" class="btn btn-accent btn-sm" id="btnOpenTaskModal"><i class="fas fa-plus"></i> <span data-t="tasks.add">Nouvelle tâche</span></button>
+      </div>
+      <div class="tasks-toolbar">
+        <div class="filter-pills" id="taskFilterPills">
+          <button type="button" class="filter-pill active" data-filter="all" data-t="tasks.fAll">Toutes</button>
+          <button type="button" class="filter-pill" data-filter="today" data-t="tasks.fToday">Aujourd'hui</button>
+          <button type="button" class="filter-pill" data-filter="upcoming" data-t="tasks.fUpcoming">À venir</button>
+          <button type="button" class="filter-pill" data-filter="completed" data-t="tasks.fDone">Terminées</button>
+          <button type="button" class="filter-pill" data-filter="overdue" data-t="tasks.fOverdue">En retard</button>
+        </div>
+        <select id="taskSubjectFilter" class="form-control" style="width:auto;min-width:190px;">
+          <option value="all">Toutes les matières</option>
+        </select>
+      </div>
+      <div id="tasksList" class="tasks-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SUBJECTS -->
+  <section class="tab-section" id="tab-subjects">
+    <div class="panel panel--teal">
+      <div class="panel-head">
+        <h2><i class="fas fa-book-open"></i> <span data-t="subj.title">Gestion des Matières</span></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnResetBranchSubjects"><i class="fas fa-rotate"></i> <span data-t="subj.loadPreset">Charger matières de ma filière</span></button>
+          <button type="button" class="btn btn-teal btn-sm" id="btnOpenSubjectModal"><i class="fas fa-plus"></i> <span data-t="subj.add">Ajouter une matière</span></button>
+        </div>
+      </div>
+      <div id="subjectsGrid" class="subjects-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PROGRESS -->
+  <section class="tab-section" id="tab-progress">
+    <div class="kpi-grid" id="progressKpis"></div>
+    <div class="progress-grid">
+      <div class="panel panel--teal">
+        <div class="panel-head">
+          <h2><i class="fas fa-bullseye"></i> <span data-t="prog.weeklyCompletion">Accomplissement hebdomadaire</span></h2>
+        </div>
+        <div class="ring-box" id="progressRingBox"></div>
+      </div>
+      <div class="panel panel--cyan">
+        <div class="panel-head">
+          <h2><i class="fas fa-chart-bar"></i> <span data-t="prog.hoursBySubject">Heures d'étude par matière</span></h2>
+        </div>
+        <div id="progressSubjectChart" class="chart-bars"></div>
+      </div>
+    </div>
+    <div class="panel panel--violet">
+      <div class="panel-head">
+        <h2><i class="fas fa-layer-group"></i> <span data-t="prog.bySubjectDetail">Détail par matière & type d'activité</span></h2>
+      </div>
+      <div id="progressDetailGrid" class="subjects-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SMART STUDY PLAN GENERATOR & DATA BACKUP -->
+  <section class="tab-section" id="tab-generator">
+    <div class="panel panel--cyan">
+      <div class="panel-head">
+        <h2><i class="fas fa-wand-magic-sparkles"></i> <span data-t="gen.title">Générer mon planning d'étude</span></h2>
+        <span style="font-size:0.78rem;color:var(--gray);font-weight:600;" data-t="gen.badge">Algorithme équilibré · Pauses incluses · 100% modifiable</span>
+      </div>
+      <div class="warning-banner show" id="genBranchBanner" style="background:#ecfdf5;border-color:var(--primary-light);color:#065f46;flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <i class="fas fa-graduation-cap"></i>
+            <span id="genBranchNotice">—</span>
+          </div>
+          <button type="button" class="btn btn-teal btn-xs" id="btnGenSyncBranch"><i class="fas fa-rotate"></i> <span data-t="subj.loadPreset">Charger matières de ma filière</span></button>
+        </div>
+        <div id="genBranchCoefPills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+      <div class="gen-grid">
+        <div>
+          <div class="form-group">
+            <label for="genHoursPerDay" data-t="gen.hoursDay">Heures disponibles par jour (h)</label>
+            <input type="number" id="genHoursPerDay" class="form-control" min="1" max="10" step="0.5" value="3.5">
+          </div>
+          <div class="form-group">
+            <label data-t="gen.studyDays">Jours d'étude par semaine</label>
+            <div class="chip-group" id="genDaysChips"></div>
+          </div>
+          <div class="form-group">
+            <label data-t="gen.periods">Périodes préférées</label>
+            <div class="chip-group" id="genPeriodChips"></div>
+          </div>
+          <div class="form-group">
+            <label for="genMode" data-t="gen.mode">Mode de génération</label>
+            <select id="genMode" class="form-control">
+              <option value="replace">Remplacer l'emploi du temps actuel</option>
+              <option value="append">Compléter les créneaux libres uniquement</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="form-group">
+            <label data-t="gen.moreFocus">Matières prioritaires (plus de temps)</label>
+            <div class="chip-group" id="genMoreChips"></div>
+          </div>
+          <div class="form-group">
+            <label data-t="gen.lessFocus">Matières secondaires (moins de temps)</label>
+            <div class="chip-group" id="genLessChips"></div>
+          </div>
+          <div class="warning-banner show" style="background:#f0f9ff;border-color:var(--cyan);color:#0c4a6e;">
+            <i class="fas fa-circle-info"></i>
+            <span data-t="gen.rulesHint">Le générateur évite les séances trop longues (60-90 min max), insère des pauses, respecte tes heures de lycée/indisponibilités et inclut des révisions.</span>
+          </div>
+          <button type="button" class="btn btn-cyan" id="btnRunGenerator" style="width:100%;">
+            <i class="fas fa-wand-magic-sparkles"></i> <span data-t="gen.runBtn">Générer mon planning automatiquement</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel--navy">
+      <div class="panel-head">
+        <h2><i class="fas fa-shield-halved"></i> <span data-t="data.title">Données locales & Confidentialité</span></h2>
+      </div>
+      <p style="font-size:0.88rem;color:var(--gray);margin-bottom:14px;" data-t="data.desc">
+        Toutes tes données sont sauvegardées automatiquement et uniquement dans ton navigateur (localStorage). Aucune donnée n'est envoyée vers un serveur externe.
+      </p>
+      <div class="backup-row">
+        <button type="button" class="btn btn-teal btn-sm" id="btnExportJson"><i class="fas fa-download"></i> <span data-t="data.export">Exporter en JSON</span></button>
+        <label class="btn btn-outline btn-sm" for="inputImportJson" style="cursor:pointer;">
+          <i class="fas fa-upload"></i> <span data-t="data.import">Importer un JSON</span>
+        </label>
+        <input type="file" id="inputImportJson" accept=".json,application/json" style="display:none;">
+        <button type="button" class="btn btn-danger btn-sm" id="btnResetPlanner"><i class="fas fa-trash-can"></i> <span data-t="data.reset">Réinitialiser le planificateur</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="footer-logo-wrap"><img src="assets/logo-darrssy (1).png" alt="DARRSSY" onerror="this.onerror=null;this.src='assets/logo-darrssy.png';"></div>
+        <div><strong style="font-family:'Fraunces',serif;font-size:1.3rem;">DARRSSY</strong><div style="font-size:0.75rem;color:var(--primary-light);font-weight:700;">دَرْسِي</div></div>
+      </div>
+      <p style="color:var(--gray);font-size:0.86rem;" data-t="footer.desc">La plateforme éducative marocaine dédiée à la réussite des lycéens.</p>
+    </div>
+    <div class="footer-col">
+      <h4 data-t="footer.nav">Navigation</h4>
+      <ul>
+        <li><a href="index.html" data-t="nav.home">Accueil</a></li>
+        <li><a href="cours.html" data-t="nav.cours">Cours</a></li>
+        <li><a href="exercices.html" data-t="nav.exercices">Exercices</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-t="footer.prep">Préparation BAC</h4>
+      <ul>
+        <li><a href="examens.html" data-t="nav.examens">Examens</a></li>
+        <li><a href="simulations.html" data-t="nav.simulations">Simulations</a></li>
+        <li><a href="simulateur-bac.html" data-t="nav.calc">Simulateur BAC</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-t="footer.tools">Outils</h4>
+      <ul>
+        <li><a href="qcm.html">QCM</a></li>
+        <li><a href="ressources.html">Ressources</a></li>
+        <li><a href="planificateur-bac.html" data-t="nav.planner">Planificateur</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 DARRSSY (دَرْسِي) — Maroc</span>
+    <span data-t="footer.privacy">100% local · Sans compte · Respecte ta vie privée</span>
+  </div>
+</footer>
+
+<!-- MODAL 1: PROFILE & SETUP WIZARD -->
+<div class="modal-backdrop" id="setupModal" role="dialog" aria-modal="true">
+  <div class="modal-box modal-lg">
+    <div class="modal-head">
+      <h3><i class="fas fa-user-graduate" style="color:var(--cyan);"></i> <span data-t="setup.title">Configuration de ton profil BAC</span></h3>
+      <button type="button" class="modal-close" data-close-modal="setupModal" aria-label="Fermer"><i class="fas fa-xmark"></i></button>
+    </div>
+    <form id="setupForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="profName" data-t="setup.name">Nom ou surnom</label>
+          <input type="text" id="profName" class="form-control" placeholder="Ex: Salma / Youssef" required>
+        </div>
+        <div class="form-group">
+          <label for="profLang" data-t="setup.lang">Langue préférée</label>
+          <select id="profLang" class="form-control">
+            <option value="fr">Français (LTR)</option>
+            <option value="ar">العربية (RTL)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="profLevel" data-t="setup.level">Niveau scolaire</label>
+          <select id="profLevel" class="form-control">
+            <option value="2bac">2ème Baccalauréat</option>
+            <option value="1bac">1ère Baccalauréat</option>
+            <option value="tc">Tronc Commun</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="profBranch" data-t="setup.branch">Filière / Branche</label>
+          <select id="profBranch" class="form-control">
+            <option value="2bac-pc">2ème Bac Sciences Physiques (PC)</option>
+          </select>
+        </div>
+        <div class="form-group full" id="setupBranchPreview" style="background:var(--bg-soft);border:1.5px dashed var(--cyan);border-radius:6px;padding:10px 12px;margin-bottom:6px;"></div>
+        <div class="form-group">
+          <label for="profExamDate" data-t="setup.examDate">Date cible de l'Examen National</label>
+          <input type="date" id="profExamDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label data-t="setup.loadSubjects">Adapter les matières à la filière ?</label>
+          <select id="profAdaptSubjects" class="form-control">
+            <option value="auto">Automatique (uniquement si liste vide)</option>
+            <option value="yes">Oui, charger les matières de cette filière</option>
+            <option value="no">Non, garder mes matières actuelles</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label data-t="setup.days">Jours d'étude disponibles</label>
+          <div class="chip-group" id="setupDaysChips"></div>
+        </div>
+      </div>
+
+      <div style="margin:10px 0 14px;padding:12px;border:1.5px solid var(--border);border-radius:6px;background:var(--bg-soft);">
+        <strong style="font-size:0.86rem;display:block;margin-bottom:10px;"><i class="fas fa-clock" style="color:var(--cyan);"></i> <span data-t="setup.periodsTitle">Périodes d'étude configurables</span></strong>
+        <div class="form-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;margin-bottom:6px;">
+              <input type="checkbox" id="perMorningEn" checked> <span data-t="period.morning">Matin</span>
+            </label>
+            <div style="display:flex;gap:6px;">
+              <input type="time" id="perMorningStart" class="form-control" value="08:00">
+              <input type="time" id="perMorningEnd" class="form-control" value="12:00">
+            </div>
+          </div>
+          <div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;margin-bottom:6px;">
+              <input type="checkbox" id="perAfternoonEn" checked> <span data-t="period.afternoon">Après-midi</span>
+            </label>
+            <div style="display:flex;gap:6px;">
+              <input type="time" id="perAfternoonStart" class="form-control" value="14:00">
+              <input type="time" id="perAfternoonEnd" class="form-control" value="18:00">
+            </div>
+          </div>
+          <div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:700;margin-bottom:6px;">
+              <input type="checkbox" id="perEveningEn" checked> <span data-t="period.evening">Soir</span>
+            </label>
+            <div style="display:flex;gap:6px;">
+              <input type="time" id="perEveningStart" class="form-control" value="19:00">
+              <input type="time" id="perEveningEnd" class="form-control" value="22:00">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:12px;border:1.5px solid var(--border);border-radius:6px;background:var(--bg-soft);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:0.86rem;"><i class="fas fa-school" style="color:var(--accent-dark);"></i> <span data-t="setup.unavailTitle">Heures de lycée & périodes indisponibles</span></strong>
+          <button type="button" class="btn btn-outline btn-xs" id="btnPresetSchool"><i class="fas fa-magic"></i> <span data-t="setup.presetSchool">Ajouter Lycée (Lun-Ven 08:30-12:30)</span></button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <select id="unavailDay" class="form-control" style="width:auto;flex:1;min-width:110px;"></select>
+          <input type="time" id="unavailStart" class="form-control" style="width:115px;" value="08:30">
+          <input type="time" id="unavailEnd" class="form-control" style="width:115px;" value="12:30">
+          <input type="text" id="unavailLabel" class="form-control" style="flex:1.4;min-width:130px;" placeholder="Ex: Lycée / Cours">
+          <button type="button" class="btn btn-navy btn-sm" id="btnAddUnavail"><i class="fas fa-plus"></i></button>
+        </div>
+        <div id="unavailList" class="unavail-list"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="setupModal" data-t="action.cancel">Annuler</button>
+        <button type="submit" class="btn btn-cyan"><i class="fas fa-check"></i> <span data-t="setup.save">Enregistrer mon profil</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 2: ADD / EDIT SESSION -->
+<div class="modal-backdrop" id="sessionModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><i class="fas fa-calendar-plus" style="color:var(--cyan);"></i> <span id="sessionModalTitle">Ajouter une séance d'étude</span></h3>
+      <button type="button" class="modal-close" data-close-modal="sessionModal"><i class="fas fa-xmark"></i></button>
+    </div>
+    <form id="sessionForm">
+      <input type="hidden" id="sessEditId">
+      <div class="warning-banner" id="sessionOverlapWarning"><i class="fas fa-triangle-exclamation"></i> <span id="sessionOverlapText"></span></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="sessDay" data-t="sess.day">Jour</label>
+          <select id="sessDay" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label for="sessPeriod" data-t="sess.period">Période</label>
+          <select id="sessPeriod" class="form-control">
+            <option value="morning">Matin</option>
+            <option value="afternoon">Après-midi</option>
+            <option value="evening">Soir</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sessStart" data-t="sess.start">Heure de début</label>
+          <input type="time" id="sessStart" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="sessEnd" data-t="sess.end">Heure de fin</label>
+          <input type="time" id="sessEnd" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="sessType" data-t="sess.kind">Type de créneau</label>
+          <select id="sessType" class="form-control">
+            <option value="study">Séance d'étude</option>
+            <option value="break">Pause / Repos</option>
+          </select>
+        </div>
+        <div class="form-group" id="sessSubjectGroup">
+          <label for="sessSubject" data-t="sess.subject">Matière</label>
+          <select id="sessSubject" class="form-control"></select>
+        </div>
+        <div class="form-group" id="sessActivityGroup">
+          <label for="sessActivity" data-t="sess.activity">Type d'activité</label>
+          <select id="sessActivity" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label for="sessChapter" data-t="sess.chapter">Chapitre / Leçon</label>
+          <input type="text" id="sessChapter" class="form-control" placeholder="Ex: Les ondes mécaniques">
+        </div>
+        <div class="form-group full">
+          <label for="sessNotes" data-t="sess.notes">Notes (optionnel)</label>
+          <textarea id="sessNotes" class="form-control" rows="2" placeholder="Ex: Revoir les exercices 3 et 4 de la série..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="sessionModal" data-t="action.cancel">Annuler</button>
+        <button type="submit" class="btn btn-cyan"><i class="fas fa-save"></i> <span data-t="action.save">Enregistrer</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 3: MOVE / DUPLICATE SESSION -->
+<div class="modal-backdrop" id="moveModal" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-head">
+      <h3><i class="fas fa-arrows-left-right" style="color:var(--cyan);"></i> <span id="moveModalTitle">Déplacer la séance</span></h3>
+      <button type="button" class="modal-close" data-close-modal="moveModal"><i class="fas fa-xmark"></i></button>
+    </div>
+    <form id="moveForm">
+      <input type="hidden" id="moveSessId">
+      <input type="hidden" id="moveActionType">
+      <div class="form-group">
+        <label for="moveTargetDay" data-t="sess.targetDay">Jour de destination</label>
+        <select id="moveTargetDay" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label for="moveTargetPeriod" data-t="sess.period">Période</label>
+        <select id="moveTargetPeriod" class="form-control">
+          <option value="morning">Matin</option>
+          <option value="afternoon">Après-midi</option>
+          <option value="evening">Soir</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="moveModal" data-t="action.cancel">Annuler</button>
+        <button type="submit" class="btn btn-cyan"><i class="fas fa-check"></i> <span data-t="action.confirm">Confirmer</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 4: ADD / EDIT TASK -->
+<div class="modal-backdrop" id="taskModal" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-head">
+      <h3><i class="fas fa-list-check" style="color:var(--accent-dark);"></i> <span id="taskModalTitle">Nouvelle tâche</span></h3>
+      <button type="button" class="modal-close" data-close-modal="taskModal"><i class="fas fa-xmark"></i></button>
+    </div>
+    <form id="taskForm">
+      <input type="hidden" id="taskEditId">
+      <div class="form-group">
+        <label for="taskTitle" data-t="tasks.titleField">Titre de la tâche</label>
+        <input type="text" id="taskTitle" class="form-control" placeholder="Ex: Terminer la série d'exercices Chimie" required>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="taskSubject" data-t="sess.subject">Matière</label>
+          <select id="taskSubject" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label for="taskChapter" data-t="sess.chapter">Chapitre</label>
+          <input type="text" id="taskChapter" class="form-control" placeholder="Ex: Cinétique chimique">
+        </div>
+        <div class="form-group">
+          <label for="taskDeadline" data-t="tasks.deadline">Date limite</label>
+          <input type="date" id="taskDeadline" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="taskPriority" data-t="tasks.priority">Priorité</label>
+          <select id="taskPriority" class="form-control">
+            <option value="high">Haute</option>
+            <option value="medium" selected>Moyenne</option>
+            <option value="low">Faible</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="taskModal" data-t="action.cancel">Annuler</button>
+        <button type="submit" class="btn btn-accent"><i class="fas fa-save"></i> <span data-t="action.save">Enregistrer</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 5: ADD / EDIT SUBJECT -->
+<div class="modal-backdrop" id="subjectModal" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-head">
+      <h3><i class="fas fa-book" style="color:var(--primary-light);"></i> <span id="subjectModalTitle">Ajouter une matière</span></h3>
+      <button type="button" class="modal-close" data-close-modal="subjectModal"><i class="fas fa-xmark"></i></button>
+    </div>
+    <form id="subjectForm">
+      <input type="hidden" id="subjEditId">
+      <div class="form-group">
+        <label for="subjNameFr" data-t="subj.nameFr">Nom (Français)</label>
+        <input type="text" id="subjNameFr" class="form-control" placeholder="Ex: Physique-Chimie" required>
+      </div>
+      <div class="form-group">
+        <label for="subjNameAr" data-t="subj.nameAr">Nom (Arabe)</label>
+        <input type="text" id="subjNameAr" class="form-control" dir="rtl" placeholder="مثال: الفيزياء والكيمياء">
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="subjColor" data-t="subj.color">Couleur</label>
+          <input type="color" id="subjColor" class="form-control" style="height:42px;padding:4px;" value="#0284c7">
+        </div>
+        <div class="form-group">
+          <label for="subjPriority" data-t="tasks.priority">Priorité</label>
+          <select id="subjPriority" class="form-control">
+            <option value="high">Haute</option>
+            <option value="medium" selected>Moyenne</option>
+            <option value="low">Faible</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="subjectModal" data-t="action.cancel">Annuler</button>
+        <button type="submit" class="btn btn-teal"><i class="fas fa-save"></i> <span data-t="action.save">Enregistrer</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 6: CONFIRMATION DIALOG -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-head">
+      <h3><i class="fas fa-circle-exclamation" style="color:var(--danger);"></i> <span id="confirmTitle">Confirmation</span></h3>
+      <button type="button" class="modal-close" data-close-modal="confirmModal"><i class="fas fa-xmark"></i></button>
+    </div>
+    <p id="confirmMessage" style="font-size:0.92rem;color:var(--ink);margin-bottom:8px;"></p>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="confirmModal" data-t="action.cancel">Annuler</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmOk"><i class="fas fa-check"></i> <span data-t="action.confirm">Confirmer</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'darrssy_bac_planner_v1';
+
+  /* =========================================================
+     1. I18N TRANSLATION DICTIONARY (FR LTR / AR RTL)
+     ========================================================= */
+  const I18N = {
+    fr: {
+      'nav.home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
+      'nav.examens': 'Examens', 'nav.simulations': 'Simulations', 'nav.calc': 'Simulateur BAC',
+      'nav.planner': 'Planificateur',
+      'hero.kicker': 'DARRSSY · PLANIFICATEUR D\'ÉTUDES BAC',
+      'hero.subtitle': 'Organise ta semaine, suis tes tâches et réussis l\'Examen National avec méthode.',
+      'hero.welcome': 'Bonjour {name} ! Prêt(e) pour ta préparation BAC ?',
+      'hero.welcomeDefault': 'Planificateur de Révision BAC',
+      'hero.daysLeft': 'J-{days} avant l\'Examen National',
+      'hero.examPassed': 'Examen National atteint',
+      'action.addSession': 'Ajouter une séance',
+      'action.smartPlan': 'Générer mon planning',
+      'action.settings': 'Profil & Paramètres',
+      'action.print': 'Imprimer',
+      'action.save': 'Enregistrer',
+      'action.cancel': 'Annuler',
+      'action.confirm': 'Confirmer',
+      'tab.dashboard': 'Tableau de bord',
+      'tab.timetable': 'Emploi du temps',
+      'tab.tasks': 'Tâches & Révisions',
+      'tab.subjects': 'Matières',
+      'tab.progress': 'Progression',
+      'tab.generator': 'Planificateur Auto',
+      'dash.todaySchedule': 'Programme d\'aujourd\'hui',
+      'dash.upcomingRevisions': 'Prochaines séances & tâches',
+      'dash.viewTasks': 'Voir tâches',
+      'dash.kpiDoneTasks': 'Tâches terminées',
+      'dash.kpiWeeklyHours': 'Heures prévues / semaine',
+      'dash.kpiCompletion': 'Taux d\'accomplissement',
+      'dash.kpiDoneSessions': 'Séances validées',
+      'dash.noToday': 'Aucune séance prévue aujourd\'hui. Profites-en pour planifier une révision !',
+      'dash.noUpcoming': 'Aucune séance ni tâche urgente à venir.',
+      'tt.weekly': 'Vue Semaine',
+      'tt.daily': 'Vue Journée',
+      'tt.period': 'Période',
+      'tt.addHere': 'Ajouter',
+      'tt.disabledPeriod': 'Désactivée',
+      'tt.breakLabel': 'Pause / Repos',
+      'tt.sessionsCount': '{n} séance(s) · {h}h planifiées',
+      'period.morning': 'Matin',
+      'period.afternoon': 'Après-midi',
+      'period.evening': 'Soir',
+      'tasks.title': 'Tâches quotidiennes & Révisions',
+      'tasks.add': 'Nouvelle tâche',
+      'tasks.fAll': 'Toutes',
+      'tasks.fToday': 'Aujourd\'hui',
+      'tasks.fUpcoming': 'À venir',
+      'tasks.fDone': 'Terminées',
+      'tasks.fOverdue': 'En retard',
+      'tasks.allSubjects': 'Toutes les matières',
+      'tasks.empty': 'Aucune tâche dans cette catégorie. Ajoute ta première tâche de révision !',
+      'tasks.titleField': 'Titre de la tâche',
+      'tasks.deadline': 'Date limite',
+      'tasks.priority': 'Priorité',
+      'tasks.overdue': 'En retard',
+      'subj.title': 'Gestion des Matières',
+      'subj.loadPreset': 'Charger matières de ma filière',
+      'subj.add': 'Ajouter une matière',
+      'subj.nameFr': 'Nom (Français)',
+      'subj.nameAr': 'Nom (Arabe)',
+      'subj.color': 'Couleur',
+      'subj.planned': 'Prévues',
+      'subj.done': 'Réalisées',
+      'subj.tasksDone': 'Tâches',
+      'prog.weeklyCompletion': 'Accomplissement hebdomadaire',
+      'prog.hoursBySubject': 'Heures d\'étude par matière',
+      'prog.bySubjectDetail': 'Détail par matière & avancement',
+      'prog.totalHours': 'Heures totales prévues',
+      'prog.doneHours': 'Heures complétées',
+      'prog.doneSessions': 'Séances complétées',
+      'prog.remSessions': 'Séances restantes',
+      'gen.title': 'Générer mon planning d\'étude',
+      'gen.badge': 'Algorithme équilibré · Pauses incluses · 100% modifiable',
+      'gen.hoursDay': 'Heures disponibles par jour (h)',
+      'gen.studyDays': 'Jours d\'étude par semaine',
+      'gen.periods': 'Périodes préférées',
+      'gen.mode': 'Mode de génération',
+      'gen.moreFocus': 'Matières prioritaires (plus de temps)',
+      'gen.lessFocus': 'Matières secondaires (moins de temps)',
+      'gen.rulesHint': 'Le générateur évite les séances trop longues (60-90 min max), insère des pauses, respecte tes heures de lycée/indisponibilités et inclut des révisions.',
+      'gen.branchInfo': 'Filière active : {branch} · Pondération automatique selon les coefficients officiels du Bac.',
+      'gen.runBtn': 'Générer mon planning automatiquement',
+      'subj.coef': 'Coef',
+      'setup.coefHintNat': 'Matières de l\'Examen National & coefficients officiels :',
+      'setup.coefHintReg': 'Matières du Régional & Contrôle Continu (1ère Bac) :',
+      'data.title': 'Données locales & Confidentialité',
+      'data.desc': 'Toutes tes données sont sauvegardées automatiquement et uniquement dans ton navigateur (localStorage). Aucune donnée n\'est envoyée vers un serveur externe.',
+      'data.export': 'Exporter en JSON',
+      'data.import': 'Importer un JSON',
+      'data.reset': 'Réinitialiser le planificateur',
+      'setup.title': 'Configuration de ton profil BAC',
+      'setup.name': 'Nom ou surnom',
+      'setup.lang': 'Langue préférée',
+      'setup.level': 'Niveau scolaire',
+      'setup.branch': 'Filière / Branche',
+      'setup.examDate': 'Date cible de l\'Examen National',
+      'setup.loadSubjects': 'Adapter les matières à la filière ?',
+      'setup.days': 'Jours d\'étude disponibles',
+      'setup.periodsTitle': 'Périodes d\'étude configurables',
+      'setup.unavailTitle': 'Heures de lycée & périodes indisponibles',
+      'setup.presetSchool': 'Ajouter Lycée (Lun-Ven 08:30-12:30)',
+      'setup.save': 'Enregistrer mon profil',
+      'sess.day': 'Jour',
+      'sess.period': 'Période',
+      'sess.start': 'Heure de début',
+      'sess.end': 'Heure de fin',
+      'sess.kind': 'Type de créneau',
+      'sess.subject': 'Matière',
+      'sess.activity': 'Type d\'activité',
+      'sess.chapter': 'Chapitre / Leçon',
+      'sess.notes': 'Notes (optionnel)',
+      'sess.targetDay': 'Jour de destination',
+      'footer.desc': 'La plateforme éducative marocaine dédiée à la réussite des lycéens.',
+      'footer.nav': 'Navigation',
+      'footer.prep': 'Préparation BAC',
+      'footer.tools': 'Outils',
+      'footer.privacy': '100% local · Sans compte · Respecte ta vie privée',
+      'toast.saved': 'Sauvegardé automatiquement',
+      'toast.taskDone': 'Bravo ! Tâche terminée',
+      'toast.sessionDone': 'Séance validée ! Continue comme ça',
+      'toast.planGenerated': 'Planning intelligent généré ({n} séances) !',
+      'toast.exported': 'Sauvegarde JSON téléchargée',
+      'toast.imported': 'Données importées avec succès',
+      'toast.importErr': 'Fichier JSON invalide',
+      'warn.badTime': 'L\'heure de fin doit être postérieure à l\'heure de début.',
+      'warn.overlap': 'Attention : ce créneau chevauche une séance existante ({info}).',
+      'warn.unavail': 'Attention : ce créneau tombe pendant une période indisponible ({info}).',
+      'confirm.delSession': 'Supprimer cette séance d\'étude ?',
+      'confirm.delTask': 'Supprimer cette tâche ?',
+      'confirm.delSubject': 'Supprimer cette matière ? Les séances liées resteront visibles sans matière.',
+      'confirm.reset': 'Réinitialiser tout le planificateur (profil, emploi du temps, tâches) ? Cette action est irréversible.',
+      'confirm.replacePlan': 'Remplacer ton emploi du temps actuel par un nouveau planning généré ?',
+      'days': ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
+      'daysShort': ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+      'activities': {
+        understanding: 'Compréhension du cours',
+        memorization: 'Mémorisation',
+        exercises: 'Exercices',
+        exam_prep: 'Préparation Examen',
+        revision: 'Révision',
+        mock_exam: 'Examen National Blanc'
+      },
+      'priorities': { high: 'Haute', medium: 'Moyenne', low: 'Faible' },
+      'branches': {
+        '2bac-pc': '2ème Bac Sciences Physiques (PC)',
+        '2bac-svt': '2ème Bac Sciences de la Vie et de la Terre (SVT)',
+        '2bac-sma': '2ème Bac Sciences Mathématiques A',
+        '2bac-smb': '2ème Bac Sciences Mathématiques B',
+        '2bac-agro': '2ème Bac Sciences Agronomiques',
+        '2bac-ste': '2ème Bac Sciences & Tech. Électriques (STE)',
+        '2bac-stm': '2ème Bac Sciences & Tech. Mécaniques (STM)',
+        '2bac-eco': '2ème Bac Sciences Économiques',
+        '2bac-sgc': '2ème Bac Sciences de Gestion Comptable (SGC)',
+        '2bac-lettres': '2ème Bac Lettres',
+        '2bac-sh': '2ème Bac Sciences Humaines',
+        '2bac-ch': '2ème Bac Sciences Chariaa',
+        '2bac-la': '2ème Bac Langue Arabe (Originel)',
+        '2bac-arts': '2ème Bac Arts Appliqués',
+        '1bac-se': '1ère Bac Sciences Expérimentales',
+        '1bac-sm': '1ère Bac Sciences Mathématiques',
+        '1bac-eco': '1ère Bac Sciences Économiques & Gestion',
+        '1bac-lettres': '1ère Bac Lettres & Sciences Humaines'
+      }
+    },
+    ar: {
+      'nav.home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
+      'nav.examens': 'الامتحانات', 'nav.simulations': 'المختبر التفاعلي', 'nav.calc': 'محاكي البكالوريا',
+      'nav.planner': 'مخطط الدراسة',
+      'hero.kicker': 'DARRSSY · مخطط الدراسة للبكالوريا',
+      'hero.subtitle': 'نظّم أسبوعك، تتبع مهامك واستعد للامتحان الوطني بمنهجية واضحة.',
+      'hero.welcome': 'مرحباً {name}! هل أنت مستعد(ة) للتحضير للبكالوريا؟',
+      'hero.welcomeDefault': 'مخطط المراجعة للبكالوريا',
+      'hero.daysLeft': 'باقي {days} يوم للامتحان الوطني',
+      'hero.examPassed': 'موعد الامتحان الوطني',
+      'action.addSession': 'إضافة حصة',
+      'action.smartPlan': 'إنشاء برنامجي الدراسي',
+      'action.settings': 'الملف والإعدادات',
+      'action.print': 'طباعة',
+      'action.save': 'حفظ',
+      'action.cancel': 'إلغاء',
+      'action.confirm': 'تأكيد',
+      'tab.dashboard': 'لوحة التحكم',
+      'tab.timetable': 'الجدول الأسبوعي',
+      'tab.tasks': 'المهام والمراجعة',
+      'tab.subjects': 'المواد الدراسية',
+      'tab.progress': 'التقدم والإحصائيات',
+      'tab.generator': 'المخطط الذكي',
+      'dash.todaySchedule': 'برنامج اليوم',
+      'dash.upcomingRevisions': 'الحصص والمهام القادمة',
+      'dash.viewTasks': 'عرض المهام',
+      'dash.kpiDoneTasks': 'المهام المنجزة',
+      'dash.kpiWeeklyHours': 'الساعات المبرمجة أسبوعياً',
+      'dash.kpiCompletion': 'نسبة الإنجاز',
+      'dash.kpiDoneSessions': 'الحصص المنجزة',
+      'dash.noToday': 'لا توجد حصص مبرمجة اليوم. أضف حصة مراجعة جديدة!',
+      'dash.noUpcoming': 'لا توجد حصص أو مهام عاجلة حالياً.',
+      'tt.weekly': 'عرض الأسبوع',
+      'tt.daily': 'عرض اليوم',
+      'tt.period': 'الفترة',
+      'tt.addHere': 'إضافة',
+      'tt.disabledPeriod': 'غير مفعلة',
+      'tt.breakLabel': 'استراحة',
+      'tt.sessionsCount': '{n} حصة · {h} ساعة مبرمجة',
+      'period.morning': 'الصباح',
+      'period.afternoon': 'بعد الزوال',
+      'period.evening': 'المساء',
+      'tasks.title': 'المهام اليومية والمراجعة',
+      'tasks.add': 'مهمة جديدة',
+      'tasks.fAll': 'الكل',
+      'tasks.fToday': 'اليوم',
+      'tasks.fUpcoming': 'القادمة',
+      'tasks.fDone': 'المكتملة',
+      'tasks.fOverdue': 'المتأخرة',
+      'tasks.allSubjects': 'كل المواد',
+      'tasks.empty': 'لا توجد مهام في هذا القسم. أضف مهمة مراجعة جديدة!',
+      'tasks.titleField': 'عنوان المهمة',
+      'tasks.deadline': 'تاريخ الاستحقاق',
+      'tasks.priority': 'الأولوية',
+      'tasks.overdue': 'متأخرة',
+      'subj.title': 'إدارة المواد الدراسية',
+      'subj.loadPreset': 'تحميل مواد شعبتي',
+      'subj.add': 'إضافة مادة',
+      'subj.nameFr': 'الاسم بالفرنسية',
+      'subj.nameAr': 'الاسم بالعربية',
+      'subj.color': 'اللون',
+      'subj.planned': 'المبرمجة',
+      'subj.done': 'المنجزة',
+      'subj.tasksDone': 'المهام',
+      'prog.weeklyCompletion': 'نسبة الإنجاز الأسبوعي',
+      'prog.hoursBySubject': 'ساعات الدراسة حسب المادة',
+      'prog.bySubjectDetail': 'تفاصيل التقدم لكل مادة',
+      'prog.totalHours': 'مجموع الساعات المبرمجة',
+      'prog.doneHours': 'الساعات المنجزة',
+      'prog.doneSessions': 'الحصص المنجزة',
+      'prog.remSessions': 'الحصص المتبقية',
+      'gen.title': 'إنشاء برنامجي الدراسي تلقائياً',
+      'gen.badge': 'توزيع متوازن · يتضمن استراحات · قابل للتعديل بالكامل',
+      'gen.hoursDay': 'الساعات المتاحة يومياً',
+      'gen.studyDays': 'أيام الدراسة في الأسبوع',
+      'gen.periods': 'الفترات المفضلة',
+      'gen.mode': 'طريقة الإنشاء',
+      'gen.moreFocus': 'مواد تحتاج تركيزاً أكبر',
+      'gen.lessFocus': 'مواد تحتاج وقتاً أقل',
+      'gen.rulesHint': 'يتجنب المخطط الحصص الطويلة جداً (60-90 دقيقة كحد أقصى)، يضيف فترات راحة، يحترم أوقات الثانوية، ويدمج حصص المراجعة.',
+      'gen.branchInfo': 'الشعبة النشطة: {branch} · توزيع الساعات تلقائياً حسب المعاملات الرسمية للبكالوريا.',
+      'gen.runBtn': 'إنشاء الجدول الأسبوعي الآن',
+      'subj.coef': 'المعامل',
+      'setup.coefHintNat': 'مواد الامتحان الوطني ومعاملاتها الرسمية:',
+      'setup.coefHintReg': 'مواد الامتحان الجهوي والمراقبة المستمرة (الأولى باك):',
+      'data.title': 'البيانات المحلية والخصوصية',
+      'data.desc': 'تُحفظ جميع بياناتك تلقائياً ومحلياً في متصفحك فقط (localStorage). لا يتم إرسال أي بيانات إلى خوادم خارجية.',
+      'data.export': 'تصدير JSON',
+      'data.import': 'استيراد JSON',
+      'data.reset': 'إعادة ضبط المخطط',
+      'setup.title': 'إعداد ملفك الدراسي',
+      'setup.name': 'الاسم أو اللقب',
+      'setup.lang': 'اللغة المفضلة',
+      'setup.level': 'المستوى الدراسي',
+      'setup.branch': 'الشعبة / المسلك',
+      'setup.examDate': 'تاريخ الامتحان الوطني المستهدف',
+      'setup.loadSubjects': 'تكييف المواد حسب الشعبة؟',
+      'setup.days': 'أيام الدراسة المتاحة',
+      'setup.periodsTitle': 'فترات الدراسة القابلة للتخصيص',
+      'setup.unavailTitle': 'ساعات الثانوية والأوقات غير المتاحة',
+      'setup.presetSchool': 'إضافة أوقات الثانوية (الإثنين-الجمعة 08:30-12:30)',
+      'setup.save': 'حفظ الإعدادات',
+      'sess.day': 'اليوم',
+      'sess.period': 'الفترة',
+      'sess.start': 'وقت البداية',
+      'sess.end': 'وقت النهاية',
+      'sess.kind': 'نوع الحصة',
+      'sess.subject': 'المادة',
+      'sess.activity': 'نوع النشاط',
+      'sess.chapter': 'الدرس / المحور',
+      'sess.notes': 'ملاحظات (اختياري)',
+      'sess.targetDay': 'اليوم المستهدف',
+      'footer.desc': 'المنصة التعليمية المغربية المخصصة لنجاح تلاميذ الثانوي.',
+      'footer.nav': 'التنقل',
+      'footer.prep': 'التحضير للبكالوريا',
+      'footer.tools': 'الأدوات',
+      'footer.privacy': '100% محلي · بدون حساب · يحترم خصوصيتك',
+      'toast.saved': 'تم الحفظ تلقائياً',
+      'toast.taskDone': 'أحسنت! تم إنجاز المهمة',
+      'toast.sessionDone': 'تم إتمام الحصة بنجاح!',
+      'toast.planGenerated': 'تم إنشاء البرنامج الدراسي ({n} حصة)!',
+      'toast.exported': 'تم تحميل ملف النسخ الاحتياطي JSON',
+      'toast.imported': 'تم استيراد البيانات بنجاح',
+      'toast.importErr': 'ملف JSON غير صالح',
+      'warn.badTime': 'يجب أن يكون وقت النهاية بعد وقت البداية.',
+      'warn.overlap': 'تنبيه: هذا التوقيت يتداخل مع حصة أخرى ({info}).',
+      'warn.unavail': 'تنبيه: هذا التوقيت يقع ضمن فترة غير متاحة ({info}).',
+      'confirm.delSession': 'هل تريد حذف هذه الحصة الدراسية؟',
+      'confirm.delTask': 'هل تريد حذف هذه المهمة؟',
+      'confirm.delSubject': 'هل تريد حذف هذه المادة؟',
+      'confirm.reset': 'هل تريد إعادة ضبط المخطط بالكامل؟ لا يمكن التراجع عن هذا الإجراء.',
+      'confirm.replacePlan': 'هل تريد استبدال جدولك الحالي بالبرنامج الجديد؟',
+      'days': ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'],
+      'daysShort': ['إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'],
+      'activities': {
+        understanding: 'فهم الدرس',
+        memorization: 'الحفظ والاستيعاب',
+        exercises: 'إنجاز التمارين',
+        exam_prep: 'التحضير للامتحان',
+        revision: 'مراجعة عامة',
+        mock_exam: 'امتحان وطني تجريبي'
+      },
+      'priorities': { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' },
+      'branches': {
+        '2bac-pc': 'الثانية باك علوم فيزيائية (PC)',
+        '2bac-svt': 'الثانية باك علوم الحياة والأرض (SVT)',
+        '2bac-sma': 'الثانية باك علوم رياضية أ',
+        '2bac-smb': 'الثانية باك علوم رياضية ب',
+        '2bac-agro': 'الثانية باك علوم زراعية',
+        '2bac-ste': 'الثانية باك علوم وتكنولوجيات كهربائية (STE)',
+        '2bac-stm': 'الثانية باك علوم وتكنولوجيات ميكانيكية (STM)',
+        '2bac-eco': 'الثانية باك علوم اقتصادية',
+        '2bac-sgc': 'الثانية باك علوم التدبير المحاسباتي (SGC)',
+        '2bac-lettres': 'الثانية باك آداب',
+        '2bac-sh': 'الثانية باك علوم إنسانية',
+        '2bac-ch': 'الثانية باك علوم شرعية',
+        '2bac-la': 'الثانية باك لغة عربية (التعليم الأصيل)',
+        '2bac-arts': 'الثانية باك فنون تطبيقية',
+        '1bac-se': 'الأولى باك علوم تجريبية',
+        '1bac-sm': 'الأولى باك علوم رياضية',
+        '1bac-eco': 'الأولى باك علوم اقتصادية وتدبير',
+        '1bac-lettres': 'الأولى باك آداب وعلوم إنسانية'
+      }
+    }
+  };
+
+  /* =========================================================
+     2. SUBJECT PRESETS FOR MOROCCAN BAC BRANCHES
+     ========================================================= */
+  function getBranchSubjects(branch) {
+    const base = {
+      pc: { id: 'pc', nameFr: 'Physique-Chimie', nameAr: 'الفيزياء والكيمياء', color: '#0284c7', priority: 'high', coef: 7 },
+      math: { id: 'math', nameFr: 'Mathématiques', nameAr: 'الرياضيات', color: '#7c6fba', priority: 'high', coef: 7 },
+      svt: { id: 'svt', nameFr: 'Sciences de la Vie et de la Terre', nameAr: 'علوم الحياة والأرض', color: '#2a9d8f', priority: 'medium', coef: 5 },
+      philo: { id: 'philo', nameFr: 'Philosophie', nameAr: 'الفلسفة', color: '#e8a33d', priority: 'low', coef: 2 },
+      en: { id: 'en', nameFr: 'Anglais / 2ème Langue', nameAr: 'اللغة الإنجليزية / الأجنبية 2', color: '#0d9488', priority: 'low', coef: 2 },
+      fr: { id: 'fr', nameFr: 'Français', nameAr: 'اللغة الفرنسية', color: '#c0483f', priority: 'high', coef: 4 },
+      ei: { id: 'ei', nameFr: 'التربية الإسلامية', nameAr: 'التربية الإسلامية', color: '#16a34a', priority: 'medium', coef: 2 },
+      ar: { id: 'ar', nameFr: 'اللغة العربية', nameAr: 'اللغة العربية', color: '#d97706', priority: 'medium', coef: 2 },
+      hg: { id: 'hg', nameFr: 'Histoire-Géographie', nameAr: 'التاريخ والجغرافيا', color: '#b45309', priority: 'medium', coef: 2 },
+      si: { id: 'si', nameFr: 'Sciences de l\'Ingénieur', nameAr: 'علوم المهندس', color: '#2563eb', priority: 'high', coef: 8 },
+      sva: { id: 'sva', nameFr: 'Sciences Végétales & Animales', nameAr: 'العلوم النباتية والحيوانية', color: '#15803d', priority: 'high', coef: 5 },
+      eco: { id: 'eco', nameFr: 'Économie Générale & Stat.', nameAr: 'الاقتصاد العام والإحصاء', color: '#0284c7', priority: 'high', coef: 6 },
+      eoe: { id: 'eoe', nameFr: 'Économie & Org. Entreprises', nameAr: 'الاقتصاد والتنظيم الإداري', color: '#0d9488', priority: 'medium', coef: 3 },
+      compta: { id: 'compta', nameFr: 'Comptabilité & Maths Fin.', nameAr: 'المحاسبة والرياضيات المالية', color: '#2a9d8f', priority: 'high', coef: 4 },
+      tafsir: { id: 'tafsir', nameFr: 'Tafsir & Hadith', nameAr: 'التفسير والحديث', color: '#059669', priority: 'high', coef: 5 },
+      fiqh: { id: 'fiqh', nameFr: 'Fiqh & Oussoul', nameAr: 'الفقه والأصول', color: '#0284c7', priority: 'high', coef: 5 },
+      adab: { id: 'adab', nameFr: 'Littérature Arabe (Adab)', nameAr: 'الأدب', color: '#d97706', priority: 'high', coef: 4 },
+      tawthiq: { id: 'tawthiq', nameFr: 'Documentation (Tawthiq)', nameAr: 'التوثيق', color: '#64748b', priority: 'low', coef: 2 },
+      logha: { id: 'logha', nameFr: 'Sciences de la Langue', nameAr: 'علوم اللغة', color: '#7c6fba', priority: 'high', coef: 4 },
+      design: { id: 'design', nameFr: 'Design & Communication', nameAr: 'التصميم والتواصل', color: '#0284c7', priority: 'high', coef: 6 },
+      arts: { id: 'arts', nameFr: 'Arts Graphiques & Volumes', nameAr: 'فنون الغرافيك والحجم', color: '#7c6fba', priority: 'high', coef: 6 },
+      cultart: { id: 'cultart', nameFr: 'Culture Artistique', nameAr: 'الثقافة الفنية', color: '#e8a33d', priority: 'medium', coef: 4 }
+    };
+
+    const map = {
+      // 2ème Bac (Examen National uniquement)
+      '2bac-pc': [
+        { ...base.pc, priority: 'high', coef: 7 },
+        { ...base.math, priority: 'high', coef: 7 },
+        { ...base.svt, priority: 'medium', coef: 5 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-svt': [
+        { ...base.svt, priority: 'high', coef: 7 },
+        { ...base.math, priority: 'high', coef: 7 },
+        { ...base.pc, priority: 'medium', coef: 5 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-sma': [
+        { ...base.math, priority: 'high', coef: 9 },
+        { ...base.pc, priority: 'high', coef: 7 },
+        { ...base.svt, priority: 'medium', coef: 3 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-smb': [
+        { ...base.math, priority: 'high', coef: 9 },
+        { ...base.pc, priority: 'high', coef: 7 },
+        { ...base.si, priority: 'medium', coef: 3 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-agro': [
+        { ...base.math, priority: 'high', coef: 7 },
+        { ...base.pc, priority: 'medium', coef: 5 },
+        { ...base.svt, priority: 'medium', coef: 5 },
+        { ...base.sva, priority: 'medium', coef: 5 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-ste': [
+        { ...base.si, priority: 'high', coef: 8 },
+        { ...base.math, priority: 'high', coef: 7 },
+        { ...base.pc, priority: 'medium', coef: 5 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-stm': [
+        { ...base.si, priority: 'high', coef: 8 },
+        { ...base.math, priority: 'high', coef: 7 },
+        { ...base.pc, priority: 'medium', coef: 5 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-eco': [
+        { ...base.eco, priority: 'high', coef: 6 },
+        { ...base.compta, priority: 'high', coef: 4 },
+        { ...base.math, priority: 'high', coef: 4 },
+        { ...base.eoe, priority: 'medium', coef: 3 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-sgc': [
+        { ...base.compta, priority: 'high', coef: 6 },
+        { ...base.eoe, priority: 'high', coef: 6 },
+        { ...base.math, priority: 'high', coef: 4 },
+        { ...base.eco, priority: 'medium', coef: 3 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-lettres': [
+        { ...base.ar, priority: 'high', coef: 4 },
+        { ...base.en, priority: 'high', coef: 4 },
+        { ...base.philo, priority: 'medium', coef: 3 },
+        { ...base.hg, priority: 'medium', coef: 3 }
+      ],
+      '2bac-sh': [
+        { ...base.hg, priority: 'high', coef: 4 },
+        { ...base.philo, priority: 'high', coef: 4 },
+        { ...base.ar, priority: 'medium', coef: 3 },
+        { ...base.en, priority: 'medium', coef: 3 }
+      ],
+      '2bac-ch': [
+        { ...base.tafsir, priority: 'high', coef: 5 },
+        { ...base.fiqh, priority: 'high', coef: 5 },
+        { ...base.adab, priority: 'medium', coef: 4 },
+        { ...base.tawthiq, priority: 'low', coef: 2 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-la': [
+        { ...base.adab, priority: 'high', coef: 5 },
+        { ...base.logha, priority: 'high', coef: 4 },
+        { ...base.tafsir, priority: 'high', coef: 4 },
+        { ...base.hg, priority: 'medium', coef: 3 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      '2bac-arts': [
+        { ...base.design, priority: 'high', coef: 6 },
+        { ...base.arts, priority: 'high', coef: 6 },
+        { ...base.cultart, priority: 'medium', coef: 4 },
+        { ...base.philo, priority: 'low', coef: 2 },
+        { ...base.en, priority: 'low', coef: 2 }
+      ],
+      // 1ère Bac (Régional + Contrôle Continu)
+      '1bac-se': [
+        { ...base.fr, priority: 'high', coef: 4 },
+        { ...base.ar, priority: 'medium', coef: 2 },
+        { ...base.ei, priority: 'medium', coef: 2 },
+        { ...base.hg, priority: 'medium', coef: 2 },
+        { ...base.math, priority: 'high', coef: 7 },
+        { ...base.pc, priority: 'high', coef: 7 },
+        { ...base.svt, priority: 'high', coef: 7 }
+      ],
+      '1bac-sm': [
+        { ...base.fr, priority: 'high', coef: 4 },
+        { ...base.ar, priority: 'medium', coef: 2 },
+        { ...base.ei, priority: 'medium', coef: 2 },
+        { ...base.hg, priority: 'medium', coef: 2 },
+        { ...base.math, priority: 'high', coef: 9 },
+        { ...base.pc, priority: 'high', coef: 7 }
+      ],
+      '1bac-eco': [
+        { ...base.fr, priority: 'high', coef: 3 },
+        { ...base.ar, priority: 'medium', coef: 2 },
+        { ...base.ei, priority: 'medium', coef: 2 },
+        { ...base.hg, priority: 'medium', coef: 3 },
+        { ...base.eco, priority: 'high', coef: 6 },
+        { ...base.compta, priority: 'high', coef: 4 },
+        { ...base.math, priority: 'high', coef: 4 }
+      ],
+      '1bac-lettres': [
+        { ...base.fr, priority: 'high', coef: 4 },
+        { ...base.ei, priority: 'medium', coef: 2 },
+        { ...base.math, priority: 'low', coef: 1 },
+        { ...base.ar, priority: 'high', coef: 4 },
+        { ...base.hg, priority: 'high', coef: 3 },
+        { ...base.philo, priority: 'medium', coef: 3 }
+      ]
+    };
+
+    return map[branch] || map['2bac-pc'];
+  }
+
+  function getDefaultExamDate() {
+    const now = new Date();
+    const yr = now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
+    return `${yr}-06-08`;
+  }
+
+  function createDefaultState() {
+    return {
+      profile: {
+        setupDone: false,
+        name: '',
+        level: '2bac',
+        branch: '2bac-pc',
+        lang: 'fr',
+        examDate: getDefaultExamDate(),
+        availableDays: [0, 1, 2, 3, 4, 5, 6],
+        periods: {
+          morning: { enabled: true, start: '08:00', end: '12:00' },
+          afternoon: { enabled: true, start: '14:00', end: '18:00' },
+          evening: { enabled: true, start: '19:00', end: '22:00' }
+        },
+        unavailableSlots: []
+      },
+      subjects: getBranchSubjects('2bac-pc'),
+      sessions: [],
+      tasks: []
+    };
+  }
+
+  /* =========================================================
+     3. STATE & STORAGE MANAGEMENT
+     ========================================================= */
+  let state = loadState();
+  let ui = {
+    activeTab: 'dashboard',
+    timetableView: 'weekly',
+    selectedDay: getJsTodayIndex(),
+    taskFilter: 'all',
+    taskSubjectFilter: 'all',
+    genDays: [0, 1, 2, 3, 4, 5, 6],
+    genPeriods: ['afternoon', 'evening'],
+    genMore: [],
+    genLess: [],
+    confirmCallback: null
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const def = createDefaultState();
+      return {
+        profile: {
+          ...def.profile,
+          ...(parsed.profile || {}),
+          periods: {
+            morning: { ...def.profile.periods.morning, ...((parsed.profile && parsed.profile.periods && parsed.profile.periods.morning) || {}) },
+            afternoon: { ...def.profile.periods.afternoon, ...((parsed.profile && parsed.profile.periods && parsed.profile.periods.afternoon) || {}) },
+            evening: { ...def.profile.periods.evening, ...((parsed.profile && parsed.profile.periods && parsed.profile.periods.evening) || {}) }
+          },
+          unavailableSlots: Array.isArray(parsed.profile && parsed.profile.unavailableSlots) ? parsed.profile.unavailableSlots : []
+        },
+        subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : def.subjects,
+        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+      };
+    } catch (e) {
+      return createDefaultState();
+    }
+  }
+
+  function saveState(silent = false) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!silent) showToast(t('toast.saved'));
+    } catch (e) {
+      console.error('Storage save error:', e);
+    }
+  }
+
+  /* =========================================================
+     4. UTILITIES
+     ========================================================= */
+  function uid(prefix = 'id') {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function t(key, vars = {}) {
+    const lang = state.profile.lang || 'fr';
+    let str = (I18N[lang] && I18N[lang][key]) || I18N.fr[key] || key;
+    if (typeof str === 'string') {
+      Object.keys(vars).forEach(k => {
+        str = str.replace(`{${k}}`, vars[k]);
+      });
+    }
+    return str;
+  }
+
+  function getDayNames(short = false) {
+    const lang = state.profile.lang || 'fr';
+    return I18N[lang][short ? 'daysShort' : 'days'];
+  }
+
+  function getJsTodayIndex() {
+    const d = new Date().getDay(); // 0=Sun..6=Sat
+    return d === 0 ? 6 : d - 1; // 0=Mon..6=Sun
+  }
+
+  function getTodayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function timeToMin(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return 0;
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function minToTime(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function durationHours(start, end) {
+    const diff = timeToMin(end) - timeToMin(start);
+    return diff > 0 ? diff / 60 : 0;
+  }
+
+  function formatHours(h) {
+    const rounded = Math.round(h * 10) / 10;
+    return Number.isInteger(rounded) ? `${rounded}h` : `${rounded.toFixed(1)}h`;
+  }
+
+  function getSubject(subjectId) {
+    return state.subjects.find(s => s.id === subjectId) || null;
+  }
+
+  function getSubjectName(subj) {
+    if (!subj) return state.profile.lang === 'ar' ? 'مادة عامة' : 'Matière';
+    return state.profile.lang === 'ar' ? (subj.nameAr || subj.nameFr) : subj.nameFr;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg, icon = 'fa-circle-check') {
+    const wrap = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `<i class="fas ${icon}"></i><span>${escapeHtml(msg)}</span>`;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      el.style.transition = 'all 0.25s ease';
+      setTimeout(() => el.remove(), 250);
+    }, 2600);
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function askConfirm(message, onConfirm) {
+    document.getElementById('confirmMessage').textContent = message;
+    ui.confirmCallback = onConfirm;
+    openModal('confirmModal');
+  }
+
+  /* =========================================================
+     5. LANGUAGE & STATIC I18N APPLICATION
+     ========================================================= */
+  function applyLanguage() {
+    const lang = state.profile.lang || 'fr';
+    const root = document.getElementById('htmlRoot');
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('actif', btn.dataset.lang === lang);
+    });
+
+    document.querySelectorAll('[data-t]').forEach(el => {
+      const key = el.getAttribute('data-t');
+      const txt = t(key);
+      if (typeof txt === 'string') el.textContent = txt;
+    });
+
+    updateSelectTranslations();
+    renderAll();
+  }
+
+  function updateSelectTranslations() {
+    const lang = state.profile.lang || 'fr';
+    const dict = I18N[lang];
+
+    // Period selects
+    ['sessPeriod', 'moveTargetPeriod'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      const val = sel.value || 'morning';
+      sel.innerHTML = `
+        <option value="morning">${dict['period.morning']}</option>
+        <option value="afternoon">${dict['period.afternoon']}</option>
+        <option value="evening">${dict['period.evening']}</option>
+      `;
+      sel.value = val;
+    });
+
+    // Session kind
+    const sessType = document.getElementById('sessType');
+    if (sessType) {
+      const v = sessType.value || 'study';
+      sessType.innerHTML = lang === 'ar'
+        ? `<option value="study">حصة دراسة</option><option value="break">استراحة</option>`
+        : `<option value="study">Séance d'étude</option><option value="break">Pause / Repos</option>`;
+      sessType.value = v;
+    }
+
+    // Activity types
+    const sessAct = document.getElementById('sessActivity');
+    if (sessAct) {
+      const v = sessAct.value || 'understanding';
+      sessAct.innerHTML = Object.entries(dict.activities)
+        .map(([k, label]) => `<option value="${k}">${escapeHtml(label)}</option>`).join('');
+      sessAct.value = v;
+    }
+
+    // Priorities
+    ['taskPriority', 'subjPriority'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const v = sel.value || 'medium';
+      sel.innerHTML = `
+        <option value="high">${dict.priorities.high}</option>
+        <option value="medium">${dict.priorities.medium}</option>
+        <option value="low">${dict.priorities.low}</option>
+      `;
+      sel.value = v;
+    });
+
+    // Generator mode
+    const genMode = document.getElementById('genMode');
+    if (genMode) {
+      const v = genMode.value || 'replace';
+      genMode.innerHTML = lang === 'ar'
+        ? `<option value="replace">استبدال الجدول الحالي</option><option value="append">ملء الأوقات الفارغة فقط</option>`
+        : `<option value="replace">Remplacer l'emploi du temps actuel</option><option value="append">Compléter les créneaux libres uniquement</option>`;
+      genMode.value = v;
+    }
+
+    // Day selects
+    const days = getDayNames();
+    ['sessDay', 'moveTargetDay', 'unavailDay'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const v = sel.value || '0';
+      sel.innerHTML = days.map((d, i) => `<option value="${i}">${escapeHtml(d)}</option>`).join('');
+      sel.value = v;
+    });
+
+    // Profile branch labels
+    const profBranch = document.getElementById('profBranch');
+    if (profBranch) {
+      const v = profBranch.value || state.profile.branch;
+      profBranch.innerHTML = Object.entries(dict.branches)
+        .map(([k, label]) => `<option value="${k}">${escapeHtml(label)}</option>`).join('');
+      profBranch.value = v;
+    }
+
+    // Profile level & subject adaptation
+    const profLevel = document.getElementById('profLevel');
+    if (profLevel) {
+      const v = profLevel.value || state.profile.level || '2bac';
+      profLevel.innerHTML = lang === 'ar'
+        ? `<option value="2bac">الثانية بكالوريا</option><option value="1bac">الأولى بكالوريا</option><option value="tc">الجذع المشترك</option>`
+        : `<option value="2bac">2ème Baccalauréat</option><option value="1bac">1ère Baccalauréat</option><option value="tc">Tronc Commun</option>`;
+      profLevel.value = v;
+    }
+    const profAdapt = document.getElementById('profAdaptSubjects');
+    if (profAdapt) {
+      const v = profAdapt.value || 'auto';
+      profAdapt.innerHTML = lang === 'ar'
+        ? `<option value="auto">تلقائي (إذا كانت القائمة فارغة)</option><option value="yes">نعم، تحميل مواد هذه الشعبة</option><option value="no">لا، الاحتفاظ بموادي الحالية</option>`
+        : `<option value="auto">Automatique (uniquement si liste vide)</option><option value="yes">Oui, charger les matières de cette filière</option><option value="no">Non, garder mes matières actuelles</option>`;
+      profAdapt.value = v;
+    }
+  }
+
+  /* =========================================================
+     6. DYNAMIC METRICS CALCULATION
+     ========================================================= */
+  function computeStats() {
+    const studySessions = state.sessions.filter(s => !s.isBreak);
+    const totalPlannedHours = studySessions.reduce((acc, s) => acc + durationHours(s.start, s.end), 0);
+    const completedSessions = studySessions.filter(s => s.completed);
+    const completedHours = completedSessions.reduce((acc, s) => acc + durationHours(s.start, s.end), 0);
+    const remainingSessions = studySessions.length - completedSessions.length;
+
+    const totalTasks = state.tasks.length;
+    const completedTasks = state.tasks.filter(tk => tk.completed).length;
+
+    const totalItems = studySessions.length + totalTasks;
+    const doneItems = completedSessions.length + completedTasks;
+    const completionPct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+    const sessionPct = studySessions.length > 0 ? Math.round((completedSessions.length / studySessions.length) * 100) : 0;
+
+    const bySubject = {};
+    state.subjects.forEach(subj => {
+      bySubject[subj.id] = {
+        plannedHours: 0,
+        completedHours: 0,
+        sessionsCount: 0,
+        doneSessionsCount: 0,
+        tasksCount: 0,
+        doneTasksCount: 0
+      };
+    });
+
+    studySessions.forEach(s => {
+      if (!bySubject[s.subjectId]) return;
+      const hrs = durationHours(s.start, s.end);
+      bySubject[s.subjectId].plannedHours += hrs;
+      bySubject[s.subjectId].sessionsCount += 1;
+      if (s.completed) {
+        bySubject[s.subjectId].completedHours += hrs;
+        bySubject[s.subjectId].doneSessionsCount += 1;
+      }
+    });
+
+    state.tasks.forEach(tk => {
+      if (!bySubject[tk.subjectId]) return;
+      bySubject[tk.subjectId].tasksCount += 1;
+      if (tk.completed) bySubject[tk.subjectId].doneTasksCount += 1;
+    });
+
+    return {
+      totalPlannedHours,
+      completedHours,
+      totalSessions: studySessions.length,
+      completedSessionsCount: completedSessions.length,
+      remainingSessions,
+      totalTasks,
+      completedTasks,
+      completionPct,
+      sessionPct,
+      bySubject
+    };
+  }
+
+  /* =========================================================
+     7. RENDERING FUNCTIONS
+     ========================================================= */
+  function renderAll() {
+    const stats = computeStats();
+    renderHero();
+    renderBadges(stats);
+    renderDashboard(stats);
+    renderTimetable();
+    renderTasks();
+    renderSubjects(stats);
+    renderProgress(stats);
+    renderGeneratorControls();
+  }
+
+  function renderHero() {
+    const name = state.profile.name.trim();
+    document.getElementById('heroGreeting').textContent = name
+      ? t('hero.welcome', { name })
+      : t('hero.welcomeDefault');
+
+    const branchLabel = (I18N[state.profile.lang].branches[state.profile.branch]) || state.profile.branch;
+    document.getElementById('heroBranchPill').innerHTML = `<i class="fas fa-graduation-cap"></i> <span>${escapeHtml(branchLabel)}</span>`;
+
+    const locale = state.profile.lang === 'ar' ? 'ar-MA' : 'fr-FR';
+    const todayFormatted = new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('heroTodayPill').innerHTML = `<i class="fas fa-calendar-day"></i> <span>${escapeHtml(todayFormatted)}</span>`;
+
+    const target = new Date(`${state.profile.examDate}T08:00:00`);
+    const now = new Date();
+    const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    const countdownText = diffDays > 0 ? t('hero.daysLeft', { days: diffDays }) : t('hero.examPassed');
+    document.getElementById('heroCountdownPill').innerHTML = `<i class="fas fa-hourglass-half"></i> <span><strong>${escapeHtml(countdownText)}</strong> (${escapeHtml(state.profile.examDate)})</span>`;
+  }
+
+  function renderBadges(stats) {
+    document.getElementById('badgeSessions').textContent = stats.totalSessions;
+    const pendingTasks = stats.totalTasks - stats.completedTasks;
+    document.getElementById('badgeTasks').textContent = pendingTasks;
+  }
+
+  function renderDashboard(stats) {
+    const kpiWrap = document.getElementById('dashKpis');
+    kpiWrap.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('dash.kpiDoneTasks'))}</span><span class="kpi-icon"><i class="fas fa-check-double"></i></span></div>
+        <div class="kpi-value">${stats.completedTasks}<span style="font-size:1rem;color:var(--gray);">/${stats.totalTasks}</span></div>
+        <div class="kpi-sub">${escapeHtml(t('tasks.title'))}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('dash.kpiWeeklyHours'))}</span><span class="kpi-icon"><i class="fas fa-clock"></i></span></div>
+        <div class="kpi-value">${formatHours(stats.totalPlannedHours)}</div>
+        <div class="kpi-sub">${formatHours(stats.completedHours)} ${escapeHtml(t('subj.done').toLowerCase())}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('dash.kpiCompletion'))}</span><span class="kpi-icon"><i class="fas fa-chart-pie"></i></span></div>
+        <div class="kpi-value">${stats.completionPct}%</div>
+        <div class="kpi-sub"><div class="progress-track" style="margin-top:4px;"><div class="progress-fill" style="width:${stats.completionPct}%;background:var(--primary-light);"></div></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('dash.kpiDoneSessions'))}</span><span class="kpi-icon"><i class="fas fa-calendar-check"></i></span></div>
+        <div class="kpi-value">${stats.completedSessionsCount}<span style="font-size:1rem;color:var(--gray);">/${stats.totalSessions}</span></div>
+        <div class="kpi-sub">${stats.remainingSessions} ${escapeHtml(t('prog.remSessions').toLowerCase())}</div>
+      </div>
+    `;
+
+    // Today's schedule
+    const todayIdx = getJsTodayIndex();
+    const todaySessions = state.sessions
+      .filter(s => s.day === todayIdx)
+      .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+
+    const todayWrap = document.getElementById('dashTodayList');
+    if (!todaySessions.length) {
+      todayWrap.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-plus"></i><p>${escapeHtml(t('dash.noToday'))}</p><button type="button" class="btn btn-cyan btn-sm" onclick="window.__openAddForToday()"><i class="fas fa-plus"></i> ${escapeHtml(t('action.addSession'))}</button></div>`;
+    } else {
+      todayWrap.innerHTML = todaySessions.map(s => renderAgendaItemHtml(s)).join('');
+    }
+
+    // Upcoming sessions (next days) + urgent tasks
+    const upcomingWrap = document.getElementById('dashUpcomingList');
+    const upcomingSessions = state.sessions
+      .filter(s => !s.isBreak && !s.completed && s.day !== todayIdx)
+      .sort((a, b) => {
+        const da = (a.day - todayIdx + 7) % 7;
+        const db = (b.day - todayIdx + 7) % 7;
+        return da !== db ? da - db : timeToMin(a.start) - timeToMin(b.start);
+      })
+      .slice(0, 4);
+
+    const urgentTasks = state.tasks
+      .filter(tk => !tk.completed)
+      .sort((a, b) => a.deadline.localeCompare(b.deadline))
+      .slice(0, 3);
+
+    if (!upcomingSessions.length && !urgentTasks.length) {
+      upcomingWrap.innerHTML = `<div class="empty-state"><i class="fas fa-sparkles"></i><p>${escapeHtml(t('dash.noUpcoming'))}</p></div>`;
+    } else {
+      const days = getDayNames(true);
+      const sessHtml = upcomingSessions.map(s => {
+        const subj = getSubject(s.subjectId);
+        const color = subj ? subj.color : '#0284c7';
+        const actLabel = I18N[state.profile.lang].activities[s.activity] || s.activity;
+        return `
+          <div class="agenda-item" style="border-inline-start-color:${color};">
+            <span class="agenda-time">${escapeHtml(days[s.day])} · ${escapeHtml(s.start)}</span>
+            <div class="agenda-info">
+              <div class="agenda-title">${escapeHtml(getSubjectName(subj))} — ${escapeHtml(s.chapter || actLabel)}</div>
+              <div class="agenda-meta"><span>${escapeHtml(actLabel)}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const tasksHtml = urgentTasks.map(tk => {
+        const subj = getSubject(tk.subjectId);
+        const color = subj ? subj.color : '#e8a33d';
+        return `
+          <div class="agenda-item" style="border-inline-start-color:${color};">
+            <span class="agenda-time"><i class="fas fa-list-check"></i> ${escapeHtml(tk.deadline)}</span>
+            <div class="agenda-info">
+              <div class="agenda-title">${escapeHtml(tk.title)}</div>
+              <div class="agenda-meta"><span>${escapeHtml(getSubjectName(subj))}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      upcomingWrap.innerHTML = sessHtml + tasksHtml;
+    }
+  }
+
+  function renderAgendaItemHtml(s) {
+    const subj = getSubject(s.subjectId);
+    const color = s.isBreak ? '#e8a33d' : (subj ? subj.color : '#0284c7');
+    const title = s.isBreak ? t('tt.breakLabel') : `${getSubjectName(subj)}${s.chapter ? ' — ' + s.chapter : ''}`;
+    const actLabel = s.isBreak ? t('tt.breakLabel') : (I18N[state.profile.lang].activities[s.activity] || '');
+    return `
+      <div class="agenda-item ${s.completed ? 'done' : ''}" style="border-inline-start-color:${color};">
+        <span class="agenda-time">${escapeHtml(s.start)} - ${escapeHtml(s.end)}</span>
+        <div class="agenda-info">
+          <div class="agenda-title">${escapeHtml(title)}</div>
+          <div class="agenda-meta"><span>${escapeHtml(actLabel)}</span></div>
+        </div>
+        ${!s.isBreak ? `
+          <button type="button" class="sc-btn check-btn ${s.completed ? 'checked' : ''}" onclick="window.__toggleSession('${s.id}')" title="Valider">
+            <i class="fas fa-check"></i>
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* =========================================================
+     8. WEEKLY & DAILY TIMETABLE RENDERING
+     ========================================================= */
+  function renderTimetable() {
+    const studyCount = state.sessions.filter(s => !s.isBreak).length;
+    const totalH = state.sessions.filter(s => !s.isBreak).reduce((acc, s) => acc + durationHours(s.start, s.end), 0);
+    document.getElementById('ttSummaryText').textContent = t('tt.sessionsCount', { n: studyCount, h: (Math.round(totalH * 10) / 10) });
+
+    // Print header metadata
+    const branchLabel = (I18N[state.profile.lang].branches[state.profile.branch]) || state.profile.branch;
+    document.getElementById('printMeta').textContent = `${state.profile.name || 'Élève'} · ${branchLabel} · Exam: ${state.profile.examDate}`;
+    document.getElementById('printDate').textContent = new Date().toLocaleDateString();
+
+    const weeklyEl = document.getElementById('weeklyViewContainer');
+    const dailyEl = document.getElementById('dailyViewContainer');
+
+    document.getElementById('btnViewWeekly').classList.toggle('active', ui.timetableView === 'weekly');
+    document.getElementById('btnViewDaily').classList.toggle('active', ui.timetableView === 'daily');
+
+    if (ui.timetableView === 'weekly') {
+      weeklyEl.style.display = 'block';
+      dailyEl.style.display = 'none';
+      renderWeeklyGrid(weeklyEl);
+    } else {
+      weeklyEl.style.display = 'none';
+      dailyEl.style.display = 'block';
+      renderDailyGrid(dailyEl);
+    }
+  }
+
+  function renderWeeklyGrid(container) {
+    const days = getDayNames();
+    const todayIdx = getJsTodayIndex();
+    const periods = [
+      { key: 'morning', icon: 'fa-sun', label: t('period.morning'), cfg: state.profile.periods.morning },
+      { key: 'afternoon', icon: 'fa-cloud-sun', label: t('period.afternoon'), cfg: state.profile.periods.afternoon },
+      { key: 'evening', icon: 'fa-moon', label: t('period.evening'), cfg: state.profile.periods.evening }
+    ];
+
+    let html = `<table class="weekly-grid"><thead><tr><th class="period-col-head">${escapeHtml(t('tt.period'))}</th>`;
+    days.forEach((d, idx) => {
+      const isAvail = state.profile.availableDays.includes(idx);
+      const isToday = idx === todayIdx;
+      html += `<th class="${isToday ? 'is-today-col' : ''} ${!isAvail ? 'is-off-day' : ''}">${escapeHtml(d)}<span class="day-status-dot"></span></th>`;
+    });
+    html += `</tr></thead><tbody>`;
+
+    periods.forEach(per => {
+      html += `<tr><th class="period-cell-head">
+        <div class="period-name"><i class="fas ${per.icon}" style="color:var(--accent-dark);"></i> ${escapeHtml(per.label)}</div>
+        <div class="period-hours">${escapeHtml(per.cfg.start)} – ${escapeHtml(per.cfg.end)}</div>
+        ${!per.cfg.enabled ? `<span class="period-disabled-tag">${escapeHtml(t('tt.disabledPeriod'))}</span>` : ''}
+      </th>`;
+
+      days.forEach((_, dayIdx) => {
+        const isToday = dayIdx === todayIdx;
+        const isOff = !state.profile.availableDays.includes(dayIdx) || !per.cfg.enabled;
+        const cellSessions = state.sessions
+          .filter(s => s.day === dayIdx && s.period === per.key)
+          .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+
+        const unavailMatches = getUnavailableForPeriod(dayIdx, per.cfg.start, per.cfg.end);
+        const unavailBadge = unavailMatches.length
+          ? `<span class="unavail-badge" title="${escapeHtml(unavailMatches.map(u => `${u.label} (${u.start}-${u.end})`).join(', '))}"><i class="fas fa-school"></i> ${escapeHtml(unavailMatches[0].label || unavailMatches[0].start)}</span>`
+          : '';
+
+        html += `<td class="slot-cell ${isToday ? 'is-today-cell' : ''} ${isOff ? 'is-off-cell' : ''}">
+          <div class="slot-cell-head">
+            ${unavailBadge}
+            <button type="button" class="slot-add-btn" onclick="window.__openAddSession(${dayIdx}, '${per.key}')" title="${escapeHtml(t('tt.addHere'))}"><i class="fas fa-plus"></i></button>
+          </div>
+          <div class="sessions-stack">
+            ${cellSessions.length
+              ? cellSessions.map(s => renderSessionCardHtml(s)).join('')
+              : `<div class="slot-empty-hint" onclick="window.__openAddSession(${dayIdx}, '${per.key}')">+ ${escapeHtml(t('tt.addHere'))}</div>`
+            }
+          </div>
+        </td>`;
+      });
+
+      html += `</tr>`;
+    });
+
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+  }
+
+  function renderDailyGrid(container) {
+    const days = getDayNames();
+    const pills = days.map((d, idx) => `
+      <button type="button" class="day-pill ${ui.selectedDay === idx ? 'active' : ''}" onclick="window.__selectDailyDay(${idx})">${escapeHtml(d)}</button>
+    `).join('');
+
+    const periods = [
+      { key: 'morning', icon: 'fa-sun', label: t('period.morning'), cfg: state.profile.periods.morning },
+      { key: 'afternoon', icon: 'fa-cloud-sun', label: t('period.afternoon'), cfg: state.profile.periods.afternoon },
+      { key: 'evening', icon: 'fa-moon', label: t('period.evening'), cfg: state.profile.periods.evening }
+    ];
+
+    const boxes = periods.map(per => {
+      const list = state.sessions
+        .filter(s => s.day === ui.selectedDay && s.period === per.key)
+        .sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
+
+      return `
+        <div class="daily-period-box">
+          <div class="daily-period-head">
+            <div>
+              <strong><i class="fas ${per.icon}" style="color:var(--accent-dark);"></i> ${escapeHtml(per.label)}</strong>
+              <div class="period-hours">${escapeHtml(per.cfg.start)} – ${escapeHtml(per.cfg.end)}</div>
+            </div>
+            <button type="button" class="btn btn-cyan btn-xs" onclick="window.__openAddSession(${ui.selectedDay}, '${per.key}')"><i class="fas fa-plus"></i> ${escapeHtml(t('tt.addHere'))}</button>
+          </div>
+          <div class="sessions-stack">
+            ${list.length
+              ? list.map(s => renderSessionCardHtml(s)).join('')
+              : `<div class="slot-empty-hint" onclick="window.__openAddSession(${ui.selectedDay}, '${per.key}')">+ ${escapeHtml(t('tt.addHere'))}</div>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="daily-day-pills">${pills}</div>
+      <div class="daily-periods-grid">${boxes}</div>
+    `;
+  }
+
+  function renderSessionCardHtml(s) {
+    const subj = getSubject(s.subjectId);
+    const color = s.isBreak ? '#e8a33d' : (subj ? subj.color : '#0284c7');
+    const actIcons = {
+      understanding: 'fa-lightbulb',
+      memorization: 'fa-brain',
+      exercises: 'fa-pen-to-square',
+      exam_prep: 'fa-file-signature',
+      revision: 'fa-rotate',
+      mock_exam: 'fa-award'
+    };
+    const actIcon = actIcons[s.activity] || 'fa-book';
+    const actLabel = I18N[state.profile.lang].activities[s.activity] || s.activity;
+
+    if (s.isBreak) {
+      return `
+        <div class="session-card is-break">
+          <div class="sc-top">
+            <span class="sc-time">${escapeHtml(s.start)} – ${escapeHtml(s.end)}</span>
+            <span class="sc-activity"><i class="fas fa-mug-hot" style="color:var(--accent-dark);"></i></span>
+          </div>
+          <div class="sc-chapter">${escapeHtml(s.chapter || t('tt.breakLabel'))}</div>
+          <div class="sc-actions">
+            <button type="button" class="sc-btn" onclick="window.__openEditSession('${s.id}')" title="Modifier"><i class="fas fa-pen"></i></button>
+            <button type="button" class="sc-btn del-btn" onclick="window.__deleteSession('${s.id}')" title="Supprimer"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="session-card ${s.completed ? 'completed' : ''}" style="border-inline-start-color:${color};">
+        <div class="sc-top">
+          <span class="sc-time">${escapeHtml(s.start)} – ${escapeHtml(s.end)}</span>
+          ${s.notes ? `<i class="fas fa-sticky-note sc-notes-dot" title="${escapeHtml(s.notes)}"></i>` : ''}
+        </div>
+        <span class="sc-subject" style="background:${color};">${escapeHtml(getSubjectName(subj))}</span>
+        ${s.chapter ? `<div class="sc-chapter">${escapeHtml(s.chapter)}</div>` : ''}
+        <div class="sc-activity"><i class="fas ${actIcon}" style="color:${color};"></i> <span>${escapeHtml(actLabel)}</span></div>
+        <div class="sc-actions">
+          <button type="button" class="sc-btn check-btn ${s.completed ? 'checked' : ''}" onclick="window.__toggleSession('${s.id}')" title="Valider"><i class="fas fa-check"></i></button>
+          <button type="button" class="sc-btn" onclick="window.__openEditSession('${s.id}')" title="Modifier"><i class="fas fa-pen"></i></button>
+          <button type="button" class="sc-btn" onclick="window.__openMoveModal('${s.id}', 'duplicate')" title="Dupliquer"><i class="fas fa-copy"></i></button>
+          <button type="button" class="sc-btn" onclick="window.__openMoveModal('${s.id}', 'move')" title="Déplacer"><i class="fas fa-arrows-left-right"></i></button>
+          <button type="button" class="sc-btn del-btn" onclick="window.__deleteSession('${s.id}')" title="Supprimer"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    `;
+  }
+
+  function getUnavailableForPeriod(dayIdx, pStart, pEnd) {
+    const ps = timeToMin(pStart);
+    const pe = timeToMin(pEnd);
+    return (state.profile.unavailableSlots || []).filter(slot => {
+      if (Number(slot.day) !== dayIdx) return false;
+      const ss = timeToMin(slot.start);
+      const se = timeToMin(slot.end);
+      return ss < pe && se > ps;
+    });
+  }
+
+  /* =========================================================
+     9. TASKS RENDERING
+     ========================================================= */
+  function renderTasks() {
+    const subjFilter = document.getElementById('taskSubjectFilter');
+    const prevVal = subjFilter.value || 'all';
+    subjFilter.innerHTML = `<option value="all">${escapeHtml(t('tasks.allSubjects'))}</option>` +
+      state.subjects.map(s => `<option value="${s.id}">${escapeHtml(getSubjectName(s))}</option>`).join('');
+    subjFilter.value = prevVal === 'all' || state.subjects.some(s => s.id === prevVal) ? prevVal : 'all';
+    ui.taskSubjectFilter = subjFilter.value;
+
+    const todayISO = getTodayISO();
+    const filtered = state.tasks.filter(tk => {
+      if (ui.taskSubjectFilter !== 'all' && tk.subjectId !== ui.taskSubjectFilter) return false;
+      if (ui.taskFilter === 'today') return tk.deadline === todayISO && !tk.completed;
+      if (ui.taskFilter === 'upcoming') return tk.deadline > todayISO && !tk.completed;
+      if (ui.taskFilter === 'completed') return tk.completed;
+      if (ui.taskFilter === 'overdue') return tk.deadline < todayISO && !tk.completed;
+      return true;
+    }).sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      return a.deadline.localeCompare(b.deadline);
+    });
+
+    const listEl = document.getElementById('tasksList');
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="empty-state"><i class="fas fa-clipboard-check"></i><p>${escapeHtml(t('tasks.empty'))}</p><button type="button" class="btn btn-accent btn-sm" onclick="window.__openNewTask()"><i class="fas fa-plus"></i> ${escapeHtml(t('tasks.add'))}</button></div>`;
+      return;
+    }
+
+    const prioDict = I18N[state.profile.lang].priorities;
+    listEl.innerHTML = filtered.map(tk => {
+      const subj = getSubject(tk.subjectId);
+      const color = subj ? subj.color : '#0284c7';
+      const isOverdue = !tk.completed && tk.deadline < todayISO;
+      return `
+        <div class="task-row ${tk.completed ? 'completed' : ''}" id="taskRow_${tk.id}" style="border-inline-start-color:${color};">
+          <div class="task-left">
+            <button type="button" class="task-check" onclick="window.__toggleTask('${tk.id}')" aria-label="Toggle task">
+              <i class="fas fa-check"></i>
+            </button>
+            <div>
+              <div class="task-title">${escapeHtml(tk.title)}</div>
+              <div class="task-meta">
+                <span style="font-weight:700;color:${color};">${escapeHtml(getSubjectName(subj))}</span>
+                ${tk.chapter ? `<span>· ${escapeHtml(tk.chapter)}</span>` : ''}
+                <span><i class="fas fa-calendar"></i> ${escapeHtml(tk.deadline)}</span>
+                <span class="prio-badge prio-${tk.priority}">${escapeHtml(prioDict[tk.priority] || tk.priority)}</span>
+                ${isOverdue ? `<span class="overdue-tag">${escapeHtml(t('tasks.overdue'))}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-outline btn-xs" onclick="window.__openEditTask('${tk.id}')"><i class="fas fa-pen"></i></button>
+            <button type="button" class="btn btn-danger btn-xs" onclick="window.__deleteTask('${tk.id}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* =========================================================
+     10. SUBJECTS & PROGRESS RENDERING
+     ========================================================= */
+  function renderSubjects(stats) {
+    const grid = document.getElementById('subjectsGrid');
+    const prioDict = I18N[state.profile.lang].priorities;
+    grid.innerHTML = state.subjects.map(subj => {
+      const st = stats.bySubject[subj.id] || { plannedHours: 0, completedHours: 0, sessionsCount: 0, doneSessionsCount: 0, tasksCount: 0, doneTasksCount: 0 };
+      const totalItems = st.sessionsCount + st.tasksCount;
+      const doneItems = st.doneSessionsCount + st.doneTasksCount;
+      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      return `
+        <div class="subject-card" style="border-top-color:${subj.color};">
+          <div class="subj-head">
+            <div class="subj-name-wrap">
+              <span class="subj-color-dot" style="background:${subj.color};"></span>
+              <div>
+                <div class="subj-title">${escapeHtml(getSubjectName(subj))}</div>
+                <span class="subj-prio">${escapeHtml(prioDict[subj.priority] || subj.priority)}</span>
+                ${subj.coef ? `<span class="subj-prio" style="background:var(--cyan-soft);border-color:var(--cyan);color:#0c4a6e;">${escapeHtml(t('subj.coef'))} ${subj.coef}</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="sc-btn" onclick="window.__openEditSubject('${subj.id}')"><i class="fas fa-pen"></i></button>
+              <button type="button" class="sc-btn del-btn" onclick="window.__deleteSubject('${subj.id}')"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+          <div class="subj-stats">
+            <div class="subj-stat"><strong>${formatHours(st.plannedHours)}</strong><span>${escapeHtml(t('subj.planned'))}</span></div>
+            <div class="subj-stat"><strong>${formatHours(st.completedHours)}</strong><span>${escapeHtml(t('subj.done'))}</span></div>
+            <div class="subj-stat"><strong>${st.doneTasksCount}/${st.tasksCount}</strong><span>${escapeHtml(t('subj.tasksDone'))}</span></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:700;margin-bottom:4px;">
+              <span>${escapeHtml(t('tab.progress'))}</span>
+              <span style="font-family:'JetBrains Mono',monospace;">${pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${subj.color};"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderProgress(stats) {
+    document.getElementById('progressKpis').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('prog.totalHours'))}</span><span class="kpi-icon"><i class="fas fa-hourglass"></i></span></div>
+        <div class="kpi-value">${formatHours(stats.totalPlannedHours)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('prog.doneHours'))}</span><span class="kpi-icon"><i class="fas fa-check-circle"></i></span></div>
+        <div class="kpi-value">${formatHours(stats.completedHours)}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('prog.doneSessions'))}</span><span class="kpi-icon"><i class="fas fa-calendar-check"></i></span></div>
+        <div class="kpi-value">${stats.completedSessionsCount}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">${escapeHtml(t('prog.remSessions'))}</span><span class="kpi-icon"><i class="fas fa-calendar-minus"></i></span></div>
+        <div class="kpi-value">${stats.remainingSessions}</div>
+      </div>
+    `;
+
+    const circ = 2 * Math.PI * 66;
+    const offset = circ - (stats.sessionPct / 100) * circ;
+    document.getElementById('progressRingBox').innerHTML = `
+      <div class="ring-wrap">
+        <svg viewBox="0 0 164 164">
+          <circle class="ring-bg" cx="82" cy="82" r="66"></circle>
+          <circle class="ring-fg" cx="82" cy="82" r="66" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct">${stats.sessionPct}%</div>
+          <div class="ring-sub">${stats.completedSessionsCount}/${stats.totalSessions}</div>
+        </div>
+      </div>
+      <p style="font-size:0.84rem;color:var(--gray);">${formatHours(stats.completedHours)} / ${formatHours(stats.totalPlannedHours)}</p>
+    `;
+
+    const maxHours = Math.max(1, ...state.subjects.map(s => (stats.bySubject[s.id] ? stats.bySubject[s.id].plannedHours : 0)));
+    document.getElementById('progressSubjectChart').innerHTML = state.subjects.map(subj => {
+      const st = stats.bySubject[subj.id] || { plannedHours: 0, completedHours: 0 };
+      const plannedPct = Math.round((st.plannedHours / maxHours) * 100);
+      const donePct = Math.round((st.completedHours / maxHours) * 100);
+      return `
+        <div class="chart-row">
+          <div class="chart-row-top">
+            <span>${escapeHtml(getSubjectName(subj))}</span>
+            <span style="font-family:'JetBrains Mono',monospace;">${formatHours(st.completedHours)} / ${formatHours(st.plannedHours)}</span>
+          </div>
+          <div class="chart-track">
+            <div class="chart-fill-planned" style="width:${plannedPct}%;background:${subj.color};"></div>
+            <div class="chart-fill-done" style="width:${donePct}%;background:${subj.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('progressDetailGrid').innerHTML = state.subjects.map(subj => {
+      const st = stats.bySubject[subj.id] || { plannedHours: 0, completedHours: 0, sessionsCount: 0, doneSessionsCount: 0, tasksCount: 0, doneTasksCount: 0 };
+      const pct = st.plannedHours > 0 ? Math.round((st.completedHours / st.plannedHours) * 100) : 0;
+      return `
+        <div class="subject-card" style="border-top-color:${subj.color};box-shadow:none;">
+          <div class="subj-name-wrap">
+            <span class="subj-color-dot" style="background:${subj.color};"></span>
+            <strong class="subj-title">${escapeHtml(getSubjectName(subj))}</strong>
+          </div>
+          <div style="font-size:0.8rem;color:var(--gray);">
+            ${st.doneSessionsCount}/${st.sessionsCount} ${escapeHtml(t('prog.doneSessions').toLowerCase())} · ${st.doneTasksCount}/${st.tasksCount} ${escapeHtml(t('subj.tasksDone').toLowerCase())}
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%;background:${subj.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* =========================================================
+     11. SMART STUDY PLAN GENERATOR
+     ========================================================= */
+  function renderBranchCoefPillsHtml(subjects, langOverride) {
+    const lang = langOverride || state.profile.lang || 'fr';
+    const coefLabel = (I18N[lang] && I18N[lang]['subj.coef']) || 'Coef';
+    return subjects.map(s => {
+      const name = lang === 'ar' ? (s.nameAr || s.nameFr) : s.nameFr;
+      return `<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:#ffffff;border:1.5px solid ${s.color};font-size:0.75rem;font-weight:700;color:var(--ink);">
+        <span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block;"></span>
+        <span>${escapeHtml(name)}</span>
+        <span style="font-family:'JetBrains Mono',monospace;background:${s.color};color:#ffffff;padding:1px 6px;border-radius:99px;font-size:0.68rem;">${escapeHtml(coefLabel)} ${s.coef || 1}</span>
+      </span>`;
+    }).join('');
+  }
+
+  function renderSetupBranchPreview() {
+    const box = document.getElementById('setupBranchPreview');
+    if (!box) return;
+    const branch = document.getElementById('profBranch').value || state.profile.branch;
+    const lang = document.getElementById('profLang').value || state.profile.lang || 'fr';
+    const subjects = getBranchSubjects(branch);
+    const is1Bac = branch.startsWith('1bac');
+    const hintKey = is1Bac ? 'setup.coefHintReg' : 'setup.coefHintNat';
+    const hintText = (I18N[lang] && I18N[lang][hintKey]) || I18N.fr[hintKey];
+    box.innerHTML = `
+      <div style="font-size:0.78rem;font-weight:700;color:#0c4a6e;margin-bottom:7px;display:flex;align-items:center;gap:6px;">
+        <i class="fas fa-circle-info"></i> <span>${escapeHtml(hintText)}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${renderBranchCoefPillsHtml(subjects, lang)}</div>
+    `;
+  }
+
+  function renderGeneratorControls() {
+    const branchLabel = (I18N[state.profile.lang].branches[state.profile.branch]) || state.profile.branch;
+    const noticeEl = document.getElementById('genBranchNotice');
+    if (noticeEl) {
+      noticeEl.textContent = t('gen.branchInfo', { branch: branchLabel });
+    }
+    const pillsEl = document.getElementById('genBranchCoefPills');
+    if (pillsEl) {
+      pillsEl.innerHTML = renderBranchCoefPillsHtml(state.subjects);
+    }
+
+    const days = getDayNames(true);
+    document.getElementById('genDaysChips').innerHTML = days.map((d, i) => `
+      <button type="button" class="select-chip ${ui.genDays.includes(i) ? 'active' : ''}" onclick="window.__toggleGenDay(${i})">${escapeHtml(d)}</button>
+    `).join('');
+
+    const periods = [
+      { key: 'morning', label: t('period.morning') },
+      { key: 'afternoon', label: t('period.afternoon') },
+      { key: 'evening', label: t('period.evening') }
+    ];
+    document.getElementById('genPeriodChips').innerHTML = periods.map(p => `
+      <button type="button" class="select-chip ${ui.genPeriods.includes(p.key) ? 'active' : ''}" onclick="window.__toggleGenPeriod('${p.key}')">${escapeHtml(p.label)}</button>
+    `).join('');
+
+    document.getElementById('genMoreChips').innerHTML = state.subjects.map(s => `
+      <button type="button" class="select-chip ${ui.genMore.includes(s.id) ? 'more-active' : ''}" onclick="window.__toggleGenFocus('${s.id}', 'more')">${escapeHtml(getSubjectName(s))}</button>
+    `).join('');
+
+    document.getElementById('genLessChips').innerHTML = state.subjects.map(s => `
+      <button type="button" class="select-chip ${ui.genLess.includes(s.id) ? 'less-active' : ''}" onclick="window.__toggleGenFocus('${s.id}', 'less')">${escapeHtml(getSubjectName(s))}</button>
+    `).join('');
+  }
+
+  function runSmartGenerator() {
+    const hoursPerDay = Math.max(1, Math.min(10, parseFloat(document.getElementById('genHoursPerDay').value) || 3));
+    const maxMinPerDay = Math.round(hoursPerDay * 60);
+    const chosenDays = ui.genDays.length ? [...ui.genDays].sort((a, b) => a - b) : [0, 1, 2, 3, 4, 5];
+    const chosenPeriods = ui.genPeriods.length ? [...ui.genPeriods] : ['afternoon', 'evening'];
+    const mode = document.getElementById('genMode').value;
+
+    const execute = () => {
+      if (mode === 'replace') {
+        state.sessions = [];
+      }
+
+      // Build weighted subjects list (adapted to branch coefficients + student preferences)
+      const subjectWeights = state.subjects.map(subj => {
+        let weight = subj.coef
+          ? Math.max(1, subj.coef)
+          : (subj.priority === 'high' ? 6 : subj.priority === 'low' ? 2 : 4);
+        if (ui.genMore.includes(subj.id)) weight += 3;
+        else if (ui.genLess.includes(subj.id)) weight = Math.max(1, weight - 3);
+        return { id: subj.id, weight, assignedMin: 0 };
+      });
+      if (!subjectWeights.length) return;
+
+      const pickNextSubject = (avoidId) => {
+        const candidates = subjectWeights.length > 1
+          ? subjectWeights.filter(s => s.id !== avoidId)
+          : subjectWeights;
+        candidates.sort((a, b) => (a.assignedMin / a.weight) - (b.assignedMin / b.weight));
+        return candidates[0];
+      };
+
+      let createdCount = 0;
+      const activities = ['understanding', 'exercises', 'revision', 'exam_prep'];
+
+      chosenDays.forEach(dayIdx => {
+        let dayMinutesUsed = 0;
+        let lastSubjToday = null;
+
+        chosenPeriods.forEach(perKey => {
+          if (dayMinutesUsed >= maxMinPerDay) return;
+          const perCfg = state.profile.periods[perKey];
+          if (!perCfg || !perCfg.enabled) return;
+
+          const pStart = timeToMin(perCfg.start);
+          const pEnd = timeToMin(perCfg.end);
+          const freeIntervals = computeFreeIntervals(dayIdx, pStart, pEnd, mode === 'append');
+
+          freeIntervals.forEach(([ivStart, ivEnd]) => {
+            let cursor = ivStart;
+            let sessionInPeriod = 0;
+
+            while (cursor + 60 <= ivEnd && dayMinutesUsed + 60 <= maxMinPerDay) {
+              // Insert 15-min break after a session before starting another
+              if (sessionInPeriod > 0) {
+                if (cursor + 15 + 60 > ivEnd) break;
+                state.sessions.push({
+                  id: uid('ses'),
+                  day: dayIdx,
+                  period: perKey,
+                  start: minToTime(cursor),
+                  end: minToTime(cursor + 15),
+                  subjectId: '',
+                  chapter: t('tt.breakLabel'),
+                  activity: 'revision',
+                  notes: '',
+                  completed: false,
+                  isBreak: true
+                });
+                cursor += 15;
+              }
+
+              const remainingDay = maxMinPerDay - dayMinutesUsed;
+              const remainingIv = ivEnd - cursor;
+              const dur = (remainingDay >= 90 && remainingIv >= 90) ? 90 : 60;
+
+              // Pick subject with lowest assignedMin/weight ratio, avoiding back-to-back repeat on the same day
+              const picked = pickNextSubject(lastSubjToday);
+              const chosenSubjId = picked.id;
+              picked.assignedMin += dur;
+              lastSubjToday = chosenSubjId;
+
+              const act = (dayIdx >= 5 && createdCount % 3 === 0)
+                ? 'mock_exam'
+                : activities[createdCount % activities.length];
+
+              state.sessions.push({
+                id: uid('ses'),
+                day: dayIdx,
+                period: perKey,
+                start: minToTime(cursor),
+                end: minToTime(cursor + dur),
+                subjectId: chosenSubjId,
+                chapter: '',
+                activity: act,
+                notes: '',
+                completed: false,
+                isBreak: false
+              });
+
+              cursor += dur;
+              dayMinutesUsed += dur;
+              sessionInPeriod++;
+              createdCount++;
+            }
+          });
+        });
+      });
+
+      saveState(true);
+      renderAll();
+      switchTab('timetable');
+      showToast(t('toast.planGenerated', { n: createdCount }), 'fa-wand-magic-sparkles');
+    };
+
+    if (mode === 'replace' && state.sessions.length > 0) {
+      askConfirm(t('confirm.replacePlan'), execute);
+    } else {
+      execute();
+    }
+  }
+
+  function computeFreeIntervals(dayIdx, startMin, endMin, respectExistingSessions) {
+    let intervals = [[startMin, endMin]];
+    const blockers = [];
+
+    (state.profile.unavailableSlots || []).forEach(u => {
+      if (Number(u.day) === dayIdx) {
+        blockers.push([timeToMin(u.start), timeToMin(u.end)]);
+      }
+    });
+
+    if (respectExistingSessions) {
+      state.sessions.filter(s => s.day === dayIdx).forEach(s => {
+        blockers.push([timeToMin(s.start), timeToMin(s.end)]);
+      });
+    }
+
+    blockers.forEach(([bStart, bEnd]) => {
+      const next = [];
+      intervals.forEach(([iStart, iEnd]) => {
+        if (bEnd <= iStart || bStart >= iEnd) {
+          next.push([iStart, iEnd]);
+        } else {
+          if (bStart > iStart) next.push([iStart, bStart]);
+          if (bEnd < iEnd) next.push([bEnd, iEnd]);
+        }
+      });
+      intervals = next;
+    });
+
+    return intervals.filter(([s, e]) => e - s >= 60);
+  }
+
+  /* =========================================================
+     12. SESSION MODAL & OVERLAP CHECKING
+     ========================================================= */
+  function openSessionModal({ editId = null, day = 0, period = 'morning' }) {
+    const subjSel = document.getElementById('sessSubject');
+    subjSel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${escapeHtml(getSubjectName(s))}</option>`).join('');
+
+    if (editId) {
+      const s = state.sessions.find(x => x.id === editId);
+      if (!s) return;
+      document.getElementById('sessEditId').value = s.id;
+      document.getElementById('sessDay').value = String(s.day);
+      document.getElementById('sessPeriod').value = s.period;
+      document.getElementById('sessStart').value = s.start;
+      document.getElementById('sessEnd').value = s.end;
+      document.getElementById('sessType').value = s.isBreak ? 'break' : 'study';
+      document.getElementById('sessSubject').value = s.subjectId || (state.subjects[0] ? state.subjects[0].id : '');
+      document.getElementById('sessActivity').value = s.activity || 'understanding';
+      document.getElementById('sessChapter').value = s.chapter || '';
+      document.getElementById('sessNotes').value = s.notes || '';
+      document.getElementById('sessionModalTitle').textContent = state.profile.lang === 'ar' ? 'تعديل الحصة' : 'Modifier la séance';
+    } else {
+      const perCfg = state.profile.periods[period] || { start: '08:00', end: '12:00' };
+      const sMin = timeToMin(perCfg.start);
+      const eMin = Math.min(sMin + 90, timeToMin(perCfg.end));
+      document.getElementById('sessEditId').value = '';
+      document.getElementById('sessDay').value = String(day);
+      document.getElementById('sessPeriod').value = period;
+      document.getElementById('sessStart').value = minToTime(sMin);
+      document.getElementById('sessEnd').value = minToTime(eMin > sMin ? eMin : sMin + 60);
+      document.getElementById('sessType').value = 'study';
+      if (state.subjects[0]) document.getElementById('sessSubject').value = state.subjects[0].id;
+      document.getElementById('sessActivity').value = 'understanding';
+      document.getElementById('sessChapter').value = '';
+      document.getElementById('sessNotes').value = '';
+      document.getElementById('sessionModalTitle').textContent = t('action.addSession');
+    }
+
+    toggleSessionKindFields();
+    checkSessionWarnings();
+    openModal('sessionModal');
+  }
+
+  function toggleSessionKindFields() {
+    const isBreak = document.getElementById('sessType').value === 'break';
+    document.getElementById('sessSubjectGroup').style.display = isBreak ? 'none' : 'flex';
+    document.getElementById('sessActivityGroup').style.display = isBreak ? 'none' : 'flex';
+  }
+
+  function checkSessionWarnings() {
+    const editId = document.getElementById('sessEditId').value;
+    const day = Number(document.getElementById('sessDay').value);
+    const start = document.getElementById('sessStart').value;
+    const end = document.getElementById('sessEnd').value;
+    const banner = document.getElementById('sessionOverlapWarning');
+    const txtEl = document.getElementById('sessionOverlapText');
+
+    const sMin = timeToMin(start);
+    const eMin = timeToMin(end);
+
+    banner.classList.remove('show', 'is-error');
+    if (!start || !end || eMin <= sMin) {
+      txtEl.textContent = t('warn.badTime');
+      banner.classList.add('show', 'is-error');
+      return false;
+    }
+
+    const overlaps = state.sessions.filter(x => {
+      if (x.id === editId || x.day !== day) return false;
+      return timeToMin(x.start) < eMin && timeToMin(x.end) > sMin;
+    });
+
+    if (overlaps.length) {
+      const o = overlaps[0];
+      const info = `${o.start}-${o.end}`;
+      txtEl.textContent = t('warn.overlap', { info });
+      banner.classList.add('show');
+      return true;
+    }
+
+    const unavails = (state.profile.unavailableSlots || []).filter(u => {
+      if (Number(u.day) !== day) return false;
+      return timeToMin(u.start) < eMin && timeToMin(u.end) > sMin;
+    });
+
+    if (unavails.length) {
+      const u = unavails[0];
+      txtEl.textContent = t('warn.unavail', { info: `${u.label || 'Lycée'} ${u.start}-${u.end}` });
+      banner.classList.add('show');
+    }
+    return true;
+  }
+
+  /* =========================================================
+     13. PROFILE SETUP MODAL
+     ========================================================= */
+  let tempUnavailableSlots = [];
+  let tempAvailableDays = [];
+
+  function openSetupModal() {
+    document.getElementById('profName').value = state.profile.name || '';
+    document.getElementById('profLang').value = state.profile.lang || 'fr';
+    document.getElementById('profLevel').value = state.profile.level || '2bac';
+    document.getElementById('profBranch').value = state.profile.branch || '2bac-pc';
+    document.getElementById('profExamDate').value = state.profile.examDate || getDefaultExamDate();
+    document.getElementById('profAdaptSubjects').value = state.profile.setupDone ? 'auto' : 'yes';
+
+    const p = state.profile.periods;
+    document.getElementById('perMorningEn').checked = p.morning.enabled;
+    document.getElementById('perMorningStart').value = p.morning.start;
+    document.getElementById('perMorningEnd').value = p.morning.end;
+    document.getElementById('perAfternoonEn').checked = p.afternoon.enabled;
+    document.getElementById('perAfternoonStart').value = p.afternoon.start;
+    document.getElementById('perAfternoonEnd').value = p.afternoon.end;
+    document.getElementById('perEveningEn').checked = p.evening.enabled;
+    document.getElementById('perEveningStart').value = p.evening.start;
+    document.getElementById('perEveningEnd').value = p.evening.end;
+
+    tempAvailableDays = [...state.profile.availableDays];
+    tempUnavailableSlots = JSON.parse(JSON.stringify(state.profile.unavailableSlots || []));
+    renderSetupDaysChips();
+    renderSetupUnavailList();
+    renderSetupBranchPreview();
+    openModal('setupModal');
+  }
+
+  function renderSetupDaysChips() {
+    const days = getDayNames(true);
+    document.getElementById('setupDaysChips').innerHTML = days.map((d, i) => `
+      <button type="button" class="select-chip ${tempAvailableDays.includes(i) ? 'active' : ''}" onclick="window.__toggleSetupDay(${i})">${escapeHtml(d)}</button>
+    `).join('');
+  }
+
+  function renderSetupUnavailList() {
+    const days = getDayNames(true);
+    const wrap = document.getElementById('unavailList');
+    if (!tempUnavailableSlots.length) {
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.innerHTML = tempUnavailableSlots.map(u => `
+      <div class="unavail-item">
+        <span><strong>${escapeHtml(days[u.day] || '')}</strong> · ${escapeHtml(u.start)} - ${escapeHtml(u.end)} · ${escapeHtml(u.label)}</span>
+        <button type="button" class="sc-btn del-btn" onclick="window.__removeUnavail('${u.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    `).join('');
+  }
+
+  /* =========================================================
+     14. TAB SWITCHING & EVENT LISTENERS
+     ========================================================= */
+  function switchTab(tabName) {
+    ui.activeTab = tabName;
+    document.querySelectorAll('.tab-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.tab-section').forEach(sec => {
+      sec.classList.toggle('active', sec.id === `tab-${tabName}`);
+    });
+  }
+
+  function initEvents() {
+    // Mobile nav toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => navLinks.classList.toggle('active'));
+
+    // Language switcher
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.profile.lang = btn.dataset.lang;
+        saveState(true);
+        applyLanguage();
+      });
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-pill').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+    });
+
+    // Close modals
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', e => {
+        if (e.target === bg) closeModal(bg.id);
+      });
+    });
+
+    // Hero & toolbar actions
+    document.getElementById('btnHeroAddSession').addEventListener('click', () => openSessionModal({ day: getJsTodayIndex(), period: 'afternoon' }));
+    document.getElementById('btnDashAddToday').addEventListener('click', () => openSessionModal({ day: getJsTodayIndex(), period: 'afternoon' }));
+    document.getElementById('btnAddSessionTT').addEventListener('click', () => openSessionModal({ day: ui.selectedDay, period: 'morning' }));
+    document.getElementById('btnHeroSmartPlan').addEventListener('click', () => switchTab('generator'));
+    document.getElementById('btnOpenSetup').addEventListener('click', openSetupModal);
+    document.getElementById('btnPrintTop').addEventListener('click', () => { switchTab('timetable'); ui.timetableView = 'weekly'; renderTimetable(); window.print(); });
+    document.getElementById('btnPrintTT').addEventListener('click', () => { ui.timetableView = 'weekly'; renderTimetable(); window.print(); });
+
+    // Weekly / Daily toggle
+    document.getElementById('btnViewWeekly').addEventListener('click', () => { ui.timetableView = 'weekly'; renderTimetable(); });
+    document.getElementById('btnViewDaily').addEventListener('click', () => { ui.timetableView = 'daily'; renderTimetable(); });
+
+    // Session form live checks & submit
+    ['sessDay', 'sessStart', 'sessEnd'].forEach(id => {
+      document.getElementById(id).addEventListener('change', checkSessionWarnings);
+    });
+    document.getElementById('sessType').addEventListener('change', toggleSessionKindFields);
+    document.getElementById('sessionForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!checkSessionWarnings()) return;
+      const editId = document.getElementById('sessEditId').value;
+      const isBreak = document.getElementById('sessType').value === 'break';
+      const payload = {
+        id: editId || uid('ses'),
+        day: Number(document.getElementById('sessDay').value),
+        period: document.getElementById('sessPeriod').value,
+        start: document.getElementById('sessStart').value,
+        end: document.getElementById('sessEnd').value,
+        subjectId: isBreak ? '' : document.getElementById('sessSubject').value,
+        activity: isBreak ? 'revision' : document.getElementById('sessActivity').value,
+        chapter: document.getElementById('sessChapter').value.trim(),
+        notes: document.getElementById('sessNotes').value.trim(),
+        completed: editId ? (state.sessions.find(x => x.id === editId)?.completed || false) : false,
+        isBreak
+      };
+      if (editId) {
+        state.sessions = state.sessions.map(x => x.id === editId ? payload : x);
+      } else {
+        state.sessions.push(payload);
+      }
+      saveState();
+      closeModal('sessionModal');
+      renderAll();
+    });
+
+    // Move / Duplicate form
+    document.getElementById('moveForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('moveSessId').value;
+      const action = document.getElementById('moveActionType').value;
+      const targetDay = Number(document.getElementById('moveTargetDay').value);
+      const targetPeriod = document.getElementById('moveTargetPeriod').value;
+      const orig = state.sessions.find(x => x.id === id);
+      if (!orig) return;
+
+      if (action === 'duplicate') {
+        state.sessions.push({ ...orig, id: uid('ses'), day: targetDay, period: targetPeriod, completed: false });
+      } else {
+        orig.day = targetDay;
+        orig.period = targetPeriod;
+      }
+      saveState();
+      closeModal('moveModal');
+      renderAll();
+    });
+
+    // Tasks filters & modal
+    document.querySelectorAll('#taskFilterPills .filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#taskFilterPills .filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        ui.taskFilter = pill.dataset.filter;
+        renderTasks();
+      });
+    });
+    document.getElementById('taskSubjectFilter').addEventListener('change', e => {
+      ui.taskSubjectFilter = e.target.value;
+      renderTasks();
+    });
+    document.getElementById('btnOpenTaskModal').addEventListener('click', () => window.__openNewTask());
+    document.getElementById('taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('taskEditId').value;
+      const payload = {
+        id: editId || uid('tsk'),
+        title: document.getElementById('taskTitle').value.trim(),
+        subjectId: document.getElementById('taskSubject').value,
+        chapter: document.getElementById('taskChapter').value.trim(),
+        deadline: document.getElementById('taskDeadline').value,
+        priority: document.getElementById('taskPriority').value,
+        completed: editId ? (state.tasks.find(x => x.id === editId)?.completed || false) : false,
+        createdAt: editId ? (state.tasks.find(x => x.id === editId)?.createdAt || getTodayISO()) : getTodayISO()
+      };
+      if (editId) {
+        state.tasks = state.tasks.map(x => x.id === editId ? payload : x);
+      } else {
+        state.tasks.push(payload);
+      }
+      saveState();
+      closeModal('taskModal');
+      renderAll();
+    });
+
+    // Subjects modal & preset loader
+    document.getElementById('btnOpenSubjectModal').addEventListener('click', () => {
+      document.getElementById('subjEditId').value = '';
+      document.getElementById('subjNameFr').value = '';
+      document.getElementById('subjNameAr').value = '';
+      document.getElementById('subjColor').value = '#0284c7';
+      document.getElementById('subjPriority').value = 'medium';
+      document.getElementById('subjectModalTitle').textContent = t('subj.add');
+      openModal('subjectModal');
+    });
+    document.getElementById('btnResetBranchSubjects').addEventListener('click', () => {
+      state.subjects = getBranchSubjects(state.profile.branch);
+      ui.genMore = [];
+      ui.genLess = [];
+      saveState();
+      renderAll();
+    });
+    document.getElementById('btnGenSyncBranch').addEventListener('click', () => {
+      state.subjects = getBranchSubjects(state.profile.branch);
+      ui.genMore = [];
+      ui.genLess = [];
+      saveState();
+      renderAll();
+    });
+    document.getElementById('subjectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('subjEditId').value;
+      const nameFr = document.getElementById('subjNameFr').value.trim();
+      const nameAr = document.getElementById('subjNameAr').value.trim() || nameFr;
+      const payload = {
+        id: editId || uid('subj'),
+        nameFr,
+        nameAr,
+        color: document.getElementById('subjColor').value,
+        priority: document.getElementById('subjPriority').value,
+        custom: true
+      };
+      if (editId) {
+        state.subjects = state.subjects.map(x => x.id === editId ? payload : x);
+      } else {
+        state.subjects.push(payload);
+      }
+      saveState();
+      closeModal('subjectModal');
+      renderAll();
+    });
+
+    // Setup form & unavailable slots
+    document.getElementById('profBranch').addEventListener('change', renderSetupBranchPreview);
+    document.getElementById('profLang').addEventListener('change', renderSetupBranchPreview);
+    document.getElementById('btnAddUnavail').addEventListener('click', () => {
+      const day = Number(document.getElementById('unavailDay').value);
+      const start = document.getElementById('unavailStart').value;
+      const end = document.getElementById('unavailEnd').value;
+      const label = document.getElementById('unavailLabel').value.trim() || 'Lycée';
+      if (!start || !end || timeToMin(end) <= timeToMin(start)) {
+        showToast(t('warn.badTime'), 'fa-triangle-exclamation');
+        return;
+      }
+      tempUnavailableSlots.push({ id: uid('unav'), day, start, end, label });
+      renderSetupUnavailList();
+    });
+    document.getElementById('btnPresetSchool').addEventListener('click', () => {
+      for (let d = 0; d < 5; d++) {
+        tempUnavailableSlots.push({ id: uid('unav'), day: d, start: '08:30', end: '12:30', label: 'Lycée' });
+      }
+      renderSetupUnavailList();
+    });
+    document.getElementById('setupForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newLang = document.getElementById('profLang').value;
+      const newBranch = document.getElementById('profBranch').value;
+      const adapt = document.getElementById('profAdaptSubjects').value;
+
+      const prevBranch = state.profile.branch;
+      state.profile.setupDone = true;
+      state.profile.name = document.getElementById('profName').value.trim();
+      state.profile.lang = newLang;
+      state.profile.level = document.getElementById('profLevel').value;
+      state.profile.branch = newBranch;
+      state.profile.examDate = document.getElementById('profExamDate').value || getDefaultExamDate();
+      state.profile.availableDays = tempAvailableDays.length ? [...tempAvailableDays].sort((a, b) => a - b) : [0, 1, 2, 3, 4, 5, 6];
+      state.profile.periods = {
+        morning: {
+          enabled: document.getElementById('perMorningEn').checked,
+          start: document.getElementById('perMorningStart').value || '08:00',
+          end: document.getElementById('perMorningEnd').value || '12:00'
+        },
+        afternoon: {
+          enabled: document.getElementById('perAfternoonEn').checked,
+          start: document.getElementById('perAfternoonStart').value || '14:00',
+          end: document.getElementById('perAfternoonEnd').value || '18:00'
+        },
+        evening: {
+          enabled: document.getElementById('perEveningEn').checked,
+          start: document.getElementById('perEveningStart').value || '19:00',
+          end: document.getElementById('perEveningEnd').value || '22:00'
+        }
+      };
+      state.profile.unavailableSlots = [...tempUnavailableSlots];
+
+      if (adapt === 'yes' || (adapt === 'auto' && (newBranch !== prevBranch || !state.subjects.length))) {
+        state.subjects = getBranchSubjects(newBranch);
+        ui.genMore = [];
+        ui.genLess = [];
+      }
+
+      ui.genDays = [...state.profile.availableDays];
+      saveState();
+      closeModal('setupModal');
+      applyLanguage();
+    });
+
+    // Smart Generator
+    document.getElementById('btnRunGenerator').addEventListener('click', runSmartGenerator);
+
+    // Export / Import / Reset
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `darrssy-study-plan-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t('toast.exported'));
+    });
+
+    document.getElementById('inputImportJson').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.profile || !Array.isArray(parsed.subjects)) {
+            throw new Error('Invalid schema');
+          }
+          state = parsed;
+          saveState(true);
+          applyLanguage();
+          showToast(t('toast.imported'));
+        } catch (err) {
+          showToast(t('toast.importErr'), 'fa-triangle-exclamation');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnResetPlanner').addEventListener('click', () => {
+      askConfirm(t('confirm.reset'), () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = createDefaultState();
+        applyLanguage();
+        openSetupModal();
+      });
+    });
+
+    // Confirm OK
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      closeModal('confirmModal');
+      if (typeof ui.confirmCallback === 'function') {
+        const fn = ui.confirmCallback;
+        ui.confirmCallback = null;
+        fn();
+      }
+    });
+  }
+
+  /* =========================================================
+     15. GLOBAL ACTION HANDLERS FOR INLINE TEMPLATE BUTTONS
+     ========================================================= */
+  window.__openAddForToday = () => openSessionModal({ day: getJsTodayIndex(), period: 'afternoon' });
+  window.__openAddSession = (day, period) => openSessionModal({ day, period });
+  window.__openEditSession = id => openSessionModal({ editId: id });
+  window.__selectDailyDay = idx => { ui.selectedDay = idx; renderTimetable(); };
+
+  window.__toggleSession = id => {
+    const s = state.sessions.find(x => x.id === id);
+    if (!s) return;
+    s.completed = !s.completed;
+    saveState(true);
+    renderAll();
+    if (s.completed) showToast(t('toast.sessionDone'));
+  };
+
+  window.__deleteSession = id => {
+    askConfirm(t('confirm.delSession'), () => {
+      state.sessions = state.sessions.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    });
+  };
+
+  window.__openMoveModal = (id, action) => {
+    const s = state.sessions.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('moveSessId').value = id;
+    document.getElementById('moveActionType').value = action;
+    document.getElementById('moveTargetDay').value = String(s.day);
+    document.getElementById('moveTargetPeriod').value = s.period;
+    document.getElementById('moveModalTitle').textContent = action === 'duplicate'
+      ? (state.profile.lang === 'ar' ? 'نسخ الحصة' : 'Dupliquer la séance')
+      : (state.profile.lang === 'ar' ? 'نقل الحصة' : 'Déplacer la séance');
+    openModal('moveModal');
+  };
+
+  window.__openNewTask = () => {
+    const sel = document.getElementById('taskSubject');
+    sel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${escapeHtml(getSubjectName(s))}</option>`).join('');
+    document.getElementById('taskEditId').value = '';
+    document.getElementById('taskTitle').value = '';
+    document.getElementById('taskChapter').value = '';
+    document.getElementById('taskDeadline').value = getTodayISO();
+    document.getElementById('taskPriority').value = 'medium';
+    document.getElementById('taskModalTitle').textContent = t('tasks.add');
+    openModal('taskModal');
+  };
+
+  window.__openEditTask = id => {
+    const tk = state.tasks.find(x => x.id === id);
+    if (!tk) return;
+    const sel = document.getElementById('taskSubject');
+    sel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${escapeHtml(getSubjectName(s))}</option>`).join('');
+    document.getElementById('taskEditId').value = tk.id;
+    document.getElementById('taskTitle').value = tk.title;
+    document.getElementById('taskSubject').value = tk.subjectId;
+    document.getElementById('taskChapter').value = tk.chapter || '';
+    document.getElementById('taskDeadline').value = tk.deadline;
+    document.getElementById('taskPriority').value = tk.priority;
+    document.getElementById('taskModalTitle').textContent = state.profile.lang === 'ar' ? 'تعديل المهمة' : 'Modifier la tâche';
+    openModal('taskModal');
+  };
+
+  window.__toggleTask = id => {
+    const tk = state.tasks.find(x => x.id === id);
+    if (!tk) return;
+    tk.completed = !tk.completed;
+    saveState(true);
+    renderAll();
+    if (tk.completed) {
+      showToast(t('toast.taskDone'));
+      const row = document.getElementById(`taskRow_${id}`);
+      if (row) row.classList.add('just-completed');
+    }
+  };
+
+  window.__deleteTask = id => {
+    askConfirm(t('confirm.delTask'), () => {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    });
+  };
+
+  window.__openEditSubject = id => {
+    const s = getSubject(id);
+    if (!s) return;
+    document.getElementById('subjEditId').value = s.id;
+    document.getElementById('subjNameFr').value = s.nameFr;
+    document.getElementById('subjNameAr').value = s.nameAr || s.nameFr;
+    document.getElementById('subjColor').value = s.color;
+    document.getElementById('subjPriority').value = s.priority || 'medium';
+    document.getElementById('subjectModalTitle').textContent = state.profile.lang === 'ar' ? 'تعديل المادة' : 'Modifier la matière';
+    openModal('subjectModal');
+  };
+
+  window.__deleteSubject = id => {
+    askConfirm(t('confirm.delSubject'), () => {
+      state.subjects = state.subjects.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    });
+  };
+
+  window.__toggleSetupDay = dayIdx => {
+    if (tempAvailableDays.includes(dayIdx)) {
+      tempAvailableDays = tempAvailableDays.filter(d => d !== dayIdx);
+    } else {
+      tempAvailableDays.push(dayIdx);
+    }
+    renderSetupDaysChips();
+  };
+
+  window.__removeUnavail = id => {
+    tempUnavailableSlots = tempUnavailableSlots.filter(u => u.id !== id);
+    renderSetupUnavailList();
+  };
+
+  window.__toggleGenDay = dayIdx => {
+    ui.genDays = ui.genDays.includes(dayIdx)
+      ? ui.genDays.filter(d => d !== dayIdx)
+      : [...ui.genDays, dayIdx];
+    renderGeneratorControls();
+  };
+
+  window.__toggleGenPeriod = key => {
+    ui.genPeriods = ui.genPeriods.includes(key)
+      ? ui.genPeriods.filter(p => p !== key)
+      : [...ui.genPeriods, key];
+    renderGeneratorControls();
+  };
+
+  window.__toggleGenFocus = (subjId, type) => {
+    if (type === 'more') {
+      ui.genLess = ui.genLess.filter(id => id !== subjId);
+      ui.genMore = ui.genMore.includes(subjId) ? ui.genMore.filter(id => id !== subjId) : [...ui.genMore, subjId];
+    } else {
+      ui.genMore = ui.genMore.filter(id => id !== subjId);
+      ui.genLess = ui.genLess.includes(subjId) ? ui.genLess.filter(id => id !== subjId) : [...ui.genLess, subjId];
+    }
+    renderGeneratorControls();
+  };
+
+  /* =========================================================
+     16. BOOTSTRAP
+     ========================================================= */
+  function init() {
+    initEvents();
+    applyLanguage();
+
+    // Auto switch to Daily View on very narrow screens initially if no preference
+    if (window.innerWidth <= 768) {
+      ui.timetableView = 'daily';
+      renderTimetable();
+    }
+
+    if (!state.profile.setupDone) {
+      openSetupModal();
+    }
+  }
+
+  init();
+})();
+</script>
+<link rel="stylesheet" href="ai-assistant/darrssy-ai.css">
+<script defer src="ai-assistant/darrssy-ai.js"></script>
+<script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
