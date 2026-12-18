@@ -263,6 +263,7 @@ footer { background: var(--light); border-top: 2px solid var(--ink); color: var(
     <li><a href="svt-schemas.html" data-i18n="nav.schemas">Schémas</a></li>
     <li><a href="svt-formules.html" data-i18n="nav.formules">Lois & Formules</a></li>
     <li><a href="svt-qcm.html" data-i18n="nav.qcm">QCM</a></li>
+    <li><a href="../planificateur-bac.html" data-i18n="nav.planner">Planificateur</a></li>
     <li><a href="../index.html" target="_blank" class="nav-pole nav-pole--pc"><i class="fas fa-atom"></i> <span data-i18n="nav.pc">PC</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
     <li><a href="../maths/index.html" target="_blank" class="nav-pole nav-pole--math"><i class="fas fa-square-root-alt"></i> <span data-i18n="nav.maths">Maths</span> <i class="fas fa-external-link-alt ext-icon"></i></a></li>
   </ul>
@@ -381,7 +382,7 @@ let filtres = { niveau: 'all', lecon: 'all', diff: 'all', recherche: '' };
 const trad = {
   fr: {
     'nav.home': 'Site', 'nav.svt_home': 'Accueil', 'nav.cours': 'Cours', 'nav.exercices': 'Exercices',
-    'nav.examens': 'Examens', 'nav.schemas': 'Schémas', 'nav.formules': 'Lois & Formules', 'nav.qcm': 'QCM', 'nav.pc': 'PC', 'nav.maths': 'Maths',
+    'nav.examens': 'Examens', 'nav.schemas': 'Schémas', 'nav.formules': 'Lois & Formules', 'nav.qcm': 'QCM', 'nav.planner': 'Planificateur', 'nav.pc': 'PC', 'nav.maths': 'Maths',
     'hero.badge': 'Entraînement SVT', 'hero.t1': 'Exercices corrigés', 'hero.t2': 'de SVT',
     'desc': 'Maîtrisez la restitution des connaissances et le raisonnement scientifique avec nos séries classées par chapitre et niveau.',
     'atlas.title': 'SÉRIES SVT', 'stat.total': 'Exercices', 'stat.faciles': 'Faciles', 'stat.difficiles': 'Difficiles',
@@ -398,7 +399,7 @@ const trad = {
   },
   ar: {
     'nav.home': 'الموقع', 'nav.svt_home': 'الرئيسية', 'nav.cours': 'الدروس', 'nav.exercices': 'التمارين',
-    'nav.examens': 'الامتحانات', 'nav.schemas': 'الرسوم التفاعلية', 'nav.formules': 'القوانين والصيغ', 'nav.qcm': 'اختبار', 'nav.pc': 'الفيزياء والكيمياء', 'nav.maths': 'الرياضيات',
+    'nav.examens': 'الامتحانات', 'nav.schemas': 'الرسوم التفاعلية', 'nav.formules': 'القوانين والصيغ', 'nav.qcm': 'اختبار', 'nav.planner': 'مخطط المراجعة', 'nav.pc': 'الفيزياء والكيمياء', 'nav.maths': 'الرياضيات',
     'hero.badge': 'تدريب SVT', 'hero.t1': 'تمارين مصححة', 'hero.t2': 'لعلوم الحياة والأرض',
     'desc': 'أتقن استرداد المعارف والاستدلال العلمي مع سلاسل التمارين المصنفة حسب الفصل والمستوى.',
     'atlas.title': 'سلاسل SVT', 'stat.total': 'التمارين', 'stat.faciles': 'سهلة', 'stat.difficiles': 'صعبة',
@@ -650,5 +651,7 @@ function toast(msg, type = '') {
 }
 </script>
 <script data-goatcounter="https://darrssy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../ai-assistant/darrssy-ai.css">
+<script defer src="../ai-assistant/darrssy-ai.js"></script>
 </body>
 </html>
